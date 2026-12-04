@@ -150,6 +150,7 @@
 		for(var/obj/item/I in ore)
 			if(I.smeltresult)
 				var/obj/item/R = new I.smeltresult(src, ore[I])
+				R.inherit_city_trade_origin(I)
 				ore -= I
 				ore += R
 				qdel(I)
@@ -219,7 +220,10 @@
 						// The smelting quality of all ores added together, divided by the number of ores, and then rounded to the lowest integer (this isn't done until after the for loop)
 						var/floor_mean_quality = SMELTERY_LEVEL_SPOIL
 						var/ore_deleted = 0
+						var/city_origin = FALSE
 						for(var/obj/item/I in ore)
+							if(I.has_city_trade_origin())
+								city_origin = TRUE
 							floor_mean_quality += ore[I]
 							ore_deleted += 1
 							ore -= I
@@ -227,6 +231,8 @@
 						floor_mean_quality = floor(floor_mean_quality/ore_deleted)
 						for(var/i in 1 to maxore)
 							var/obj/item/R = new alloy(src, floor_mean_quality)
+							if(city_origin)
+								R.mark_city_trade_origin()
 							if(alloy == /obj/item/ingot/blacksteel)
 								record_round_statistic(STATS_BLACKSTEEL_SMELTED)
 							ore += R
@@ -234,6 +240,7 @@
 						for(var/obj/item/I in ore)
 							if(I.smeltresult)
 								var/obj/item/R = new I.smeltresult(src, ore[I])
+								R.inherit_city_trade_origin(I)
 								ore -= I
 								ore += R
 								qdel(I)

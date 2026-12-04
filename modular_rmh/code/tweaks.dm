@@ -45,10 +45,10 @@
 		blade_int *= mult
 		dismember_blade_int *= mult
 
-/obj/item/proc/get_integrity_multiplier()
+/obj/item/proc/get_integrity_multiplier(base_integrity = max_integrity)
 	var/mult = 1
 
-	switch(max_integrity)
+	switch(base_integrity)
 		if(INTEGRITY_STRONGEST) // steel
 			mult = STEEL_INT
 		if(INTEGRITY_STRONG) // iron
@@ -57,7 +57,7 @@
 			mult = LEATHER_INT
 		if(INTEGRITY_POOR) // cloth
 			mult = CLOTH_INT
-	if(mult == 1 && max_integrity > INTEGRITY_WORST)
+	if(mult == 1 && base_integrity > INTEGRITY_WORST)
 		mult = 3
 
 	return mult

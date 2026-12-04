@@ -41,13 +41,15 @@
 		var/essence_sound_played = FALSE //This is here so the sound wont play multiple times if the essence itself spawns multiple times
 		for(var/i = 0; i < lumber_amount; i++)
 			if(prob(skill_level + prob(CLAMP((GET_MOB_ATTRIBUTE_VALUE(user, STAT_FORTUNE) - 10)*2,0,100))))
-				new /obj/item/grown/log/tree/essence(get_turf(src))
+				var/obj/item/grown/log/tree/essence/wood_essence = new(get_turf(src))
+				wood_essence.inherit_city_trade_origin(src)
 				if(!essence_sound_played)
 					essence_sound_played = TRUE
 					to_chat(user, span_warning("Silvanus watches over us..."))
 					playsound(src,pick('sound/items/gem.ogg'), 100, FALSE)
 			else
-				new lumber(get_turf(src))
+				var/obj/item/processed_wood = new lumber(get_turf(src))
+				processed_wood.inherit_city_trade_origin(src)
 		if(prob(10))
 			new /obj/effect/decal/cleanable/debris/wood(get_turf(src))
 		if(!skill_level)
@@ -77,13 +79,15 @@
 		var/essence_sound_played = FALSE //This is here so the sound wont play multiple times if the essence itself spawns multiple times
 		for(var/i = 0; i < lumber_amount; i++)
 			if(prob(skill_level + prob(CLAMP((GET_MOB_ATTRIBUTE_VALUE(user, STAT_FORTUNE) - 10)*2,0,100))))
-				new /obj/item/grown/log/tree/essence(get_turf(src))
+				var/obj/item/grown/log/tree/essence/wood_essence = new(get_turf(src))
+				wood_essence.inherit_city_trade_origin(src)
 				if(!essence_sound_played)
 					essence_sound_played = TRUE
 					to_chat(user, span_warning("Silvanus watches over us..."))
 					playsound(src,pick('sound/items/gem.ogg'), 100, FALSE)
 			else
-				new lumber_alt(get_turf(src))
+				var/obj/item/processed_wood = new lumber_alt(get_turf(src))
+				processed_wood.inherit_city_trade_origin(src)
 		if(!skill_level)
 			to_chat(user, span_info("My poor skill has me ruin some of the timber..."))
 		user.mind.add_sleep_experience(/datum/attribute/skill/labor/lumberjacking, (GET_MOB_ATTRIBUTE_VALUE(user, STAT_INTELLIGENCE)*0.5))
