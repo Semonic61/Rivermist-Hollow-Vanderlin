@@ -109,8 +109,11 @@
 	var/finance_entries_before
 	var/log_entries_before
 	var/expenses_before
+	var/list/stockpile_datums_before
 
 /datum/unit_test/city_trade_stock/paid_intake/Destroy()
+	if(stockpile_datums_before)
+		SStreasury.stockpile_datums = stockpile_datums_before
 	if(recipient)
 		SStreasury.bank_accounts -= recipient
 		if(recipient.mind)
@@ -124,10 +127,15 @@
 
 /datum/unit_test/city_trade_stock/paid_intake/Run()
 	use_virtual_city(TRUE)
-	var/datum/stock/stockpile/wood/stock = allocate(/datum/stock/stockpile/wood)
+	var/datum/stock/stockpile/grain/stock = allocate(/datum/stock/stockpile/grain)
+	stockpile_datums_before = SStreasury.stockpile_datums
+	SStreasury.stockpile_datums = list(stock)
 	var/obj/structure/fake_machine/stockpile/machine = allocate(/obj/structure/fake_machine/stockpile)
 	recipient = allocate(/mob/living/carbon/human)
-	var/obj/item/grown/log/tree/small/original = allocate(/obj/item/grown/log/tree/small, get_turf(machine))
+	var/obj/item/reagent_containers/food/snacks/produce/grain/wheat/original = allocate(/obj/item/reagent_containers/food/snacks/produce/grain/wheat, get_turf(machine))
+	original.source_genetics = allocate(/datum/plant_genetics)
+	original.source_genetics.yield_trait += 20
+	original.set_quality(2)
 	var/opening_quantity = stock.get_held_count()
 	treasury_before = SStreasury.treasury_value
 	finance_entries_before = length(SStreasury.finance_ledger)
@@ -136,12 +144,14 @@
 	SStreasury.bank_accounts[recipient] = 3
 	SStreasury.treasury_value = 10
 	stock.payout_price = 4
-	TEST_ASSERT(stock.deposit_units(original, recipient, machine, TRUE), "An affordable payout should accept a standard good.")
+	TEST_ASSERT(recipient.put_in_active_hand(original), "The seller holds harvested wheat.")
+	TEST_ASSERT(machine.attackby(original, recipient, list()), "Applying a fresh harvest to the terminal should handle the sale.")
+	TEST_ASSERT(QDELETED(original), "The stockpile accepts the harvested original despite normal quality and trait variation.")
 	TEST_ASSERT(!stock.deposit_units(original, recipient, machine, TRUE), "A consumed item cannot be submitted again.")
 	TEST_ASSERT_EQUAL(SStreasury.treasury_value, 6, "The Treasury is debited exactly the quoted amount.")
 	TEST_ASSERT_EQUAL(SStreasury.bank_accounts[recipient], 7, "The account is credited exactly once.")
 	TEST_ASSERT_EQUAL(stock.get_held_count(), opening_quantity + 1, "The original funds only one virtual unit.")
-	var/obj/item/grown/log/tree/small/withdrawn = allocate(/obj/item/grown/log/tree/small, get_turf(machine))
+	var/obj/item/reagent_containers/food/snacks/produce/grain/wheat/withdrawn = allocate(/obj/item/reagent_containers/food/snacks/produce/grain/wheat, get_turf(machine))
 	withdrawn.mark_city_trade_origin()
 	TEST_ASSERT(!stock.deposit_units(withdrawn, recipient, machine, TRUE), "Paid intake rejects a purchased City good even with an affordable, valid account.")
 	TEST_ASSERT(!QDELETED(withdrawn), "A rejected paid submission leaves the original intact.")
@@ -149,6 +159,17 @@
 	TEST_ASSERT_EQUAL(stock.city_imported_units, 1, "A returned City resource keeps its trade provenance in the stock balance.")
 	TEST_ASSERT_EQUAL(stock.city_imported_cost, 0, "A donation does not mint a paid export cost basis.")
 	TEST_ASSERT_EQUAL(SStreasury.bank_accounts[recipient], 7, "Donating a City good does not pay another bounty.")
+
+	SStreasury.treasury_value = 20
+	var/obj/item/held = allocate(stock.item_type, get_turf(machine))
+	TEST_ASSERT(recipient.put_in_active_hand(held), "The seller holds an unrelated original during bulk intake.")
+	var/obj/item/first_floor_good = allocate(stock.item_type, get_turf(machine))
+	var/obj/item/second_floor_good = allocate(stock.item_type, get_turf(machine))
+	TEST_ASSERT_EQUAL(machine.attackby_secondary(held, recipient, list()), SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN, "Right-click with an occupied hand should perform a floor sale.")
+	TEST_ASSERT(QDELETED(first_floor_good) && QDELETED(second_floor_good), "Bulk intake accepts both eligible originals on the terminal's tile.")
+	TEST_ASSERT_EQUAL(recipient.get_active_held_item(), held, "Right-click only sells from the floor.")
+	TEST_ASSERT_EQUAL(SStreasury.bank_accounts[recipient], 15, "Bulk intake pays for both floor goods.")
+	TEST_ASSERT_EQUAL(stock.get_held_count(), opening_quantity + 4, "Both floor goods are added to stock.")
 
 /datum/unit_test/city_trade_stock/item_normalization/Run()
 	use_virtual_city(TRUE)

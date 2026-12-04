@@ -243,7 +243,7 @@ export const Stockpile = () => {
           <div style={titleStyle}>{starsIfIlliterate(data.title, canRead)}</div>
           <StoredRow budget={data.budget} bounties={bounties} canRead={canRead} compact={compact} toggleCompact={() => setCompact(!compact)} act={act} />
           {isFull && (
-            <div style={{ color: INK_SOFT, marginTop: '0.5rem' }}>Use goods on the stockpile to sell them.</div>
+            <div style={{ color: INK_SOFT, marginTop: '0.5rem' }}>Use an item on the stockpile to sell it. Right-click the stockpile to sell goods on its tile.</div>
           )}
           <TradeCatalog categories={categories} rows={rows} canRead={canRead} renderRow={(row, category) => {
             if ('stock' in row) {

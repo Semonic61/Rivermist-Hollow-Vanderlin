@@ -175,37 +175,55 @@
 				SStgui.update_uis(src)
 				return attack_hand(user)
 			return
-		else
-			if(SStreasury.city_virtual_enabled)
-				if(city_intake(P, user, TRUE))
-					playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
-					SStreasury.refresh_city_trade_uis()
+		if(extractor_only)
+			return
+		if(!SStreasury.city_virtual_enabled)
+			attemptsell(P, user, TRUE, TRUE)
+			SStgui.update_uis(src)
+			return TRUE
+		var/list/sale = city_intake(P, user, TRUE)
+		if(sale)
+			var/payout = sale["payout"]
+			if(payout)
+				to_chat(user, span_notice("[payout] amna was credited to your bank account."))
 			else
-				attemptsell(P, user, TRUE, TRUE)
-				SStgui.update_uis(src)
+				to_chat(user, span_notice("The stockpile accepted your goods without payment."))
+			if(!QDELETED(src))
+				playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
+			SStreasury.refresh_city_trade_uis()
+		return TRUE
 
 /obj/structure/fake_machine/stockpile/attack_hand_secondary(mob/user, list/modifiers)
-	. = ..()
-	if(extractor_only || . == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
+	if(extractor_only)
+		return ..()
+	sell_goods_on_tile(user)
+	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+/obj/structure/fake_machine/stockpile/attackby_secondary(obj/item/weapon, mob/user, list/modifiers)
+	if(extractor_only)
+		return ..()
+	sell_goods_on_tile(user)
+	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+/obj/structure/fake_machine/stockpile/proc/sell_goods_on_tile(mob/user)
+	if(extractor_only || obj_broken || !withdraw_tab || !ishuman(user) || !user.can_perform_action(src, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH))
 		return
-	. = SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
-	if(ishuman(user))
-		if(user.real_name in GLOB.outlawed_players)
-			say("OUTLAW DETECTED! REFUSING SERVICE!")
-			return
-		if(SStreasury.city_virtual_enabled)
-			city_bulk_intake(user, TRUE)
-			return
-		var/total_value = 0
-		for(var/obj/I in get_turf(src))
-			total_value += attemptsell(I, user, FALSE, FALSE)
-		playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
-		playsound(src, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
-		if(user in SStreasury.bank_accounts)
-			say("Bulk sold for [total_value] amna...")
-		else
-			say("No account found. Submit your fingers to a Meister for inspection.")
-		SStgui.update_uis(src) //RMH EDITED
+	if(user.real_name in GLOB.outlawed_players)
+		say("OUTLAW DETECTED! REFUSING SERVICE!")
+		return
+	if(SStreasury.city_virtual_enabled)
+		city_bulk_intake(user, TRUE, max_items = 0)
+		return
+	var/total_value = 0
+	for(var/obj/item/item in get_turf(src))
+		total_value += attemptsell(item, user, FALSE, FALSE)
+	playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
+	playsound(src, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
+	if(user in SStreasury.bank_accounts)
+		say("Bulk sold for [total_value] amna...")
+	else
+		say("No account found. Submit your fingers to a Meister for inspection.")
+	SStgui.update_uis(src)
 
 /datum/withdraw_tab
 	var/budget = 0

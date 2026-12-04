@@ -2,8 +2,6 @@
 #define CITY_INTAKE_BATCH_SIZE 64
 // The remaining shelf life of perishable goods must be at least this fraction of the normal lifetime.
 #define CITY_STOCK_MIN_FRESHNESS 0.9
-// A newly created seed varies by up to ten points from its species' starting traits.
-#define CITY_SEED_STARTING_VARIATION 10
 // Match the reagent holder's precision when comparing initialized volumes.
 #define CITY_REAGENT_VOLUME_TOLERANCE 0.0001
 
@@ -181,7 +179,11 @@
 /proc/rmh_city_standard_goods(obj/item/item)
 	if(item.flags_1 & ADMIN_SPAWNED_1 || item.item_flags & (DROPDEL|IN_STORAGE) || HAS_TRAIT(item, TRAIT_NODROP))
 		return FALSE
-	if(item.anchored || item.obj_broken || item.name != initial(item.name) || length(item.contents) || item.recipe_quality != initial(item.recipe_quality))
+	if(item.anchored || item.obj_broken || item.name != initial(item.name) || length(item.contents))
+		return FALSE
+	var/obj/item/reagent_containers/food/snacks/produce/produce = item
+	// A sale normalizes ordinary harvests to the catalog grade. Other goods must already match it.
+	if(item.recipe_quality != initial(item.recipe_quality) && !(istype(produce) && produce.source_genetics && rmh_city_integer(item.recipe_quality, initial(item.recipe_quality), 4)))
 		return FALSE
 	if(item.heat != initial(item.heat) || item.melting_material != initial(item.melting_material))
 		return FALSE
@@ -227,7 +229,6 @@
 			return FALSE
 		if(food.rotprocess && food.rotprocess + food.warming < food.rotprocess * CITY_STOCK_MIN_FRESHNESS)
 			return FALSE
-	var/obj/item/reagent_containers/food/snacks/produce/produce = item
 	if(istype(produce) && !rmh_city_standard_produce(produce))
 		return FALSE
 	return TRUE
@@ -260,37 +261,8 @@
 	if(produce.seed != initial(produce.seed))
 		return FALSE
 	var/datum/plant_genetics/genetics = produce.source_genetics
-	if(!genetics)
-		return TRUE
-	if(genetics.variety_name || genetics.seed_identity_modifier || genetics.parent_a || genetics.parent_b)
-		return FALSE
-	var/obj/item/neuFarm/seed/seed_path = produce.seed
-	if(!ispath(seed_path, /obj/item/neuFarm/seed))
-		return FALSE
-	var/datum/plant_def/species = GLOB.plant_defs[initial(seed_path.plant_def_type)]
-	if(!species)
-		return FALSE
-	var/static/list/commodity_traits = list("yield_trait", "disease_resistance", "quality_trait", "growth_speed", "water_efficiency", "cold_resistance")
-	var/static/list/standard_by_species = list()
-	var/list/standard_traits = standard_by_species[species.type]
-	if(!standard_traits)
-		var/datum/plant_genetics/standard = new()
-		standard.yield_trait = initial(standard.yield_trait)
-		standard.disease_resistance = initial(standard.disease_resistance)
-		standard.quality_trait = initial(standard.quality_trait)
-		standard.growth_speed = initial(standard.growth_speed)
-		standard.water_efficiency = initial(standard.water_efficiency)
-		standard.cold_resistance = initial(standard.cold_resistance)
-		species.set_genetic_tendencies(standard)
-		standard_traits = list()
-		for(var/trait in commodity_traits)
-			standard_traits[trait] = standard.vars[trait]
-		standard_by_species[species.type] = standard_traits
-		qdel(standard)
-	for(var/trait in commodity_traits)
-		if(abs(genetics.vars[trait] - standard_traits[trait]) > CITY_SEED_STARTING_VARIATION)
-			return FALSE
-	return TRUE
+	// Ordinary crops naturally acquire trait variations when harvested. Named varieties and hybrids keep their originals.
+	return !genetics || !(genetics.variety_name || genetics.seed_identity_modifier || genetics.parent_a || genetics.parent_b)
 
 /proc/rmh_city_valid_turf(turf/destination)
 	return istype(destination, /turf/open) && !destination.density
@@ -374,12 +346,14 @@
 		stock_announce("[result["quantity"]] [matched_stock.name] received.")
 	return result
 
-/obj/structure/fake_machine/proc/city_bulk_intake(mob/user, paid)
+/obj/structure/fake_machine/proc/city_bulk_intake(mob/user, paid, max_items = CITY_INTAKE_BATCH_SIZE)
 	var/turf/destination = get_turf(src)
+	if(!destination)
+		return
 	var/list/prepared = list()
 	for(var/obj/item/item in destination)
 		prepared += item
-		if(length(prepared) >= CITY_INTAKE_BATCH_SIZE)
+		if(max_items && length(prepared) >= max_items)
 			break
 	var/units = 0
 	var/payout = 0
@@ -443,5 +417,4 @@
 #undef CITY_STOCK_MAX_UNITS
 #undef CITY_INTAKE_BATCH_SIZE
 #undef CITY_STOCK_MIN_FRESHNESS
-#undef CITY_SEED_STARTING_VARIATION
 #undef CITY_REAGENT_VOLUME_TOLERANCE
