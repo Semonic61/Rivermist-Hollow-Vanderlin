@@ -261,8 +261,9 @@ GLOBAL_VAR_INIT(rmh_trade_next_id, 0)
 /datum/rmh_trade_warehouse/proc/category_name_available(display_name, except)
 	if(!display_name)
 		return FALSE
+	var/normalized_name = LOWER_TEXT(display_name)
 	for(var/category_id in categories)
-		if(category_id != except && LOWER_TEXT(categories[category_id]) == LOWER_TEXT(display_name))
+		if(category_id != except && LOWER_TEXT(categories[category_id]) == normalized_name)
 			return FALSE
 	return TRUE
 
