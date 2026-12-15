@@ -12,7 +12,7 @@
 	var/virtual_only = FALSE
 	/// Hold the stock through item/coin movement signals.
 	var/city_stock_busy = FALSE
-	/// Only the audited raw essentials are eligible for automatic replenishment.
+	/// Derived from the registered CITY categories at round start. Purchases require a separate opt-in.
 	var/auto_eligible = FALSE
 	var/auto_enabled = FALSE
 	var/auto_floor = 10
@@ -32,7 +32,6 @@
 	return held_items >= oversupply_amount ? oversupply_payout : payout_price
 
 /datum/stock/stockpile/wood
-	auto_eligible = TRUE
 	name = "Small Log"
 	desc = "Wooden logs cut short for transport."
 	item_type = /obj/item/grown/log/tree/small
@@ -44,7 +43,6 @@
 	oversupply_amount = 25
 
 /datum/stock/stockpile/stone
-	auto_eligible = TRUE
 	name = "Stone"
 	desc = "Chunks of stone good for masonry and construction."
 	item_type = /obj/item/natural/stone
@@ -110,7 +108,6 @@
 
 /datum/stock/stockpile/grain
 	city_category = "Food"
-	auto_eligible = TRUE
 	name = "Grain"
 	desc = "Wheat grains primed for milling."
 	item_type = /obj/item/reagent_containers/food/snacks/produce/grain/wheat
@@ -171,7 +168,6 @@
 
 /datum/stock/stockpile/coal
 	city_category = "Ore"
-	auto_eligible = TRUE
 	name = "Coal"
 	desc = "Chunks of coal used for fuel and alloying."
 	item_type = /obj/item/ore/coal

@@ -2,7 +2,7 @@
 /proc/rmh_city_category_labels()
 	if(!SStreasury.city_virtual_enabled)
 		return list("Materials", "Food", "Ore")
-	return list("Animal", "Fruit", "Seafood", "Vegetable", "Alchemy", "Material", "Refined")
+	return list("Animal", "Fruit", "Seafood", "Vegetable", "Alchemy", "Raw Materials", "Refined Materials")
 
 /datum/stock/stockpile/catalog
 	virtual_only = TRUE
@@ -29,10 +29,10 @@
 	city_category = "Alchemy"
 
 /datum/stock/stockpile/catalog/material
-	city_category = "Material"
+	city_category = "Raw Materials"
 
 /datum/stock/stockpile/catalog/refined
-	city_category = "Refined"
+	city_category = "Refined Materials"
 
 /datum/stock/stockpile/catalog/animal/poultry
 	name = "Poultry"
@@ -463,7 +463,6 @@
 	held_items = 15
 	importexport_amt = 10
 	city_max_quality = 4
-	auto_eligible = TRUE
 
 /datum/stock/stockpile/catalog/vegetable/cabbage
 	name = "Cabbage"
@@ -632,7 +631,6 @@
 	city_limit = 100
 	held_items = 15
 	importexport_amt = 10
-	auto_eligible = TRUE
 
 /datum/stock/stockpile/catalog/material/stone
 	name = "Stone"
@@ -643,7 +641,6 @@
 	city_limit = 100
 	held_items = 15
 	importexport_amt = 10
-	auto_eligible = TRUE
 
 /datum/stock/stockpile/catalog/material/clay
 	name = "Clay"
@@ -665,7 +662,6 @@
 	held_items = 12
 	importexport_amt = 10
 	city_max_quality = 4
-	auto_eligible = TRUE
 
 /datum/stock/stockpile/catalog/material/charcoal
 	name = "Charcoal"
@@ -685,16 +681,6 @@
 	withdraw_price = 5
 	city_limit = 40
 	held_items = 5
-	importexport_amt = 10
-
-/datum/stock/stockpile/catalog/material/glass
-	name = "Glass"
-	item_type = /obj/item/natural/glass
-	payout_price = 3
-	export_price = 4
-	withdraw_price = 5
-	city_limit = 40
-	held_items = 4
 	importexport_amt = 10
 
 /datum/stock/stockpile/catalog/material/iron_ore
@@ -823,6 +809,36 @@
 	city_limit = 35
 	held_items = 4
 	importexport_amt = 5
+
+/datum/stock/stockpile/catalog/refined/glass
+	name = "Glass"
+	item_type = /obj/item/natural/glass
+	payout_price = 3
+	export_price = 4
+	withdraw_price = 5
+	city_limit = 40
+	held_items = 4
+	importexport_amt = 10
+
+/datum/stock/stockpile/catalog/refined/plank
+	name = "Wooden Plank"
+	item_type = /obj/item/natural/wood/plank
+	payout_price = 3
+	export_price = 4
+	withdraw_price = 5
+	city_limit = 40
+	held_items = 4
+	importexport_amt = 10
+
+/datum/stock/stockpile/catalog/refined/stoneblock
+	name = "Stone Block"
+	item_type = /obj/item/natural/stoneblock
+	payout_price = 3
+	export_price = 4
+	withdraw_price = 5
+	city_limit = 40
+	held_items = 4
+	importexport_amt = 10
 
 /datum/stock/stockpile/catalog/refined/iron_ingot
 	name = "Iron ingot"

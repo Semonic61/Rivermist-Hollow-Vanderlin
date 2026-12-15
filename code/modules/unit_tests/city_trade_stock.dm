@@ -30,6 +30,8 @@
 	use_virtual_city(FALSE)
 	var/datum/stock/stockpile/stone/legacy_stock = allocate(/datum/stock/stockpile/stone)
 	var/obj/item/natural/stone/physical_stone = allocate(/obj/item/natural/stone)
+	TEST_ASSERT(!legacy_stock.auto_eligible && !legacy_stock.update_auto_order_settings("enabled", TRUE), "Physical stock has no CITY auto-import policy.")
+	TEST_ASSERT_EQUAL(jointext(rmh_city_category_labels(), ","), "Materials,Food,Ore", "Legacy category labels are unchanged.")
 	var/previous = legacy_stock.get_held_count()
 	TEST_ASSERT(legacy_stock.register_item(physical_stone), "Legacy round must still register physical items.")
 	TEST_ASSERT_EQUAL(legacy_stock.get_held_count(), previous + 1, "The legacy branch reads physical stock.")
@@ -186,6 +188,25 @@
 	TEST_ASSERT(QDELETED(bundle) && remaining, "One remaining fiber returns as a loose original.")
 	TEST_ASSERT_EQUAL(SStreasury.bank_accounts[recipient], 20, "The seller receives payment for four fibers.")
 
+	for(var/stock_path in list(/datum/stock/stockpile/catalog/refined/plank, /datum/stock/stockpile/catalog/refined/stoneblock))
+		var/datum/stock/stockpile/catalog/refined/material = allocate(stock_path)
+		SStreasury.stockpile_datums += material
+		var/obj/item/natural/single = allocate(material.item_type, get_turf(machine))
+		var/obj/item/natural/bundle/stack = allocate(single.bundletype, get_turf(machine))
+		stack.amount = stack.maxamount
+		stack.update_bundle()
+		var/units = 1 + stack.amount
+		var/balance = SStreasury.bank_accounts[recipient]
+		SStreasury.treasury_value = SStreasury.city_intake_reserve + 100
+		TEST_ASSERT(machine.city_intake(single, recipient, TRUE), "[material.name] is accepted loose.")
+		TEST_ASSERT(machine.city_intake(stack, recipient, TRUE), "[material.name] is accepted in a full bundle.")
+		TEST_ASSERT_EQUAL(material.get_city_amount(), 4 + units, "[material.name] counts every unit exactly once.")
+		TEST_ASSERT_EQUAL(SStreasury.bank_accounts[recipient], balance + 3 * units, "[material.name] pays per unit.")
+		var/obj/item/purchase = material.withdraw_city_unit(get_turf(machine))
+		TEST_ASSERT_NOTNULL(purchase, "[material.name] can be withdrawn.")
+		TEST_ASSERT(!machine.city_intake(purchase, recipient, TRUE), "The terminal refuses to buy back [material.name].")
+		qdel(purchase)
+
 /datum/unit_test/city_trade_stock/item_normalization/Run()
 	use_virtual_city(TRUE)
 	var/datum/stock/stockpile/grain/grain = allocate(/datum/stock/stockpile/grain)
@@ -246,7 +267,9 @@
 
 /datum/unit_test/city_trade_stock/daily_import/Run()
 	use_virtual_city(TRUE)
-	var/datum/stock/stockpile/grain/stock = allocate(/datum/stock/stockpile/grain)
+	var/datum/stock/stockpile/catalog/material/clay/stock = allocate(/datum/stock/stockpile/catalog/material/clay)
+	var/datum/stock/stockpile/catalog/refined/plank/planks = allocate(/datum/stock/stockpile/catalog/refined/plank)
+	var/datum/stock/stockpile/catalog/refined/stoneblock/blocks = allocate(/datum/stock/stockpile/catalog/refined/stoneblock)
 	previous_settings = list(
 		"stocks" = SStreasury.stockpile_datums,
 		"history" = SStreasury.city_auto_import_history,
@@ -261,7 +284,7 @@
 		"log_length" = length(SStreasury.log_entries),
 		"import_stats" = GLOB.vanderlin_round_stats[STATS_STOCKPILE_IMPORTS_VALUE],
 	)
-	SStreasury.stockpile_datums = list(stock)
+	SStreasury.stockpile_datums = list(stock, planks, blocks)
 	SStreasury.city_auto_import_history = null
 	SStreasury.city_auto_import_enabled = TRUE
 	SStreasury.city_auto_import_reserve = 0
@@ -269,8 +292,10 @@
 	SStreasury.city_auto_import_day = 0
 	SStreasury.treasury_value = 200
 	SStreasury.queens_tax = 0.15
-	stock.auto_enabled = TRUE
-	stock.city_limit = stock.get_held_count() + 1
+	TEST_ASSERT_EQUAL(stock.quote_city_import(stock.importexport_amt), 23, "A clay import quotes one full lot at its published baseline.")
+	TEST_ASSERT_EQUAL(stock.quote_city_import(2, automatic = TRUE), 5, "Automatic clay orders round partial lot costs up.")
+	TEST_ASSERT(stock.update_auto_order_settings("enabled", TRUE), "A registered raw material can opt in.")
+	TEST_ASSERT(stock.set_city_limit(stock.get_held_count() + 1), "Leave room for only one unit.")
 	var/stock_before = stock.get_held_count()
 	SStreasury.run_city_auto_import(1)
 	TEST_ASSERT_EQUAL(stock.get_held_count(), stock_before, "The daily cap prevents an automatic import.")
@@ -289,10 +314,26 @@
 	SStreasury.run_city_auto_import(3)
 	TEST_ASSERT_EQUAL(stock.get_held_count(), stock_before + 1, "The protected Treasury reserve prevents another order.")
 
-	var/datum/stock/stockpile/catalog/material/clay/clay = allocate(/datum/stock/stockpile/catalog/material/clay)
-	TEST_ASSERT(!clay.auto_eligible && !clay.auto_enabled, "Only the four essentials can auto-import.")
-	TEST_ASSERT_EQUAL(clay.quote_city_import(clay.importexport_amt), 23, "A clay import quotes one full lot at its published baseline.")
-	TEST_ASSERT_NULL(clay.quote_city_import(2, automatic = TRUE), "Other catalogue goods cannot auto-import.")
+	TEST_ASSERT_EQUAL(planks.get_city_amount(), 4, "A disabled product is skipped even when funds are available.")
+	TEST_ASSERT(stock.update_auto_order_settings("enabled", FALSE), "The steward can disable one product.")
+	TEST_ASSERT(planks.update_auto_order_settings("floor", 7) && planks.update_auto_order_settings("batch", 2), "The steward can set an individual target and batch.")
+	TEST_ASSERT(!planks.update_auto_order_settings("floor", 41) && !planks.update_auto_order_settings("batch", 11), "Out-of-range settings are rejected.")
+	TEST_ASSERT(planks.update_auto_order_settings("enabled", TRUE) && blocks.update_auto_order_settings("enabled", TRUE), "Both new products can opt in.")
+	SStreasury.city_auto_import_reserve = 0
+	SStreasury.city_auto_import_enabled = FALSE
+	var/funds = SStreasury.treasury_value
+	SStreasury.run_city_auto_import(4)
+	TEST_ASSERT_EQUAL(SStreasury.treasury_value, funds, "The global switch prevents all purchases.")
+	SStreasury.city_auto_import_enabled = TRUE
+	SStreasury.run_city_auto_import(4)
+	TEST_ASSERT_EQUAL(stock.get_city_amount(), stock_before + 1, "Disabling clay stops its purchases.")
+	TEST_ASSERT_EQUAL(planks.get_city_amount(), 6, "Planks use the configured batch.")
+	TEST_ASSERT_EQUAL(blocks.get_city_amount(), 9, "Stone blocks retain their own batch.")
+	TEST_ASSERT_EQUAL(SStreasury.city_auto_import_spent, 33, "Both partial orders count towards the daily budget.")
+	SStreasury.run_city_auto_import(5)
+	TEST_ASSERT_EQUAL(planks.get_city_amount(), 7, "The next order stops at the configured target.")
+	TEST_ASSERT_EQUAL(blocks.get_city_amount(), 10, "The default target remains independent.")
+	TEST_ASSERT_EQUAL(SStreasury.city_auto_import_spent, 10, "Daily spending resets before the next pair of orders.")
 
 /datum/unit_test/city_trade_stock/remote_market
 	var/list/previous_finance
@@ -344,11 +385,19 @@
 	TEST_ASSERT_EQUAL(stock.city_buckets["q1"]["imported"], 0, "The exported lot leaves no imported units.")
 	TEST_ASSERT_EQUAL(stock.city_buckets["q1"]["cost"], 0, "The exported lot leaves no usable cost basis.")
 
+	for(var/stock_path in list(/datum/stock/stockpile/catalog/refined/plank, /datum/stock/stockpile/catalog/refined/stoneblock))
+		var/datum/stock/stockpile/catalog/refined/material = allocate(stock_path)
+		TEST_ASSERT(material.import_city_units(10, 46), "[material.name] imports at the taxed lot price.")
+		TEST_ASSERT_EQUAL(material.get_city_amount(), 14, "The full imported lot is available.")
+		TEST_ASSERT(material.export_city_batch(10, 34), "[material.name] exports at the taxed lot price.")
+		TEST_ASSERT_EQUAL(material.get_city_amount(), 4, "Trading a full lot preserves the opening balance.")
+
 /datum/unit_test/city_trade_stock/catalog_and_factories/Run()
 	use_virtual_city(TRUE)
 	var/total_units = 0
 	var/total_limit = 0
-	var/total_products = 0
+	var/list/categories = rmh_city_category_labels()
+	TEST_ASSERT(("Raw Materials" in categories) && ("Refined Materials" in categories), "CITY publishes both material categories.")
 	var/list/paths = list()
 	for(var/datum/stock/stockpile/catalog/stock_path as anything in subtypesof(/datum/stock/stockpile/catalog))
 		if(!initial(stock_path.item_type))
@@ -358,7 +407,14 @@
 		paths += stock.item_type
 		total_units += stock.get_city_amount()
 		total_limit += stock.city_limit
-		total_products++
+		TEST_ASSERT(stock.auto_eligible && !stock.auto_enabled, "[stock.name] is configurable but starts disabled.")
+		TEST_ASSERT_EQUAL(stock.auto_batch, min(5, stock.importexport_amt, stock.city_limit), "[stock.name] starts with a valid batch.")
+		TEST_ASSERT_EQUAL(stock.auto_floor, min(10, stock.city_limit), "[stock.name] starts with a valid target.")
+		TEST_ASSERT(stock.update_auto_order_settings("enabled", TRUE), "[stock.name] accepts the steward's auto-import setting.")
+		if(istype(stock, /datum/stock/stockpile/catalog/material))
+			TEST_ASSERT_EQUAL(stock.city_category, "Raw Materials", "Raw materials use the public category name.")
+		if(istype(stock, /datum/stock/stockpile/catalog/refined))
+			TEST_ASSERT_EQUAL(stock.city_category, "Refined Materials", "Refined materials use the public category name.")
 		for(var/quality in stock.city_min_quality to stock.city_max_quality)
 			var/obj/item/sample = rmh_city_create_unit(stock.item_type, quality)
 			if(!sample)
@@ -367,9 +423,12 @@
 			if(sample.recipe_quality != quality || !stock.admission_units(sample))
 				TEST_FAIL("[stock.name] q[quality] has an inadmissible factory state.")
 			qdel(sample)
-	TEST_ASSERT_EQUAL(total_products, 81, "The catalogue contains 81 canonical goods.")
-	TEST_ASSERT_EQUAL(total_units, 286, "Roundstart stock is 286 units of base quality.")
-	TEST_ASSERT_EQUAL(total_limit, 2664, "Shared city caps total 2664 units.")
+	TEST_ASSERT_EQUAL(length(paths), 83, "The catalogue contains 83 unique goods.")
+	TEST_ASSERT_EQUAL(total_units, 294, "Roundstart stock is 294 units of base quality.")
+	TEST_ASSERT_EQUAL(total_limit, 2744, "Shared city caps total 2744 units.")
+	var/datum/stock/stockpile/stone/unregistered = allocate(/datum/stock/stockpile/stone)
+	TEST_ASSERT(!unregistered.auto_eligible && !unregistered.update_auto_order_settings("enabled", TRUE), "Unknown CITY categories cannot opt in.")
+	TEST_ASSERT_NULL(unregistered.quote_city_import(1, automatic = TRUE), "Unknown categories have no automatic quote.")
 
 /datum/unit_test/city_trade_stock/quality_buckets/Run()
 	use_virtual_city(TRUE)
@@ -420,6 +479,20 @@
 	var/obj/item/ore/gold/ore = stock.withdraw_city_unit(destination)
 	TEST_ASSERT_NOTNULL(ore, "The City dispenses gold ore.")
 	TEST_ASSERT(rmh_trade_has_city_cargo(ore), "The ore cannot be exported.")
+	var/list/refined_goods = list(
+		/datum/stock/stockpile/catalog/refined/glass = /obj/item/natural/glass,
+		/datum/stock/stockpile/catalog/refined/plank = /obj/item/natural/wood/plank,
+		/datum/stock/stockpile/catalog/refined/stoneblock = /obj/item/natural/stoneblock,
+		/datum/stock/stockpile/catalog/refined/iron_ingot = /obj/item/ingot/iron,
+	)
+	for(var/stock_path in refined_goods)
+		var/datum/stock/stockpile/catalog/refined/material = allocate(stock_path)
+		var/obj/item/product = material.withdraw_city_unit(destination)
+		TEST_ASSERT_NOTNULL(product, "The City dispenses [material.name].")
+		TEST_ASSERT_EQUAL(product.type, refined_goods[stock_path], "[material.name] issues the registered item.")
+		TEST_ASSERT(rmh_trade_has_city_cargo(product), "City-issued [material.name] cannot be resold.")
+		TEST_ASSERT_EQUAL(product.city_origin_for_refining(), ore.city_origin_for_refining(), "[material.name] shares the refining restriction of smeltable ore.")
+		qdel(product)
 	var/obj/item/ore/dust/gold/dust = allocate(/obj/item/ore/dust/gold)
 	dust.inherit_city_trade_origin(ore)
 	TEST_ASSERT_EQUAL(dust.city_origin_for_refining(), ore.city_origin_for_refining(), "Grinding City ore retains the refining source.")

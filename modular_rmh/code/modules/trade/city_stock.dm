@@ -19,6 +19,9 @@
 /datum/stock/stockpile/proc/initialize_city_stock()
 	city_amount = max(0, held_items)
 	city_limit = max(city_amount, city_limit)
+	auto_eligible = (city_category in rmh_city_category_labels())
+	auto_batch = clamp(auto_batch, 1, min(importexport_amt, city_limit))
+	auto_floor = clamp(auto_floor, 0, city_limit)
 	city_buckets = list()
 	for(var/quality in city_min_quality to city_max_quality)
 		city_buckets["q[quality]"] = list("type" = item_type, "quality" = quality, "amount" = quality == 1 ? city_amount : 0, "imported" = 0, "cost" = 0)
@@ -210,7 +213,7 @@
 	var/list/bucket = city_buckets[key]
 	var/obj/item/item = rmh_city_create_unit(bucket["type"], bucket["quality"], bucket)
 	if(!QDELETED(item) && !item.loc)
-		item.mark_city_trade_origin(refined = city_category == "Refined" || (istype(item, /obj/item/ore) && ispath(item.smeltresult, /obj/item/ingot)))
+		item.mark_city_trade_origin(refined = istype(src, /datum/stock/stockpile/catalog/refined) || (istype(item, /obj/item/ore) && ispath(item.smeltresult, /obj/item/ingot)))
 		item.forceMove(destination)
 	if(QDELETED(item) || item.loc != destination)
 		if(!QDELETED(item))
