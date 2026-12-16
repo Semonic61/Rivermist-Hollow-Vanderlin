@@ -431,9 +431,7 @@
 	if(item.heat != initial(item.heat) || item.melting_material != initial(item.melting_material))
 		return FALSE
 	if(item.uses_integrity)
-		var/base_integrity = initial(item.max_integrity)
-		var/scaled_integrity = item.integrity_scaled ? base_integrity * item.get_integrity_multiplier(base_integrity) : base_integrity
-		if(item.max_integrity != scaled_integrity || (!istype(fish) && item.get_integrity() != item.max_integrity))
+		if(item.max_integrity != initial(item.max_integrity) || (!istype(fish) && item.get_integrity() != item.max_integrity))
 			return FALSE
 	if(length(item.enchantments))
 		if(item.type != /obj/item/ore/silver && item.type != /obj/item/ingot/silver)
