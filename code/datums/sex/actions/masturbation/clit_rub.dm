@@ -59,7 +59,7 @@
 	user.visible_message(span_warning("[user] stops rubbing [user.p_their()] clit."))
 
 /datum/sex_action/masturbate/clit_rub/handle_climax_message(mob/living/user, mob/living/target, must_flip)
-	user.visible_message(span_love("[user] creams themself!"))
+	user.visible_message(span_love_climax("[user] creams themself!"))
 	return ORGASM_LOCATION_SELF
 
 /datum/sex_action/masturbate/other/clit_rub
@@ -68,7 +68,7 @@
 	check_same_tile = FALSE
 
 /datum/sex_action/masturbate/other/clit_rub/shows_on_menu(mob/living/user, mob/living/target)
-	if(user == target)
+	if(!reaches_as_partner(user, target))
 		return FALSE
 	if(!target.getorganslot(ORGAN_SLOT_VAGINA))
 		return FALSE
@@ -78,7 +78,7 @@
 	. = ..()
 	if(!.)
 		return FALSE
-	if(user == target)
+	if(!reaches_as_partner(user, target))
 		return FALSE
 	if(!check_location_accessible(user, target, BODY_ZONE_PRECISE_GROIN, TRUE))
 		return FALSE

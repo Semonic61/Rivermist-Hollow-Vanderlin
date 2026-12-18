@@ -1,4 +1,5 @@
 /obj/item/clothing/armor/gambeson/aria
+	allowed_sex = list(FEMALE)
 	name = "aria bikini"
 	desc = "A pair of golden red silks to cover breasts"
 	icon = 'modular_twilightaxis/icons/clothing/aria.dmi'
@@ -61,6 +62,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/medium/scale/nightmare
+	allowed_sex = list(FEMALE)
 	name = "nightmare tears scales"
 	desc = ""
 	icon = 'modular_twilightaxis/icons/clothing/nightmare_set.dmi'

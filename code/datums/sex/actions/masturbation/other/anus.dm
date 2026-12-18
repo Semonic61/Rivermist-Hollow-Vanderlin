@@ -5,7 +5,7 @@
 	mage_hand_overlay_zone = MAGE_HAND_ZONE_BUTT
 
 /datum/sex_action/masturbate/other/anus/shows_on_menu(mob/living/user, mob/living/target)
-	if(user == target)
+	if(!reaches_as_partner(user, target))
 		return FALSE
 	return TRUE
 
@@ -13,7 +13,7 @@
 	. = ..()
 	if(!.)
 		return FALSE
-	if(user == target)
+	if(!reaches_as_partner(user, target))
 		return FALSE
 	if(check_sex_lock(target, ORGAN_SLOT_ANUS))
 		return FALSE

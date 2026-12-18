@@ -24,7 +24,7 @@
 	melee_damage_upper = 40
 
 
-	ai_controller = /datum/ai_controller/deepone
+	ai_controller = /datum/ai_controller/deepone/dreamfiend
 	//melee_cooldown = MINOR_DREAMFIEND_ATTACK_SPEED
 	var/next_blink = 0
 	var/blink_cooldown = 5 SECONDS
@@ -72,7 +72,7 @@
 	base_strength = 20
 	base_perception = 20
 
-	ai_controller = /datum/ai_controller/deepone
+	ai_controller = /datum/ai_controller/deepone/dreamfiend
 	attack_sound = list('modular_rmh/sound/mob/abyssal/abyssal_attack.ogg','modular_rmh/sound/mob/abyssal/abyssal_attack2.ogg')
 
 /mob/living/simple_animal/hostile/dreamfiend/get_sound(input)

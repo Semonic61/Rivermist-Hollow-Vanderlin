@@ -219,16 +219,18 @@
 #define UNDERWEAR_STEAL_TIME_MULT 2
 
 
-// Character creator stats: a point budget spent on the eight stats, plus two bonuses.
+// Character creator stats: a point budget spent on seven stats, plus two bonuses. Fortune is not bought.
 
 /// Points a character spends on stats in the character creator. Some species add to it.
-#define STAT_ALLOC_BUDGET 30
+#define STAT_ALLOC_BUDGET 26
 /// Value of a stat before any point is spent. Lower values give no points back.
 #define STAT_ALLOC_FREE 8
 /// Highest value points can buy. The two bonuses go on top.
 #define STAT_ALLOC_BUY_MAX 15
 /// Each step above this value costs two points instead of one.
-#define STAT_ALLOC_STEEP_ABOVE 13
+#define STAT_ALLOC_STEEP_ABOVE 12
+/// Each step above this value costs three points.
+#define STAT_ALLOC_STEEPER_ABOVE 13
 /// Lowest value a player can set.
 #define STAT_ALLOC_FLOOR 3
 /// Value of every stat on a character with no saved choice.
@@ -250,3 +252,122 @@
 
 /// Trait source for traits an origin gives.
 #define ORIGIN_TRAIT "origin"
+
+/// Holds the silk weaving actions. Each granting feature adds it under its own source.
+#define TRAIT_SILK_WEAVER "silk_weaver"
+/// Pressure from an intact rescue cocoon. Stops blood loss without touching wounds.
+#define TRAIT_SILK_COMPRESSION "silk_compression"
+
+/// Actions granted by TRAIT_SILK_WEAVER.
+#define SILK_WEAVING_ACTIONS list(\
+	/datum/action/cooldown/silk_weaving/web,\
+	/datum/action/cooldown/silk_weaving/bed,\
+	/datum/action/cooldown/silk_weaving/cocoon,\
+)
+
+/// Percent of an item's value charged as its rune insurance premium until the banker changes it.
+#define RUNE_INSURANCE_DEFAULT_RATE 10
+/// Bounds the banker can set the premium rate within.
+#define RUNE_INSURANCE_MIN_RATE 5
+#define RUNE_INSURANCE_MAX_RATE 50
+/// Lowest premium for one item.
+#define RUNE_INSURANCE_MIN_PREMIUM 10
+/// Lowest premium for one piece of armor or one weapon.
+#define RUNE_INSURANCE_MIN_PREMIUM_ARMS 20
+/// How far from the body, in tiles, the rune reaches for insured items.
+#define RUNE_INSURANCE_PULL_RADIUS 10
+
+/// Claim speeds, slowest first. A pending claim can only move to a higher one.
+#define RUNE_INSURANCE_TIER_STANDARD 1
+#define RUNE_INSURANCE_TIER_EXPRESS 2
+#define RUNE_INSURANCE_TIER_INSTANT 3
+
+/// How long the bank takes to hand a claim over.
+#define RUNE_INSURANCE_WAIT_STANDARD (10 MINUTES)
+#define RUNE_INSURANCE_WAIT_EXPRESS (3 MINUTES)
+
+/// Fee on every claim after the first of the round, as a percent of the vaulted items' insured value.
+#define RUNE_INSURANCE_REPEAT_PERCENT 10
+#define RUNE_INSURANCE_REPEAT_MIN_FEE 10
+/// Fee for a faster claim, as a percent of the vaulted items' insured value.
+#define RUNE_INSURANCE_EXPRESS_PERCENT 15
+#define RUNE_INSURANCE_EXPRESS_MIN_FEE 10
+#define RUNE_INSURANCE_INSTANT_PERCENT 40
+#define RUNE_INSURANCE_INSTANT_MIN_FEE 25
+
+///LAW DOCUMENTS
+
+/// Stage A limits apply at every publication/draft boundary.
+#define RMH_LAW_CODE "law_code"
+#define RMH_LAW_BOOK "lawbook"
+#define RMH_LAW_MAX_LAWS 64
+#define RMH_LAW_MAX_CHAPTERS 32
+#define RMH_LAW_MAX_ARTICLES 128
+#define RMH_LAW_MAX_TITLE 128
+#define RMH_LAW_MAX_TEXT 2048
+#define RMH_POSTER_MAX_FORGERY 360
+#define RMH_LAW_MAX_BODY 8192
+#define RMH_LAW_MAX_DOCUMENT 131072
+#define RMH_LAW_MAX_PAYLOAD 1048576
+#define RMH_LAW_MAX_DRAFT_RECORDS 32
+#define RMH_LAW_MAX_SAVED_TEXT 1048576
+#define RMH_LAW_MAX_NEW_SAVED_TEXT 131072
+#define COMSIG_RMH_LAW_PUBLISHED "rmh_law_published"
+#define COMSIG_RMH_DECREES_CHANGED "rmh_decrees_changed"
+
+/// Temporary stock sound cues, intentionally replaceable.
+#define RMH_LAW_SOUND_CODE 'sound/misc/lawdeclaration.ogg'
+#define RMH_LAW_SOUND_BOOK 'sound/misc/alert.ogg'
+#define RMH_LAW_SOUND_BOARD 'sound/misc/machinetalk.ogg'
+
+///PHOBIAS
+
+/// What a phobia reaction answers to. A reaction stores a mix of these.
+#define PHOBIA_TRIGGER_SIGHT (1<<0)
+#define PHOBIA_TRIGGER_EXAMINE (1<<1)
+#define PHOBIA_TRIGGER_HEARING (1<<2)
+#define PHOBIA_TRIGGER_ALL (PHOBIA_TRIGGER_SIGHT | PHOBIA_TRIGGER_EXAMINE | PHOBIA_TRIGGER_HEARING)
+/// Most phobias one character may take.
+#define PHOBIA_MAX 6
+/// Quirk points from phobias: at least this many for any phobia, at most the cap in total.
+#define PHOBIA_POINTS_MIN 1
+#define PHOBIA_POINTS_MAX 5
+/// Reaction severity; a phobia scores the severity of its harshest reaction that fires on its own.
+#define PHOBIA_SEVERITY_FLAVOUR 0
+#define PHOBIA_SEVERITY_MILD 1
+#define PHOBIA_SEVERITY_STRONG 2
+#define PHOBIA_SEVERITY_SEVERE 3
+/// Successful bravery rolls that end a fear, and the shortest gap between rolls.
+#define PHOBIA_PROGRESS_STEPS 3
+#define PHOBIA_PROGRESS_COOLDOWN (2 MINUTES)
+/// Arousal a Philia adds each time it triggers.
+#define PHOBIA_PHILIA_AROUSAL 10
+/// Horny defeat threshold multiplier against the object of a Philia.
+#define PHOBIA_PHILIA_DEFEAT_MULT 0.5
+/// Coping with a substance: uses before addiction can start, chance added per later use, cap.
+#define PHOBIA_ADDICTION_START 3
+#define PHOBIA_ADDICTION_STEP 10
+#define PHOBIA_ADDICTION_MAX 60
+/// Repeat delay of sight and hearing reactions, in seconds.
+#define PHOBIA_COOLDOWN_MIN 15
+#define PHOBIA_COOLDOWN_MAX 300
+#define PHOBIA_COOLDOWN_DEFAULT 45
+/// Shortest gap between two examine reactions of one phobia.
+#define PHOBIA_EXAMINE_FLOOR (2 SECONDS)
+/// After a reaction that stuns or knocks out, no other phobia may do so for this long.
+#define PHOBIA_HARD_CC_LOCK (60 SECONDS)
+/// Weak knees: chance per running step to trip, once per scare, and how long the fall lasts.
+#define PHOBIA_TRIP_CHANCE 15
+#define PHOBIA_TRIP_KNOCKDOWN (1.5 SECONDS)
+#define PHOBIA_CUSTOM_EMOTE_MAX 120
+#define PHOBIA_MAX_EMOTES 4
+/// Seconds between scans of what the character sees.
+#define PHOBIA_SCAN_INTERVAL (3 SECONDS)
+#define PHOBIA_SIGHT_RANGE 7
+/// Origin tag of phobias that come from character preferences.
+#define PHOBIA_ORIGIN_PREFS "prefs"
+/// Events that scare everyone near them who fears them.
+#define PHOBIA_EVENT_MAGIC "magic"
+#define PHOBIA_EVENT_EXPLOSION "explosion"
+#define PHOBIA_EVENT_LIGHTNING "lightning"
+#define PHOBIA_TRAIT "phobia"

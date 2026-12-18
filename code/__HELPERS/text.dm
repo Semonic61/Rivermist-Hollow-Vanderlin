@@ -151,8 +151,8 @@
 				t_out += ascii2text(ascii_char)
 				last_char_group = 2
 
-			// ~   |   @  :  #  $  %  &  *  +
-			if(126,124,64,58,35,36,37,38,42,43)			//Other symbols that we'll allow (mainly for AI)
+			// |   @  :  #  $  %  &  *  +  (a ~ refuses the whole name)
+			if(124,64,58,35,36,37,38,42,43)			//Other symbols that we'll allow (mainly for AI)
 				if(!last_char_group)
 					continue	//suppress at start of string
 				if(!allow_numbers)
@@ -273,7 +273,7 @@
 //Returns a string with reserved characters and spaces before the first word and after the last word removed.
 /proc/trim(text, max_length)
 	if(max_length)
-		text = copytext(text, 1, max_length)
+		text = copytext_char(text, 1, max_length)
 	return trimtext(text) || ""
 
 //Returns a string with the first element of the string capitalized.
@@ -463,15 +463,12 @@ GLOBAL_LIST_INIT(binary, list("0","1"))
 	t = replacetext(t, "!", "$a")
 
 	// Parse colour
+	//RMH EDITED START - colour blocks and numbered lists from Ratwood's letter editor
 	if(!barebones)
-		var/regex/hexgex = regex(@"(?<=-=)(.{6})", "g")
-		while(hexgex.Find(t))
-			var/endblock = findtext(t, "=-", hexgex.index)
-			if(!endblock)
-				break
-			t = replacetext(t, "=-", "</font>", hexgex.index, endblock+2)
-			var/c_code = sanitize_hexcolor(hexgex.match)
-			t = replacetext(t, "-=[hexgex.match]", "<font color='[c_code]'>", hexgex.index-2, endblock+2)
+		// [\S\s\n] lets a colour block span lines; BYOND needs the explicit \n.
+		// group 1 - hex colour, group 2 - coloured text
+		var/static/regex/hexgex = regex(@"-=([0-9A-Fa-f]{6})([\S\s\n]+?)=-", "g")
+		t = hexgex.Replace_char(t, "<font color='#$1'>$2</font>")
 
 	// Parse hr and small
 
@@ -487,10 +484,14 @@ GLOBAL_LIST_INIT(binary, list("0","1"))
 		var/tlistlen = tlist.len
 		var/listlevel = -1
 		var/singlespace = -1 // if 0, double spaces are used before asterisks, if 1, single are
+		var/ordered_open = FALSE // whether an <ol> is open
 		for(var/i = 1, i <= tlistlen, i++)
 			var/line = tlist[i]
 			var/count_asterisk = length(replacetext(line, regex("\[^\\*\]+", "g"), ""))
 			if(count_asterisk % 2 == 1 && findtext(line, regex("^\\s*\\*", "g"))) // there is an extra asterisk in the beggining
+				if(ordered_open)
+					line = "</ol>" + line
+					ordered_open = FALSE
 
 				var/count_w = length(replacetext(line, regex("^( *)\\*.*$", "g"), "$1")) // whitespace before asterisk
 				line = replacetext(line, regex("^ *(\\*.*)$", "g"), "$1")
@@ -512,9 +513,24 @@ GLOBAL_LIST_INIT(binary, list("0","1"))
 					line = "</ul>" + line
 					listlevel--
 
-			else while(listlevel >= 0)
-				line = "</ul>" + line
-				listlevel--
+			else if(findtext(line, regex("^\\s*\\d+\\.\\s"))) // numbered item: "N. text"
+				while(listlevel >= 0)
+					line = "</ul>" + line
+					listlevel--
+				line = replacetext(line, regex("^\\s*\\d+\\.\\s*"), "")
+				if(ordered_open)
+					line = "<li>" + line + "</li>"
+				else
+					line = "<ol><li>" + line + "</li>"
+					ordered_open = TRUE
+
+			else
+				if(ordered_open)
+					line = "</ol>" + line
+					ordered_open = FALSE
+				while(listlevel >= 0)
+					line = "</ul>" + line
+					listlevel--
 
 			tlist[i] = line
 		// end for
@@ -526,6 +542,9 @@ GLOBAL_LIST_INIT(binary, list("0","1"))
 		while(listlevel >= 0)
 			t += "</ul>"
 			listlevel--
+		if(ordered_open)
+			t += "</ol>"
+	//RMH EDITED END
 
 	else
 		t = replacetext(t, "((", "")

@@ -64,20 +64,25 @@
 /datum/defeat_captivity_profile/carrier/maneater
 	stable_key = "maneater_stomach"
 	display_name = "maneater stomach"
+	surrender_line = "The stomach walls close in, warm and slow, and squeeze tight."
 	template_type = /datum/map_template/pocket/defeat_captivity/maneater
 	// The defeat knockout blocks this exit at first. Once it wears off, a captive who reaches the
 	// opening through the guardian vines may climb back out at the parent plant.
 	access_rule = DEFEAT_CAPTIVITY_ACCESS_RELEASED
 
-/datum/defeat_captivity_profile/carrier/maneater/get_ejection_destination(datum/component/kidnap_captivity/captivity, datum/pocket_dimension/defeat_captivity/instance)
+/// The thing a released captive climbs out beside: the parent plant.
+/datum/defeat_captivity_profile/carrier/maneater/proc/get_ejection_anchor(datum/component/kidnap_captivity/captivity)
 	var/mob/living/simple_animal/hostile/retaliate/maneater_tendrils/vines = captivity?.resolve_captor()
-	var/obj/structure/flora/grass/maneater/real/maneater = vines?.get_maneater_owner()
-	if(!maneater)
+	return vines?.get_maneater_owner()
+
+/datum/defeat_captivity_profile/carrier/maneater/get_ejection_destination(datum/component/kidnap_captivity/captivity, datum/pocket_dimension/defeat_captivity/instance)
+	var/atom/anchor = get_ejection_anchor(captivity)
+	if(!anchor)
 		return ..()
 
 	var/mob/living/victim = captivity.parent
 	var/list/valid_destinations = list()
-	for(var/turf/open/candidate in orange(1, maneater))
+	for(var/turf/open/candidate in orange(1, anchor))
 		if(candidate.is_blocked_turf(TRUE, victim))
 			continue
 		if(locate(/obj/structure/flora/grass/maneater/real) in candidate)
@@ -299,24 +304,11 @@
 
 /// Mirrors ambushable() minus its five-minute post-ambush grace, so a recent ambush cannot shield the victim.
 /obj/structure/flora/grass/maneater/real/proc/can_snatch(mob/living/victim)
-	if(!victim.mind || victim.stat || (victim.status_flags & GODMODE))
-		return FALSE
-	if(!victim.ambushable || HAS_TRAIT(victim, TRAIT_NOAMBUSH))
-		return FALSE
-	// Pacifists face only a capture they opted into; defeated victims stay exempt.
-	if(HAS_TRAIT(victim, TRAIT_PACIFISM))
-		return !victim.has_status_effect(/datum/status_effect/defeat_knockout) && victim_allows_horny_capture(victim)
-	return TRUE
+	return horny_swallow_can_snatch(victim, HORNY_MOB_TYPE_MANEATERS)
 
+// Maneaters are sexless plants, so opting into either ordinary horny-mob target sex enables them.
 /obj/structure/flora/grass/maneater/real/proc/victim_allows_horny_capture(mob/living/victim)
-	if(!ishuman(victim) || victim.stat == DEAD || victim.status_flags & GODMODE)
-		return FALSE
-	if(HAS_TRAIT(victim, TRAIT_DEFEAT_REFUSE_ADVANCES))
-		return FALSE
-	if(!(victim.get_cached_horny_mob_family_flags() & HORNY_MOB_TYPE_MANEATERS))
-		return FALSE
-	// Maneaters are sexless plants, so opting into either ordinary horny-mob target sex enables them.
-	return !!victim.get_cached_horny_mob_pref_flags()
+	return horny_swallow_consents(victim, HORNY_MOB_TYPE_MANEATERS)
 
 /obj/structure/flora/grass/maneater/real/proc/get_sex_proxy()
 	if(sex_proxy && !QDELETED(sex_proxy))
@@ -372,76 +364,27 @@
 	if(!istype(victim) || QDELETED(victim) || victim.buckled != src)
 		reset_horny_capture()
 		return FALSE
-	var/list/gear = list(victim.beltl, victim.beltr, victim.belt, victim.backl, victim.backr)
-	for(var/obj/item/garment as anything in get_strip_order(victim))
-		if(!garment || garment.loc != victim || !garment.canStrip(sex_proxy, victim))
-			continue
-		// Stockings are torn where they sit and never removed; torn or untearable ones stay.
-		if(garment == victim.legwear_socks)
-			var/obj/item/clothing/legwears/stockings = garment
-			if(!istype(stockings) || stockings.obj_broken)
-				continue
-			var/stockings_name = stockings.name
-			if(!stockings.tear_open())
-				continue
-			visible_message(span_danger("[src]'s vines rake [victim]'s [stockings_name] into ragged ladders!"))
-		else
-			var/garment_name = garment.name
-			var/is_gear = (garment in gear)
-			if(!victim.dropItemToGround(garment))
-				continue
-			if(is_gear)
+	var/list/taken = horny_swallow_take_garment(victim, sex_proxy, strip_tear_ratio)
+	if(taken)
+		var/obj/item/garment = taken[1]
+		var/garment_name = taken[2]
+		switch(taken[3])
+			if("stockings")
+				visible_message(span_danger("[src]'s vines rake [victim]'s [garment_name] into ragged ladders!"))
+			if("gear")
 				visible_message(span_danger("[src]'s vines unhook [victim]'s [garment_name] and throw it aside!"))
-			else if(tear_stripped_garment(garment))
+			if("torn")
 				visible_message(span_danger("[src]'s vines tear [victim]'s [garment_name] at the seam, pull it off and throw it aside!"))
 			else
 				visible_message(span_danger("[src]'s vines pry [victim]'s [garment_name] loose, pull it off and throw it aside!"))
-			// Some items delete themselves when they come off; there is nothing to throw then.
-			if(!QDELETED(garment))
-				throw_stripped_garment(garment)
+		// Torn stockings stay on; some items delete themselves when they come off.
+		if(taken[3] != "stockings" && !QDELETED(garment))
+			horny_swallow_throw_garment(garment, src)
 		strip_timer = addtimer(CALLBACK(src, PROC_REF(strip_next_garment)), strip_interval, TIMER_STOPPABLE | TIMER_DELETE_ME)
 		return garment
 	if(swallow_due)
 		complete_horny_swallow()
 	return FALSE
-
-/// Worn items the vines go for, in order: gear, outer layers, stockings, then underwear.
-/obj/structure/flora/grass/maneater/real/proc/get_strip_order(mob/living/carbon/human/victim)
-	. = list(victim.beltl, victim.beltr, victim.belt, victim.backl, victim.backr, victim.cloak, victim.wear_armor)
-	if(is_strippable_armour(victim.wear_neck))
-		. += victim.wear_neck
-	. += victim.head
-	if(!istype(victim.wear_mask, /obj/item/clothing/face/spectacles))
-		. += victim.wear_mask
-	. += victim.gloves
-	if(is_strippable_armour(victim.wear_wrists))
-		. += victim.wear_wrists
-	. += list(victim.armsleeves, victim.shoes, victim.wear_shirt, victim.wear_pants, victim.legwear_socks, victim.undershirt, victim.bra, victim.underwear)
-
-/// Neck and wrist pieces come off only when they have an armour class; jewellery and collars stay.
-/obj/structure/flora/grass/maneater/real/proc/is_strippable_armour(obj/item/clothing/piece)
-	return istype(piece) && piece.armor_class > ARMOR_CLASS_NONE
-
-/// Tears a removed sewn garment by strip_tear_ratio, never down to breaking; smithed and storage items are spared.
-/obj/structure/flora/grass/maneater/real/proc/tear_stripped_garment(obj/item/garment)
-	if(QDELETED(garment) || garment.obj_broken || istype(garment, /obj/item/storage))
-		return FALSE
-	if(garment.anvilrepair && !garment.sewrepair)
-		return FALSE
-	var/break_point = garment.integrity_failure * garment.max_integrity
-	var/damage = min(garment.max_integrity * strip_tear_ratio, garment.get_integrity() - break_point - 1)
-	if(damage < DAMAGE_PRECISION)
-		return FALSE
-	return garment.take_damage(damage, BRUTE, "", FALSE) > 0
-
-/// Throws a stripped item to a free turf near the plant.
-/obj/structure/flora/grass/maneater/real/proc/throw_stripped_garment(obj/item/garment)
-	var/list/landing_turfs = list()
-	for(var/turf/open/candidate in orange(2, src))
-		if(!candidate.is_blocked_turf(TRUE))
-			landing_turfs += candidate
-	if(length(landing_turfs))
-		garment.throw_at(pick(landing_turfs), 2, 1)
 
 /obj/structure/flora/grass/maneater/real/proc/stop_stripping()
 	if(strip_timer)
@@ -481,18 +424,7 @@
 	unbuckle_mob(victim, TRUE)
 
 	var/mob/living/simple_animal/hostile/retaliate/maneater_tendrils/vines = get_sex_proxy()
-	var/added_knockout = !victim.has_status_effect(/datum/status_effect/defeat_knockout)
-	// The swallow is a horny defeat, so the knockout must carry a horny snapshot, not a stale one.
-	if(added_knockout && !victim.enter_defeat(DEFEAT_REASON_HORNY, DEFEAT_SEVERITY_NORMAL, vines))
-		var/datum/defeat_snapshot/snapshot = new
-		if(iscarbon(victim) && snapshot.capture_from(victim, DEFEAT_REASON_HORNY, DEFEAT_SEVERITY_NORMAL, vines))
-			victim.last_defeat_snapshot = snapshot
-		else
-			qdel(snapshot)
-		victim.apply_status_effect(/datum/status_effect/defeat_knockout)
-	if(!victim.kidnap_to_pocket(/datum/defeat_captivity_profile/carrier/maneater, vines, list("maneater"), "maneater_stomach"))
-		if(added_knockout)
-			victim.remove_status_effect(/datum/status_effect/defeat_knockout)
+	if(!horny_swallow_into_pocket(victim, vines, /datum/defeat_captivity_profile/carrier/maneater, list("maneater"), "maneater_stomach"))
 		maneater_spit_out(victim)
 		return FALSE
 

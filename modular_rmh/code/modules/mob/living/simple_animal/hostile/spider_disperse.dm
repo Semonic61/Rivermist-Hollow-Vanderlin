@@ -142,7 +142,7 @@
 
 /// One cardinal step a walking spider can take: no wall, hazard or blocking object.
 /proc/spider_can_step(turf/from_turf, turf/next_turf, mob/living/spider)
-	if(next_turf.density || ai_turf_is_hazardous(next_turf) || !next_turf.can_traverse_safely(spider))
+	if(next_turf.density || ai_turf_is_hazardous(next_turf, null, spider) || !next_turf.can_traverse_safely(spider))
 		return FALSE
 	var/direction = get_dir(from_turf, next_turf)
 	var/reverse = REVERSE_DIR(direction)

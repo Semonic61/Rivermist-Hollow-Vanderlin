@@ -26,6 +26,7 @@
 	name = "leotard"
 	icon_state = "leotard"
 	item_state = "leotard"
+	flags_inv = HIDEBOOB | HIDEBELLY | HIDECROTCH
 	boob_sized = TRUE
 	boobed = FALSE
 
@@ -33,6 +34,7 @@
 	name = "athletic leotard"
 	icon_state = "athletic_leotard"
 	item_state = "athletic_leotard"
+	flags_inv = HIDEBOOB | HIDEBELLY | HIDECROTCH
 	boobed = FALSE
 
 /obj/item/clothing/undershirt/solid_half

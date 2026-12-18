@@ -21,3 +21,10 @@
 	moving_controllers -= controller
 	if(!length(moving_controllers) && requires_processing)
 		STOP_PROCESSING(SSai_movement, src)
+
+/// A* neighbour test for AI pawns: the normal test, then the pawn's hazard rule with bushes passable, its target exempt.
+/turf/proc/reachable_turf_ai_safe(atom/movable/requester, turf/T, ID, simulated_only = TRUE, check_z_levels = TRUE)
+	if(!reachableTurftest(requester, T, ID, simulated_only, check_z_levels))
+		return FALSE
+	var/turf/destination = get_turf(requester?.ai_controller?.current_movement_target)
+	return !ai_turf_is_hazardous(T, destination, requester, passable_bushes = TRUE)

@@ -568,6 +568,18 @@ ENABLE_NIGHT_SHIFTS
 ## Sets shift time to server time at roundstart. Overridden by RANDOMIZE_SHIFT_TIME ##
 #SHIFT_TIME_REALTIME
 
+## How the season is chosen ##
+## rolling - follows the calendar month, which moves forward every round
+## real - follows the real-world month (December to February is winter)
+## spring, summer, autumn, winter - forces that season
+SEASON_MODE rolling
+
+## Holiday decorations that mappers placed with holiday markers ##
+## auto - shown while a holiday runs by the real-world date (winter holidays: 20 December to 7 January)
+## off - never shown
+## winter - the winter holiday decorations are always shown
+HOLIDAY_DECOR auto
+
 ## A cap on how many monkeys may be created via monkey cubes
 MONKEYCAP 64
 

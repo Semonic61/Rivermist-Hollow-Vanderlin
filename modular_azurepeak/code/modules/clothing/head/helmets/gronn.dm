@@ -1,6 +1,6 @@
 /obj/item/clothing/head/helmet/leather/shaman_hood
-	name = "moose hood"
-	desc = "A deceptively strong moosehide hood with a pair of large heavy antlers. It is the reward of the fourth trial of the The Uthgardt holds Shamans: To slay a Grinning Moose in the final hunt alone - and fashion a hood from its head."
+	name = "shaman's moose hood"
+	desc = "A moosehide hood crowned with heavy antlers, hung with tinder and charms. Uthgardt shamans set the charms smouldering to light their way through the long northern nights."
 	icon = 'modular_azurepeak/icons/clothing/special/gronn.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/32x48/gronn.dmi'
 	sleeved = null

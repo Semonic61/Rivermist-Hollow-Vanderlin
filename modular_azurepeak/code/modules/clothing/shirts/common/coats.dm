@@ -22,7 +22,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/shirt/fancyjacket
-	name = "fancy jacket"
+	name = "elegant jacket"
 	desc = "My, so modern -- so elegant. Which fine hands sewed this?"
 	icon = 'modular_azurepeak/icons/clothing/shirts.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/shirts.dmi'

@@ -30,7 +30,9 @@
 	mix_message = "The mint oil and honey thicken into a pale balm that warms the fingers."
 
 /obj/item/reagent_containers/glass/bottle/vial/slick_balm
-	desc = "A vial of clear, slippery balm. The label shows two clasped hands."
+	name = "Slick Balm"
+	desc = "A vial of clear, slippery balm. The label shows two clasped hands and reads: work a little in to ease the way."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/lubricant = 15)
 
 /// Herbal pot brews for the everyday tightness draughts and the rosewater salve.
@@ -127,31 +129,45 @@
 	skill_required = SKILL_RANK_EXPERT
 
 /obj/item/reagent_containers/glass/bottle/vial/yielding_draught
-	desc = "A vial of honey-pink draught. The label shows an opening rosebud."
+	name = "Yielding Draught"
+	desc = "A vial of honey-pink draught. The label shows an opening rosebud and reads: one sip leaves the body's openings resting a step looser for twenty minutes."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/orifice_potion/yielding = 8)
 
 /obj/item/reagent_containers/glass/bottle/vial/maidens_knot
-	desc = "A vial of sage-green draught. The label shows a cord tied in a tight knot."
+	name = "Maiden's Knot"
+	desc = "A vial of sage-green draught. The label shows a cord tied in a tight knot and reads: one sip draws the body's openings a step tighter for twenty minutes, ends a gape and helps stretched flesh spring back."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/orifice_potion/maidens_knot = 8)
 
 /obj/item/reagent_containers/glass/bottle/vial/limber_draught
-	desc = "A vial of milky blue draught. The label shows a reed bending in the wind."
+	name = "Limber Draught"
+	desc = "A vial of milky blue draught. The label shows a reed bending in the wind and reads: one sip, and for twenty minutes the flesh of the body's openings turns supple, stretching further and more easily."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/orifice_potion/limber_draught = 8)
 
 /obj/item/reagent_containers/glass/bottle/vial/rosewater_salve
-	desc = "A vial of soft pink salve that smells of roses. The label shows a hand cupping a rose."
+	name = "Rosewater Salve"
+	desc = "A vial of soft pink salve that smells of roses. The label shows a hand cupping a rose and reads: work it in where it is sore; while it lingers, stretched flesh closes up fast and soreness fades."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/lubricant/rosewater = 15)
 
 /obj/item/reagent_containers/glass/bottle/vial/wanton_draught
-	desc = "A vial of deep crimson draught. The label shows a rose in full, open bloom."
+	name = "Draught of the Wanton"
+	desc = "A vial of deep crimson draught. The label shows a rose in full, open bloom and warns: one sip leaves the body's openings resting a step looser for good. It never wears off."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/orifice_potion/wanton = 8)
 
 /obj/item/reagent_containers/glass/bottle/vial/maiden_draught
-	desc = "A vial of clear, cold draught. The label shows a closed white bud."
+	name = "Draught of the Maiden"
+	desc = "A vial of clear, cold draught. The label shows a closed white bud and warns: one sip knots the body's openings a step tighter for good. It never wears off."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/orifice_potion/maiden = 8)
 
 /obj/item/reagent_containers/glass/bottle/vial/gapers_gall
-	desc = "A vial of murky olive draught. There is no label, only a crude drawing of an open mouth."
+	name = "Gaper's Gall"
+	desc = "A vial of murky olive draught that reeks of bile. There is no label, only a crude drawing of an open mouth. A prank brew: one sip makes the drinker's openings give way and gape for ten minutes."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/orifice_potion/gapers_gall = 8)
 
 // Everyday vials trade as Narcotics goods; the three rare draughts stay alchemist-made.

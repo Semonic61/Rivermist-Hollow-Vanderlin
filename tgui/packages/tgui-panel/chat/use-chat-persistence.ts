@@ -1,5 +1,4 @@
 import { storage } from 'common/storage';
-import DOMPurify from 'dompurify';
 import { useAtom, useAtomValue } from 'jotai';
 import { useEffect } from 'react';
 import { settingsLoadedAtom } from '../settings/atoms';
@@ -9,9 +8,7 @@ import { saveChatToStorage } from './helpers';
 import { startChatStateMigration } from './migration';
 import { createMessage } from './model';
 import { chatRenderer } from './renderer';
-
-// List of blacklisted tags
-const FORBID_TAGS = ['a', 'iframe', 'link', 'video'];
+import { sanitizeChatMessage } from './sanitize';
 
 /**
  * Custom hook that initializes chat from local storage and periodically saves
@@ -72,12 +69,9 @@ export function useChatPersistence() {
   }
 
   function handleMessages(messages: any[]): void {
+    // Restored history keeps no links: their targets are from an old round.
     for (const message of messages) {
-      if (message.html) {
-        message.html = DOMPurify.sanitize(message.html, {
-          FORBID_TAGS,
-        });
-      }
+      sanitizeChatMessage(message, false);
     }
 
     const batch = [

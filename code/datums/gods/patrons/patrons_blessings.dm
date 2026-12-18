@@ -2,6 +2,7 @@
 /// Supports timed expiration, auto-removal on sleep, and dynamic flavor text injection
 /datum/admins/proc/admin_bless(mob/living/carbon/human/M in GLOB.mob_list)
 	set name = "Bless"
+	set popup_menu = FALSE // reached through the Admin.../GM.../Debug... right-click entries
 	set desc = "Bless or lift a blessing from a character"
 	set category = "GameMaster.Gods"
 
@@ -306,18 +307,18 @@
 
 		/// Noc - The Moon Prince
 		/datum/patron/divine/noc = list(
-			/datum/status_effect/buff/beastsense = "Noc pondereth: \"The nite sees what the day fears.\"",
-			/datum/status_effect/buff/trollshape = "Noc museth: \"Moonlight swells thy shape...\"",
-			/datum/status_effect/buff/divine_beauty = "Noc murmureth: \"A fabulous dress fixes anyone. For now, have this.\"",
-			/datum/status_effect/buff/call_to_arms = "Noc fadeth: \"There lies enemies of discovery. Remove them.\"",
-			/datum/status_effect/buff/craft_buff = "Noc breatheth: \"Build in secret. None must know.\"",
-			/datum/status_effect/buff/foodbuff = "Noc museth: \"A shrewd mind requires healthy appetite.\"",
-			/datum/status_effect/buff/clean_plus = "Noc museth: \"Moonlight cleans better than the sun ever may.\"",
-			/datum/status_effect/buff/featherfall = "Noc whispereth: \"Float, like silver strands through the wind.\"",
-			/datum/status_effect/buff/darkvision = "Noc offereth: \"See through the nite.\"",
-			/datum/status_effect/buff/haste = "Noc murmureth: \"Move as quickly as the pages turn.\"",
-			/datum/status_effect/buff/calm = "Noc sootheth: \"Calm thyself... think of gotes leaping over the moon.\"",
-			/datum/status_effect/buff/barbrage = "Noc commandeth: \"Feel the power of strengthened magick flow through thyself.\""
+			/datum/status_effect/buff/beastsense = "Mystra pondereth: \"The nite sees what the day fears.\"", //RMH EDITED
+			/datum/status_effect/buff/trollshape = "Mystra museth: \"Moonlight swells thy shape...\"", //RMH EDITED
+			/datum/status_effect/buff/divine_beauty = "Mystra murmureth: \"A fabulous dress fixes anyone. For now, have this.\"", //RMH EDITED
+			/datum/status_effect/buff/call_to_arms = "Mystra fadeth: \"There lies enemies of discovery. Remove them.\"", //RMH EDITED
+			/datum/status_effect/buff/craft_buff = "Mystra breatheth: \"Build in secret. None must know.\"", //RMH EDITED
+			/datum/status_effect/buff/foodbuff = "Mystra museth: \"A shrewd mind requires healthy appetite.\"", //RMH EDITED
+			/datum/status_effect/buff/clean_plus = "Mystra museth: \"Moonlight cleans better than the sun ever may.\"", //RMH EDITED
+			/datum/status_effect/buff/featherfall = "Mystra whispereth: \"Float, like silver strands through the wind.\"", //RMH EDITED
+			/datum/status_effect/buff/darkvision = "Mystra offereth: \"See through the nite.\"", //RMH EDITED
+			/datum/status_effect/buff/haste = "Mystra murmureth: \"Move as quickly as the pages turn.\"", //RMH EDITED
+			/datum/status_effect/buff/calm = "Mystra sootheth: \"Calm thyself... think of gotes leaping over the moon.\"", //RMH EDITED
+			/datum/status_effect/buff/barbrage = "Mystra commandeth: \"Feel the power of strengthened magick flow through thyself.\"" //RMH EDITED
 		),
 
 		/// Pestra - The Mistake

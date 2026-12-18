@@ -1,4 +1,5 @@
 /obj/item/clothing/shoes/boots/armor/nightmare
+	allowed_sex = list(FEMALE)
 	name = "nightmare tears boots"
 	desc = ""
 	icon = 'modular_twilightaxis/icons/clothing/nightmare_set.dmi'
@@ -22,7 +23,7 @@
 
 /obj/item/clothing/shoes/boots/armor/twilight_drow
 	name = "scourge plated boots"
-	desc = "Sabatons forged of blessed avantyne, to be donned by those who would be Her vanguard in the End of Times. Whether they actually are is another matter entirely."
+	desc = "Sabatons forged of blessed darksteel, to be donned by those who would be Her vanguard in the End of Times. Whether they actually are is another matter entirely."
 	icon = 'modular_twilightaxis/icons/clothing/boots.dmi'
 	mob_overlay_icon = 'modular_twilightaxis/icons/clothing/onmob/boots.dmi'
 	sleeved = null

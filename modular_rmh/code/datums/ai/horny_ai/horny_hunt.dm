@@ -38,6 +38,13 @@
 	if(!targetting_datum.can_horny(basic_mob, target_living))
 		return FALSE
 
+	if(horny_target_reserved_by_other(basic_mob, target_living))
+		return FALSE
+
+	// Someone who gave in on the spot takes each hunter once.
+	if(target_living.horny_give_in_refuses(basic_mob))
+		return FALSE
+
 	// A lair's captive NPC takes one denizen at a time; hold the claim for the whole hunt.
 	var/datum/component/npc_in_distress/distress = target_living.GetComponent(/datum/component/npc_in_distress)
 	if(distress && !distress.claim_scene(basic_mob))
@@ -47,6 +54,7 @@
 	controller.set_blackboard_key(BB_HORNY_TEMPER, 0)
 	controller.set_blackboard_key(BB_HORNY_TEMPER_TIME, world.time)
 	controller.set_blackboard_key(BB_HORNY_TARGET_DAMAGE, 0)
+	controller.clear_blackboard_key(BB_HORNY_TARGET_HIT_AT)
 	if(isnull(controller.blackboard[BB_HORNY_LUST]))
 		controller.set_blackboard_key(BB_HORNY_LUST, 0)
 	controller.clear_blackboard_key(BB_HORNY_AGGRO_TARGET)
@@ -71,6 +79,8 @@
 	controller.clear_blackboard_key(BB_HORNY_PRESENTED_UNTIL)
 
 	basic_mob.visible_message(span_boldwarning(basic_mob.get_horny_seek_message(target_living)))
+	var/datum/horny_family_profile/notice_profile = basic_mob.get_horny_family_profile()
+	notice_profile.on_notice(controller, basic_mob, target_living)
 
 	SEND_SIGNAL(basic_mob, COMSIG_SET_ERECT_STATE, 4)
 
@@ -121,7 +131,7 @@
 	if(basic_mob.stat > SOFT_CRIT)
 		return
 
-	if(!targetting_datum.can_horny(basic_mob, current_target))
+	if(!targetting_datum.can_horny(basic_mob, current_target) || horny_target_reserved_by_other(basic_mob, current_target))
 		finish_action(controller, FALSE, target_key)
 		return
 
@@ -143,7 +153,7 @@
 	var/datum/horny_family_profile/profile = basic_mob.get_horny_family_profile()
 	if(profile.spits_web)
 		horny_note_webbed_fall(target_living, controller)
-	if(target_living.surrendering && controller.blackboard[BB_HORNY_TEMPER] > 0)
+	if(controller.blackboard[BB_HORNY_TEMPER] > 0 && horny_target_calms_hunter(controller, target_living))
 		controller.horny_react(HORNY_REACT_YIELD, target_living)
 
 	var/phase = controller.blackboard[BB_HORNY_PHASE] || HORNY_PHASE_STALK
@@ -273,9 +283,11 @@
 	update_hunt_speed(controller, basic_mob, interaction_anchor, profile)
 	return FALSE
 
-/// Throw, circle, lash or pounce, in that order. TRUE when a move took this beat.
+/// Throw, gaze, circle, lash or pounce, in that order. TRUE when a move took this beat.
 /datum/ai_behavior/horny/proc/try_hunt_tactics(datum/ai_controller/controller, mob/living/basic_mob, mob/living/target_living, datum/horny_family_profile/profile)
 	if(horny_throw_trap(basic_mob, target_living, controller, profile))
+		return TRUE
+	if(horny_gaze(basic_mob, target_living, controller, profile))
 		return TRUE
 	if(profile.circles_behind && horny_circle_target(basic_mob, target_living, controller, src))
 		return TRUE
@@ -342,7 +354,7 @@
 	var/was_standing = human_target.body_position != LYING_DOWN
 	var/seize_result = horny_handless_seize_step(basic_mob, human_target, controller, profile)
 	// A pounce that puts a standing target down bites as it lands.
-	if(was_standing && profile.seize_move == HORNY_MOVE_POUNCE && human_target.body_position == LYING_DOWN && !human_target.surrendering)
+	if(was_standing && profile.seize_move == HORNY_MOVE_POUNCE && human_target.body_position == LYING_DOWN && !horny_target_gives_in(human_target))
 		basic_mob.spider_bite_landed(human_target)
 	switch(seize_result)
 		if(HORNY_SEIZE_DONE)
@@ -617,7 +629,31 @@
 
 // --- Holds and the catch -------------------------------------------------------------------------
 
-/// Floored, bound, buckled or yielded: only then may an act start. A hold on a standing target is not enough.
+/// TRUE while another mob carries this prey off or holds its turn on it.
+/proc/horny_target_reserved_by_other(mob/living/hunter, atom/target)
+	if(!isliving(target))
+		return FALSE
+	var/mob/living/target_living = target
+	var/mob/living/reserver = target_living.get_kidnap_reserver()
+	return reserver && reserver != hunter
+
+/// TRUE when the target yields or is compliant: eased down and held, never wrestled.
+/proc/horny_target_gives_in(mob/living/target)
+	return target && (target.surrendering || target.is_compliant())
+
+/// A yielding target calms the hunter at once; a compliant one only after it stopped striking for a while.
+/proc/horny_target_calms_hunter(datum/ai_controller/controller, mob/living/target)
+	if(target.surrendering)
+		return TRUE
+	if(!target.is_compliant())
+		return FALSE
+	return world.time - (controller.blackboard[BB_HORNY_TARGET_HIT_AT] || -HORNY_COMPLIANT_CALM_DELAY) >= HORNY_COMPLIANT_CALM_DELAY
+
+/// The word for a target who gives in, for the easing-down line.
+/proc/horny_give_in_word(mob/living/target)
+	return target.surrendering ? "yielding" : "unresisting"
+
+/// Floored, bound, buckled, yielded or compliant: only then may an act start. A hold on a standing target is not enough.
 /proc/horny_target_is_subdued(mob/living/hunter, mob/living/target)
 	if(!target)
 		return FALSE
@@ -625,7 +661,7 @@
 		return TRUE
 	if(HAS_TRAIT(target, TRAIT_RESTRAINED))
 		return TRUE
-	if(target.surrendering)
+	if(horny_target_gives_in(target))
 		return TRUE
 	if(target.has_status_effect(/datum/status_effect/defeat_knockout))
 		return TRUE
@@ -867,6 +903,10 @@
 	if(current_horny_target && targetting_datum.is_horny_target_now_hostile(basic_mob, current_horny_target))
 		return TRUE
 
+	// Someone armed or ready to fight stepped in: stop and fight them first.
+	if(horny_ai_handle_danger(controller, current_horny_target))
+		return TRUE
+
 	var/atom/current_target = controller.blackboard[BB_BASIC_MOB_CURRENT_TARGET]
 	if(current_target != current_horny_target && is_valid_aggro_interrupt_target(basic_mob, targetting_datum, current_target))
 		return TRUE
@@ -1030,6 +1070,7 @@
 	controller.clear_blackboard_key(BB_HORNY_TEMPER)
 	controller.clear_blackboard_key(BB_HORNY_TEMPER_TIME)
 	controller.clear_blackboard_key(BB_HORNY_TARGET_DAMAGE)
+	controller.clear_blackboard_key(BB_HORNY_TARGET_HIT_AT)
 	controller.clear_blackboard_key(BB_HORNY_LAST_SEEN_TURF)
 	controller.clear_blackboard_key(BB_HORNY_LAST_SEEN_TIME)
 	controller.clear_blackboard_key(BB_HORNY_CHASE_BEST_DISTANCE)
@@ -1059,6 +1100,7 @@
 		basic_mob.visible_message(span_danger(basic_mob.get_horny_unsatisfied_message()))
 		bark(controller, basic_mob, finished_target, HORNY_BARK_LOST)
 		controller.modify_cooldown(src, world.time)
+		send_off_after_give_in(controller, basic_mob, finished_target)
 		return
 
 	// Sated: the hunger is gone for a while, and so is the lust.
@@ -1074,6 +1116,22 @@
 	bark(controller, basic_mob, finished_target, HORNY_BARK_SATED)
 	controller.modify_cooldown(src, world.time)
 	spider_claim_spent_partner(controller, basic_mob, finished_target, hunt_started)
+	send_off_after_give_in(controller, basic_mob, finished_target)
+
+/// A hunter done with someone who gave in on the spot leaves them be and walks off.
+/datum/ai_behavior/horny/proc/send_off_after_give_in(datum/ai_controller/controller, mob/living/basic_mob, atom/finished_target)
+	if(!isliving(finished_target))
+		return FALSE
+	var/mob/living/target_living = finished_target
+	if(!target_living.is_given_in_to_horny())
+		return FALSE
+	clear_completed_target_hostility(controller, finished_target)
+	controller.set_blackboard_key(BB_HORNY_SEEK_COOLDOWN, max(controller.blackboard[BB_HORNY_SEEK_COOLDOWN] || 0, world.time + GIVE_IN_DONE_COOLDOWN))
+	var/turf/from = get_turf(target_living)
+	if(from)
+		controller.set_blackboard_key(BB_KIDNAP_WALK_OFF_FROM, from)
+		controller.set_blackboard_key(BB_KIDNAP_WALK_OFF_UNTIL, world.time + KIDNAP_WALK_OFF_TIME)
+	return TRUE
 
 /// A spider that came winds up a partner who yields or lies senseless; a willing one walks away.
 /datum/ai_behavior/horny/proc/spider_claim_spent_partner(datum/ai_controller/controller, mob/living/basic_mob, atom/finished_target, hunt_started)

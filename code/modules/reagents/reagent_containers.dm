@@ -40,14 +40,13 @@
 	///can we soak?
 	var/soaker = TRUE
 
-	/// Can be labelled by parchment
+	/// Can accept a crafted bottle label.
 	var/can_label_container = FALSE
-	/// Label prefix such as "bottle of"
-	var/label_prefix = null
-	/// Label is currently applied to the bottle
+	/// A label is currently attached.
 	var/labelled = FALSE
-	/// Auto label with proc [apply_initial_label] of course requires an override.
-	var/auto_label = FALSE
+	/// Presentation to restore when the label is torn off.
+	var/unlabelled_name
+	var/unlabelled_desc
 
 	var/obj/item/soaking_item = null
 
@@ -60,8 +59,6 @@
 	create_reagents(volume, reagent_flags)
 
 	add_initial_reagents()
-
-	apply_initial_label()
 
 	if(is_open_container())
 		GLOB.weather_act_upon_list |= src
@@ -125,11 +122,20 @@
  * Heating
  */
 /obj/item/reagent_containers/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
-	if(istype(tool, /obj/item/paper) && !istype(tool, /obj/item/paper/scroll))
-		if(try_label(user, tool))
-			return ITEM_INTERACT_SUCCESS
-
-		return ITEM_INTERACT_BLOCKING
+	if(istype(tool, /obj/item/bottle_label))
+		var/obj/item/bottle_label/label = tool
+		if(!can_label_container)
+			to_chat(user, span_warning("A label would not fit on \the [src]."))
+			return ITEM_INTERACT_BLOCKING
+		if(!user.is_holding(label) || !Adjacent(user))
+			return ITEM_INTERACT_BLOCKING
+		if(!length(label.label_name))
+			to_chat(user, span_warning("I need to write on the label first."))
+			return ITEM_INTERACT_BLOCKING
+		if(!label_container(user, label.label_name, label.label_desc))
+			return ITEM_INTERACT_BLOCKING
+		qdel(label)
+		return ITEM_INTERACT_SUCCESS
 
 	if(!reagents)
 		return NONE
@@ -331,6 +337,9 @@
 	if(!canconsume(target, user))
 		return TRUE
 
+	if(target.refuses_swallow(reagents, user))
+		return TRUE
+
 	if(target != user)
 		target.visible_message(span_danger("[user] attempts to feed [target] something."), \
 					span_danger("[user] attempts to feed you something."))
@@ -371,6 +380,9 @@
 
 	addtimer(CALLBACK(src, PROC_REF(transfer_feed_reagents), target, user), 5)
 	playsound(target, pick(drinksounds), 100, TRUE)
+
+	if(target == user)
+		start_auto_drinking(user)
 
 	return TRUE
 
@@ -471,86 +483,47 @@
 
 	return TRUE
 
-/obj/item/reagent_containers/proc/try_label(mob/living/user, obj/item/paper/parchment)
-	if(!can_label_container)
-		return FALSE
-
-	if(labelled)
-		to_chat(user, span_warning("\The [src] is already labelled."))
-		return FALSE
-
-	if(length(parchment.info))
-		to_chat(user, span_warning("I need a clean parchment."))
-		return FALSE
-
-	if(!user.is_literate())
-		to_chat(user, span_warning("I do not know how to write."))
-		return FALSE
-
-	var/other_hand = user.get_inactive_held_item()
-	if(!other_hand || !istype(other_hand, /obj/item/natural/feather))
-		to_chat(user, span_warning("I need a feather to write on the parchment."))
-		return FALSE
-
-	var/label_name = browser_input_text(user, "Write a name.", max_length = 32)
-	if(QDELETED(src) || QDELETED(parchment))
-		return FALSE
-
-	var/label_desc = browser_input_text(user, "Write an optional description?")
-	if(QDELETED(src) || QDELETED(parchment))
-		return FALSE
-
-	if(!label_name && !label_desc)
-		to_chat(user, span_warning("I decide not to label \the [src]."))
-		return
-
-	label_container(user, label_name, label_desc)
-
-	qdel(parchment)
-
-	return TRUE
-
 /obj/item/reagent_containers/MiddleClick(mob/user, list/modifiers)
 	. = ..()
-	if(iscarbon(user))
+	if(iscarbon(user) && Adjacent(user))
 		remove_label(user)
 
 /obj/item/reagent_containers/proc/label_container(mob/user, label_name, label_desc)
-	if((!label_name && !label_desc) || !can_label_container)
-		return
+	if(!can_label_container || !istext(label_name) || !length(label_name))
+		return FALSE
 	if(labelled)
 		if(user)
 			to_chat(user, span_warning("\The [src] is already labelled."))
-		return
+		return FALSE
+	unlabelled_name = name
+	unlabelled_desc = desc
+	name = html_encode(label_name)
+	desc = html_encode(label_desc)
+	labelled = TRUE
 	if(user)
 		playsound(src, 'sound/foley/dropsound/paper_drop.ogg', 70)
 		user.visible_message(span_notice("[user] applies a label to \the [src]."), span_notice("I label \the [src]."), vision_distance = 3)
-	name = label_prefix ? "[label_prefix][label_name]" : label_name
-	if(label_desc)
-		desc += " [label_desc]"
-	labelled = TRUE
 	update_appearance(UPDATE_OVERLAYS)
+	return TRUE
 
 /obj/item/reagent_containers/proc/remove_label(mob/user, force)
 	if(!labelled)
 		if(user)
 			to_chat(user, span_warning("\The [src] has no label to remove."))
-		return
-	if(force || !user)
-		name = initial(name)
-		labelled = FALSE
-		return
-	if(!do_after(user, 1 SECONDS, src))
-		return
-	user.visible_message(span_warning("[user] tears the label off of \the [src]!"), span_notice("I remove the label from \the [src]."), vision_distance = 3)
-	name = initial(name)
-	if(desc != initial(desc))
-		desc = initial(desc)
+		return FALSE
+	if(user && !force)
+		if(!do_after(user, 1 SECONDS, src))
+			return FALSE
+		if(QDELETED(src) || !labelled)
+			return FALSE
+		user.visible_message(span_warning("[user] tears the label off of \the [src]!"), span_notice("I remove the label from \the [src]."), vision_distance = 3)
+	name = unlabelled_name
+	desc = unlabelled_desc
+	unlabelled_name = null
+	unlabelled_desc = null
 	labelled = FALSE
 	update_appearance(UPDATE_OVERLAYS)
-
-/obj/item/reagent_containers/proc/apply_initial_label()
-	return
+	return TRUE
 
 /obj/item/reagent_containers/update_overlays()
 	. = ..()
@@ -558,7 +531,7 @@
 	underlays.Cut()
 
 	if(labelled)
-		. += mutable_appearance(icon, "[icon_state]_label")
+		. += mutable_appearance('modular_rmh/icons/obj/alcohol.dmi', "label")
 
 	if(soaking_item)
 		var/mutable_appearance/item_overlay = mutable_appearance()

@@ -1,4 +1,6 @@
 /datum/ai_controller/fishboss
+	horny_pref_family_flag = HORNY_MOB_TYPE_ABYSSAL
+	horny_claims_fallen = TRUE
 	movement_delay = 1 SECONDS
 	ai_movement = /datum/ai_movement/hybrid_pathing
 	blackboard = list(
@@ -16,6 +18,8 @@
 	planning_subtrees = list(
 		/datum/ai_planning_subtree/fishboss_check_environment,
 		/datum/ai_planning_subtree/aggro_find_target,
+		/datum/ai_planning_subtree/simple_find_horny,
+		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/fishboss_check_phase,
 		/datum/ai_planning_subtree/fishboss_summon_minions,
 		/datum/ai_planning_subtree/fishboss_special_ability,

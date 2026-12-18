@@ -96,4 +96,4 @@
 		shirt = /obj/item/clothing/shirt/undershirt/courtphysician/female
 		gloves = /obj/item/clothing/gloves/leather/courtphysician/female
 		pants = /obj/item/clothing/pants/skirt/courtphysician
-		shoes = /obj/item/clothing/shoes/heels/courtphysician/female
+		shoes = /obj/item/clothing/shoes/courtphysician/female

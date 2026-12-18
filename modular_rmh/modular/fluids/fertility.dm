@@ -43,6 +43,9 @@
 		if(breasts && !breasts.is_producing())
 			to_chat(owner, span_love("My nipples feel damp and warm. I'm leaking milk..."))
 		start_pregnancy_lactation()
+	if(conventional_pregnancy_stage >= PREGNANCY_MAX_STAGE)
+		to_chat(owner, span_love("The child sits low and heavy now. I should go to the chapel and give birth before the Divines."))
+		AddComponent(/datum/component/chapel_birth)
 	update_reagent_capacity()
 	SEND_SIGNAL(src, COMSIG_BODYSTORAGE_CHANGED)
 
@@ -202,17 +205,25 @@
 /atom/movable/screen/alert/status_effect/buff/moon_tea
 	name = "Moon Tea"
 	desc = "Seed will hardly take root in me for a while."
+	icon = 'modular_rmh/icons/mob/screen_alert.dmi'
+	icon_state = "moon_tea"
 
 /atom/movable/screen/alert/status_effect/buff/cold_seed
 	name = "Cold Seed"
 	desc = "My seed is weak for a while."
+	icon = 'modular_rmh/icons/mob/screen_alert.dmi'
+	icon_state = "cold_seed"
 
 /obj/item/reagent_containers/glass/bottle/vial/moon_tea
-	desc = "A vial of cloudy green tea. The label shows a crescent moon."
+	name = "Moon Tea"
+	desc = "A vial of cloudy green tea. The label shows a crescent moon and reads: for the one who would carry a child. One sip, and for about an hour seed will hardly take root."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/fluid_potion/contraceptive/moon_tea = 25)
 
 /obj/item/reagent_containers/glass/bottle/vial/cold_seed
-	desc = "A vial of pale, chilly liquid. The label shows a frosted acorn."
+	name = "Cold Seed Draught"
+	desc = "A vial of pale, chilly liquid. The label shows a frosted acorn and reads: one sip leaves a man's seed weak for about an hour, so it will hardly quicken a child."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/fluid_potion/contraceptive/cold_seed = 25)
 
 /datum/alch_cauldron_recipe/moon_tea

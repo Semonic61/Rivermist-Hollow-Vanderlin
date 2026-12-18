@@ -8,7 +8,7 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/head/chaperon/noble/aristocratotava
-	desc = "A noble's chaperon made for a traveling noble from Amn. \\\"Purity afloat!\\\""
+	desc = "A noble's chaperon made for a traveling noble from Darkhold. \\\"Purity afloat!\\\""
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = null
 	sleeved = null

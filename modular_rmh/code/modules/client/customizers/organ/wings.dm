@@ -33,12 +33,12 @@
 	)
 
 /datum/customizer/organ/wings/seelie
-	name = "Seelie Wings"
+	name = "Pixie Wings"
 	allows_disabling = FALSE
 	customizer_choices = list(/datum/customizer_choice/organ/wings/seelie)
 
 /datum/customizer_choice/organ/wings/seelie
-	name = "Seelie Wings"
+	name = "Pixie Wings"
 	organ_type = /obj/item/organ/wings/flight/seelie
 	allows_accessory_color_customization = TRUE
 	generic_random_pick = TRUE

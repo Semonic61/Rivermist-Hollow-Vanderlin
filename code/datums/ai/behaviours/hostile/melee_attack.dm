@@ -142,6 +142,10 @@
 
 	controller.set_blackboard_key(hiding_location_key, hiding_target)
 
+	// Without a clear line the shot only hits the wall in between; keep closing in instead.
+	if(!is_in_sight(basic_mob, hiding_target || target))
+		return
+
 	basic_mob.face_atom()
 	if(hiding_target) //Shoot it!
 		basic_mob.ranged_attack(hiding_target)

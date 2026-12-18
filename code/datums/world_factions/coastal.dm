@@ -66,6 +66,7 @@
 		/datum/supply_pack/tools/repair_kit,
 		/datum/supply_pack/tools/poor_sewingkit,
 		/datum/supply_pack/tools/sewingkit,
+		/datum/supply_pack/tools/artifact_identify_scroll,
 		/datum/supply_pack/storage/tray,
 		// Materials
 		/datum/supply_pack/rawmats/glass,
@@ -199,6 +200,8 @@
 		/datum/supply_pack/jewelry/silverring,
 		// Luxury goods
 		/datum/supply_pack/luxury/chess,
+		/datum/supply_pack/luxury/card_boosters, //RMH EDITED - card games
+		/datum/supply_pack/luxury/playing_cards, //RMH EDITED - card games
 		/datum/supply_pack/luxury/spectacles_golden,
 		/datum/supply_pack/luxury/spectacles_monocle,
 		/datum/supply_pack/luxury/heel_elixir,

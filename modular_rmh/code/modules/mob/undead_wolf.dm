@@ -2,6 +2,7 @@
 
 /mob/living/simple_animal/hostile/retaliate/wolf_undead
 //I'm not inhereting base wolf either because it uses cursed elements and AI.
+	penis_organ = /obj/item/organ/genitals/penis/knotted
 	icon = 'modular_rmh/icons/mob/monster/wolf_undead.dmi'
 	name = "deadite wolf"
 	desc = "A wolf that was claimed for undeath, defiantly snarling with a hunger for fresh meat."
@@ -9,7 +10,7 @@
 	icon_living = "wolf"
 	icon_dead = "wolf_dead"
 	var/icon_downed = "wolf_downed"
-	gender = NEUTER
+	gender = PLURAL
 	emote_hear = null
 	emote_see = null
 	speak_chance = 1
@@ -183,6 +184,8 @@
 	return ..()
 
 /datum/ai_controller/wolf_undead
+	horny_pref_family_flag = HORNY_MOB_TYPE_UNDEAD
+	horny_profile_type = /datum/horny_family_profile/undead/deadite
 	movement_delay = 0.55 SECONDS
 
 	ai_movement = /datum/ai_movement/basic_avoidance
@@ -193,6 +196,8 @@
 
 	planning_subtrees = list(
 		/datum/ai_planning_subtree/simple_find_target/closest,
+		/datum/ai_planning_subtree/simple_find_horny,
+		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/basic_melee_attack_subtree/agile,
 	)
 

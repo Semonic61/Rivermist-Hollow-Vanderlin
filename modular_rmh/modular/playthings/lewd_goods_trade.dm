@@ -180,6 +180,11 @@
 	cost = 40
 	contains = /obj/item/reagent_containers/glass/fluid_pump/vagina
 
+/datum/supply_pack/luxury/intimate/velvet_leech
+	name = "Velvet Leech"
+	cost = 20
+	contains = /obj/item/natural/worms/leech/erotic/velvet
+
 // ---- Gear ----
 
 /datum/supply_pack/luxury/bondage/blindfold
@@ -364,6 +369,7 @@
 		/datum/supply_pack/luxury/intimate/nipple_clamps,
 		/datum/supply_pack/luxury/intimate/riding_crop,
 		/datum/supply_pack/luxury/intimate/breast_pump,
+		/datum/supply_pack/luxury/intimate/velvet_leech,
 		/datum/supply_pack/luxury/bondage/blindfold_sheer,
 	)
 	rare_pool += list(

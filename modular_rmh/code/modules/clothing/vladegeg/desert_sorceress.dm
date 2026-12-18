@@ -11,7 +11,6 @@
 	nodismemsleeves = TRUE
 	sleevetype = null
 	sleeved = null
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/pants/loincloth/desert_sorceress
 	name = "desert sorceress skirt"
@@ -24,7 +23,6 @@
 	nodismemsleeves = TRUE
 	sleevetype = null
 	sleeved = null
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/head/desert_sorceress
 	name = "desert sorceress hood"
@@ -34,4 +32,28 @@
 	flags_inv = HIDEEARS|HIDEHAIR
 	icon_state = "hood"
 	item_state = "hood"
-	misc_flags = CRAFTING_TEST_EXCLUDE
+
+// Recipes
+
+/datum/repeatable_crafting_recipe/sewing/weaving/desert_sorceress_top
+	name = "desert sorceress top"
+	output = /obj/item/clothing/shirt/undershirt/desert_sorceress
+	requirements = list(/obj/item/natural/cloth = 1,
+				/obj/item/natural/silk = 1)
+	craftdiff = 3
+	category = "Undershirt"
+
+/datum/repeatable_crafting_recipe/sewing/desert_sorceress_skirt
+	name = "desert sorceress skirt"
+	output = /obj/item/clothing/pants/loincloth/desert_sorceress
+	requirements = list(/obj/item/natural/cloth = 2)
+	craftdiff = 2
+	category = "Pants"
+
+/datum/repeatable_crafting_recipe/sewing/desert_sorceress_hood
+	name = "desert sorceress hood"
+	output = /obj/item/clothing/head/desert_sorceress
+	requirements = list(/obj/item/natural/cloth = 1,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 2
+	category = "Hat"

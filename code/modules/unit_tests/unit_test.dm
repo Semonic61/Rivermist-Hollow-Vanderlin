@@ -198,6 +198,15 @@ GLOBAL_LIST_EMPTY(required_map_items)
 
 /proc/RunUnitTests()
 	CHECK_TICK
+	//RMH EDITED START
+	// Painting the map in the season's look, then working out the sky over the repainted ground,
+	// takes most of every tick for a while after start. Tests that count on tick time fail meanwhile.
+	var/settle_deadline = REALTIMEOFDAY + 10 MINUTES
+	while(REALTIMEOFDAY < settle_deadline && (SSseason.sweeping || length(GLOB.SUNLIGHT_QUEUE_WORK) || length(GLOB.SUNLIGHT_QUEUE_UPDATE) || length(GLOB.SUNLIGHT_QUEUE_CORNER)))
+		stoplag(1 SECONDS)
+	if(REALTIMEOFDAY >= settle_deadline)
+		log_world("Unit tests start with the season sweep or the sky queues still busy after 10 minutes.")
+	//RMH EDITED END
 
 	var/list/tests_to_run = subtypesof(/datum/unit_test)
 	var/list/focused_tests = list()

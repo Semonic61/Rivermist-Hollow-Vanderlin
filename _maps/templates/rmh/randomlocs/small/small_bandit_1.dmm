@@ -236,10 +236,7 @@
 /turf/open/floor/twig,
 /area/pocket_dimension/dungeon)
 "Ln" = (
-/obj/structure/giantfur{
-	layer = 2;
-	pixel_x = -16
-	},
+/obj/structure/giantfur,
 /turf/open/floor/cobblerock,
 /area/pocket_dimension/dungeon)
 "Me" = (

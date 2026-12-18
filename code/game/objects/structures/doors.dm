@@ -135,6 +135,7 @@
 			playsound(src, pick(attacked_sound), 100)
 			user.visible_message(span_warning("[user] kicks open [src]!"), \
 				span_notice("I kick open [src]!"))
+			leave_structure_clue(L, get_turf(L), "Someone kicked in a door here.", "boot marks")
 			unlock()
 			force_open(user)
 			return
@@ -268,13 +269,10 @@
 			return
 		if(locked())
 			var/obj/item/key = find_bump_key(user)
-			if(key)
-				user.visible_message(
-					span_warning("[user] fumbles with [key]..."),
-					span_notice("I fumble with [key]...")
-				)
-				if(do_after(user, 0.5 SECONDS, src) && bump_unlock(user, key))
-					return
+			if(key && bump_unlock(user, key))
+				return
+			if(!key && bump_keyhole_blocked(user))
+				to_chat(user, span_warning("Something is stuck in the keyhole. My key will not go in."))
 			rattle()
 			return
 		if(TryToSwitchState(AM))
@@ -301,34 +299,42 @@
 	var/datum/lock/key/key_lock = lock
 	key_lock.lock(bumper, key, silent)
 
+/// Returns the active-hand item that fits this keylock, or null. A blocked keyhole takes no key.
 /obj/structure/door/proc/find_bump_key(mob/user)
 	if(!istype(lock, /datum/lock/key))
 		return null
 	var/datum/lock/key/key_lock = lock
-	var/list/candidates = list(user.get_active_held_item(), user.get_inactive_held_item())
-	if(ishuman(user))
-		var/mob/living/carbon/human/human_user = user
-		candidates += human_user.get_item_by_slot(ITEM_SLOT_WRISTS)
-		candidates += human_user.get_item_by_slot(ITEM_SLOT_NECK)
-	for(var/obj/item/candidate in candidates)
-		if(candidate.has_access() && key_lock.check_access(candidate))
-			return candidate
-	return null
+	if(key_lock.keyhole_obstructed)
+		return null
+	var/obj/item/held = user.get_active_held_item()
+	if(!istype(held) || !held.can_lock_interact() || !key_lock.check_access(held))
+		return null
+	return held
+
+/// TRUE when the active-hand key fits but a broken pick blocks the keyhole.
+/obj/structure/door/proc/bump_keyhole_blocked(mob/user)
+	if(!istype(lock, /datum/lock/key))
+		return FALSE
+	var/datum/lock/key/key_lock = lock
+	if(!key_lock.keyhole_obstructed)
+		return FALSE
+	var/obj/item/held = user.get_active_held_item()
+	return istype(held) && held.can_lock_interact() && key_lock.check_access(held)
 
 /obj/structure/door/proc/bump_unlock(mob/user, obj/item/key)
 	if(QDELETED(src) || QDELETED(user) || QDELETED(key) || !user.Adjacent(src))
 		return FALSE
-	if(!locked() || !istype(lock, /datum/lock/key) || !pre_lock_interact(user))
+	if(!locked() || !pre_lock_interact(user) || find_bump_key(user) != key)
 		return FALSE
 	var/datum/lock/key/key_lock = lock
-	if(!key_lock.check_access(key))
-		return FALSE
 	var/silent = user.m_intent == MOVE_INTENT_SNEAK
 	key_lock.unlock(user, key, silent)
 	if(!locked())
 		last_bumper = WEAKREF(user)
 		Open(silent, user)
-		bump_close_later(user)
+		// Open() sleeps through the animation; the door or the walker may be gone by now.
+		if(!QDELETED(src) && !QDELETED(user))
+			bump_close_later(user)
 	return TRUE
 
 /obj/structure/door/CanAStarPass(ID, to_dir, datum/requester)
@@ -355,6 +361,19 @@
 	. = ..()
 	unlock()
 	force_open()
+
+/obj/structure/door/attacked_by(obj/item/attacking_item, mob/living/user)
+	var/was_broken = obj_broken
+	var/turf/user_turf = get_turf(user)
+	. = ..()
+	if(!was_broken && (obj_broken || QDELETED(src)))
+		leave_structure_clue(user, user_turf, "Someone broke a door down here.", attacking_item.sharpness ? "the cuts of a blade" : "the dents of something heavy", attacking_item.name)
+
+/obj/structure/door/picked(mob/living/user, obj/lockpick_used, skill_level, difficulty)
+	var/turf/user_turf = get_turf(user)
+	var/pick_name = lockpick_used?.name
+	. = ..()
+	leave_structure_clue(user, user_turf, "Someone picked the lock of a door here.", "the scratches of a lockpick", pick_name)
 
 /obj/structure/door/atom_fix()
 	. = ..()
@@ -476,6 +495,87 @@
 	windowed = FALSE
 	set_opacity(TRUE)
 	playsound(src, 'sound/foley/doors/windowup.ogg', 100)
+
+/obj/structure/door/get_mechanics_examine(mob/user)
+	. = ..()
+	if(has_usable_keyhole())
+		. += span_info("With no middle-click intent selected, stand directly beside the closed door and middle-click with an empty hand to count people up to ten paces away through the keyhole.")
+
+/obj/structure/door/proc/has_usable_keyhole()
+	return lock && !windowed
+
+/obj/structure/door/proc/keyhole_direction(mob/user)
+	if(!user.client || user.stat || user.is_blind() || user.get_active_held_item() || !has_usable_keyhole() || !density || door_opened )
+		return 0
+	var/turf/door_tile = get_turf(src)
+	var/turf/user_tile = get_turf(user)
+	if(!door_tile || !user_tile || !isturf(user.loc) || door_tile.z != user_tile.z || get_dist(door_tile, user_tile) != 1)
+		return 0
+	var/direction = get_dir(user_tile, door_tile)
+	return ISDIAGONALDIR(direction) ? 0 : direction
+
+/obj/structure/door/MiddleClick(mob/user, params)
+	var/direction = keyhole_direction(user)
+	if(!direction)
+		return ..()
+	if(!do_after(user, 1 SECONDS, target = src, extra_checks = CALLBACK(src, PROC_REF(keyhole_direction), user)))
+		return
+	if(QDELETED(src) || QDELETED(user) || keyhole_direction(user) != direction)
+		return
+
+	var/people = keyhole_headcount(direction, user)
+	if(!people)
+		to_chat(user, span_notice("I can’t see anyone through the keyhole."))
+	else if(people == 1)
+		to_chat(user, span_notice("I can see one person through the keyhole."))
+	else
+		to_chat(user, span_notice("I can see [people] people through the keyhole."))
+
+/obj/structure/door/proc/keyhole_headcount(direction, mob/user)
+	var/turf/door_tile = get_turf(src)
+	var/turf/far_side = get_step(door_tile, direction)
+	if(!far_side || far_side.opacity)
+		return 0
+
+	var/const/radius = 10
+	var/list/nearby = view(radius, far_side)
+	var/list/closed_door_tiles
+	// BYOND view handles opacity. Closed doors also block the peek, even if transparent.
+	for(var/obj/structure/door/door in nearby)
+		if(door == src || door.door_opened || !door.density)
+			continue
+		LAZYSET(closed_door_tiles, get_turf(door), TRUE)
+
+	var/people = 0
+	var/list/blocked_by_turf
+	for(var/mob/living/carbon/human/person in nearby)
+		if(person.stat == DEAD || !person.alpha || person.invisibility > user.see_invisible)
+			continue
+		if(!isturf(person.loc))
+			continue
+		var/turf/person_tile = person.loc
+		if(!(get_dir(door_tile, person_tile) & direction))
+			continue
+		var/dx = person_tile.x - door_tile.x
+		var/dy = person_tile.y - door_tile.y
+		if(dx * dx + dy * dy > radius * radius || (user.lighting_alpha >= LIGHTING_PLANE_ALPHA_VISIBLE && person_tile.is_softly_lit()))
+			continue
+
+		if(closed_door_tiles)
+			var/blocked = LAZYACCESS(blocked_by_turf, person_tile)
+			if(isnull(blocked))
+				blocked = keyhole_path_blocked(far_side, person_tile, closed_door_tiles)
+				LAZYSET(blocked_by_turf, person_tile, blocked)
+			if(blocked)
+				continue
+		people++
+	return people
+
+/obj/structure/door/proc/keyhole_path_blocked(turf/start, turf/target, list/closed_door_tiles)
+	for(var/turf/path_tile as anything in get_line(start, target))
+		if(closed_door_tiles[path_tile])
+			return TRUE
+	return FALSE
 
 /obj/structure/door/green
 	icon_state = "wcg"
@@ -623,3 +723,7 @@
 	bump_closed = TRUE
 	close_delay =  1 SECONDS
 	animate_time = 0.4 SECONDS
+#undef DOOR_KICK_HARD
+#undef DOOR_KICK_STURDY
+#undef DOOR_KICK_MEDIUM
+#undef DOOR_KICK_WEAK

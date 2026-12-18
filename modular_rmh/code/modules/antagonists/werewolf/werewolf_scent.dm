@@ -113,7 +113,7 @@ GLOBAL_LIST_EMPTY(werewolf_scent_marks)
 /// Lets the marking werewolf follow its scent to the nearest marked mate.
 /datum/action/innate/werewolf_sniff_mark
 	name = "Sniff Mark"
-	desc = "Taste the wind for the scent you left on a mate you bred."
+	desc = "Taste the wind for the scent you left on a mate you bred, or for prey marked for the pack."
 	check_flags = AB_CHECK_CONSCIOUS | AB_CHECK_PHASED
 	button_icon_state = "dream_track"
 
@@ -129,19 +129,21 @@ GLOBAL_LIST_EMPTY(werewolf_scent_marks)
 	if(istype(marker_mind) && owner)
 		sniff_werewolf_marks(owner, marker_mind)
 
-/// The nearest mob the given mind marked on the sniffer's map, or null.
+/// The nearest mob the given mind marked, or prey marked for werewolves, on the sniffer's map, or null.
 /proc/find_nearest_werewolf_mark(mob/living/sniffer, datum/mind/marker_mind)
 	var/datum/antagonist/werewolf/wolf = IS_WEREWOLF(sniffer)
 	var/turf/sniffer_turf = get_turf(sniffer)
 	if(!wolf || !sniffer_turf)
 		return null
+	var/list/scented = get_antag_mark_targets(/datum/erp_preference/boolean/marked_by_werewolves, /datum/antagonist/werewolf)
+	for(var/datum/status_effect/werewolf_scent_mark/mark as anything in GLOB.werewolf_scent_marks)
+		if(!QDELETED(mark.owner) && mark.get_marker() == marker_mind)
+			scented |= mark.owner
 	var/sniffer_map = wolf.get_werewolf_lair_map_file(sniffer_turf)
 	var/mob/living/closest
 	var/closest_distance = INFINITY
-	for(var/datum/status_effect/werewolf_scent_mark/mark as anything in GLOB.werewolf_scent_marks)
-		if(QDELETED(mark.owner) || mark.get_marker() != marker_mind)
-			continue
-		var/turf/mark_turf = get_turf(mark.owner)
+	for(var/mob/living/scent_owner as anything in scented)
+		var/turf/mark_turf = get_turf(scent_owner)
 		if(!mark_turf)
 			continue
 		// A map without a map file only counts its own z-level.
@@ -151,7 +153,7 @@ GLOBAL_LIST_EMPTY(werewolf_scent_marks)
 		var/distance = get_dist(sniffer_turf, mark_turf)
 		if(distance < closest_distance)
 			closest_distance = distance
-			closest = mark.owner
+			closest = scent_owner
 	return closest
 
 /// Tells the sniffer which way and how far the nearest mob they marked is.
@@ -163,14 +165,16 @@ GLOBAL_LIST_EMPTY(werewolf_scent_marks)
 	playsound(sniffer, 'sound/items/sniff.ogg', 70, TRUE)
 	var/mob/living/closest = find_nearest_werewolf_mark(sniffer, marker_mind)
 	if(!closest)
-		to_chat(sniffer, span_notice("No mate of mine carries my scent on this land."))
+		to_chat(sniffer, span_notice("No mate carrying my scent, and no marked prey, walks this land."))
 		return FALSE
 	var/turf/mark_turf = get_turf(closest)
 	var/distance_text = wolf.get_werewolf_lair_distance_text(sniffer_turf, mark_turf)
 	var/direction_text = get_precise_direction_between(sniffer_turf, mark_turf) || dir2text(get_dir(sniffer_turf, mark_turf))
 	var/level_text = (mark_turf.z != sniffer_turf.z) ? ", on another level" : ""
+	var/datum/status_effect/werewolf_scent_mark/own_mark = closest.has_status_effect(/datum/status_effect/werewolf_scent_mark)
+	var/scent_text = (own_mark?.get_marker() == marker_mind) ? "My scent on [closest]" : "The scent of marked prey, [closest],"
 	if(direction_text)
-		to_chat(sniffer, span_notice("My scent on [closest] is [distance_text] to the [direction_text][level_text]."))
+		to_chat(sniffer, span_notice("[scent_text] is [distance_text] to the [direction_text][level_text]."))
 	else
-		to_chat(sniffer, span_notice("My scent on [closest] is [distance_text][level_text]."))
+		to_chat(sniffer, span_notice("[scent_text] is [distance_text][level_text]."))
 	return TRUE

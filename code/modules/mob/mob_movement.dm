@@ -240,7 +240,8 @@
 			// END 3: we can move freely.
 		else
 			var/mob/living/living_mob = mob
-			if(mob_puller.grab_state == GRAB_PASSIVE && mob_puller.cmode)
+			var/mob/living/living_puller = mob_puller
+			if(mob_puller.grab_state == GRAB_PASSIVE && mob_puller.cmode && !(istype(living_puller) && living_puller.is_compliant()))
 				if(!prob(clamp(30 + (living_mob.stat_compare(mob_puller, STAT_STRENGTH, STAT_CONSTITUTION)*10), 5, 95)))
 					COOLDOWN_START(src, move_delay, 1 SECONDS)
 					to_chat(src, span_warning("I'm restrained! I can't move!"))
@@ -252,7 +253,7 @@
 		var/mob/living/L = mob.pulling
 		var/mob/living/M = mob
 		// If passive grab and trying to pull someone who doesn't want to be pulled
-		if(M.grab_state == GRAB_PASSIVE && !isanimal(L) && L.cmode && L.body_position != LYING_DOWN && !L.incapacitated(IGNORE_GRAB))
+		if(M.grab_state == GRAB_PASSIVE && !isanimal(L) && L.cmode && L.body_position != LYING_DOWN && !L.incapacitated(IGNORE_GRAB) && !L.is_compliant())
 			// Reuse shove check probability
 			if(!prob(clamp(30 + (M.stat_compare(L, STAT_STRENGTH, STAT_CONSTITUTION)*10),0,100)))
 				COOLDOWN_START(src, move_delay, 1 SECONDS)

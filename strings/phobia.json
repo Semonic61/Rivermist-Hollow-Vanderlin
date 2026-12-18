@@ -2,55 +2,55 @@
 	"spiders": [
 		"spider",
 		"web",
-		"arachnid"
+		"arachnid",
+		"cobweb"
 	],
 
-	"lizards": [
-		"lizard",
-		"hiss",
-		"hissed",
-		"hissing",
-		"kobold",
-		"dragon"
+	"bog_bugs": [
+		"bog bug",
+		"bogbug",
+		"mire bug",
+		"insect"
 	],
 
-	"undead": [
-		"skeleton",
-		"deadite",
-		"bone",
-		"zombie",
-		"zizo",
-		"necromancy",
-		"necromancer"
+	"wolves": [
+		"wolf",
+		"wolves",
+		"howl",
+		"howling"
+	],
+
+	"bears": [
+		"bear",
+		"grizzly"
+	],
+
+	"rats": [
+		"rat",
+		"rodent",
+		"vermin"
 	],
 
 	"snakes": [
 		"snake",
+		"serpent",
 		"slither",
-		"fangs",
-		"anaconda",
 		"viper",
-		"python"
+		"adder",
+		"cobra",
+		"python",
+		"asp",
+		"anaconda"
 	],
 
-	"robots": [
-		"automation",
-		"machine"
-	],
-
-	"doctors": [
-		"quack",
-		"physicker",
-		"feldsher",
-		"clinic",
-		"physician",
-		"chirurgeon",
-		"doctor",
-		"healer"
-	],
-
-	"strangers": [
-		"unknown"
+	"lizards": [
+		"lizard",
+		"gator",
+		"alligator",
+		"crocodile",
+		"hiss",
+		"hissed",
+		"hissing"
 	],
 
 	"birds": [
@@ -72,7 +72,335 @@
 		"kenku"
 	],
 
-	"falling": [
+	"beasts": [
+		"beast",
+		"wild beast",
+		"wild animal",
+		"predator",
+		"wolf",
+		"wolves",
+		"bear",
+		"boar",
+		"lynx",
+		"shark"
+	],
+
+	"trolls": [
+		"troll"
+	],
+
+	"minotaurs": [
+		"minotaur"
+	],
+
+	"werewolves": [
+		"werewolf",
+		"werewolves",
+		"lycan",
+		"lycanthrope"
+	],
+
+	"dragons": [
+		"dragon",
+		"drake",
+		"wyrm",
+		"wyvern"
+	],
+
+	"undead": [
+		"skeleton",
+		"deadite",
+		"bone",
+		"zombie",
+		"ghoul",
+		"lich",
+		"undead",
+		"necromancy",
+		"necromancer"
+	],
+
+	"tentacles": [
+		"tentacle",
+		"kraken"
+	],
+
+	"maneaters": [
+		"maneater",
+		"man-eater"
+	],
+
+	"orcs": [
+		"orc",
+		"orcish"
+	],
+
+	"ogres": [
+		"ogre"
+	],
+
+	"gnolls": [
+		"gnoll"
+	],
+
+	"all_monsters": [
+		"monster",
+		"creature",
+		"abomination",
+		"horror",
+		"fiend"
+	],
+
+	"lamias": [
+		"lamia",
+		"naga"
+	],
+
+	"humanoids": [
+		"bandit",
+		"brigand",
+		"raider",
+		"highwayman",
+		"outlaw"
+	],
+
+	"race_human": [
+		"human",
+		"humen",
+		"mankind"
+	],
+
+	"race_elf": [
+		"elf",
+		"elves",
+		"elven"
+	],
+
+	"race_drow": [
+		"drow",
+		"dark elf",
+		"dark elves",
+		"drider"
+	],
+
+	"race_halfelf": [
+		"half-elf",
+		"half-elves",
+		"halfelf",
+		"half-drow"
+	],
+
+	"race_dwarf": [
+		"dwarf",
+		"dwarves",
+		"dwarven",
+		"duergar"
+	],
+
+	"race_gnome": [
+		"gnome",
+		"svirfneblin"
+	],
+
+	"race_halfling": [
+		"halfling"
+	],
+
+	"race_goblin": [
+		"goblin"
+	],
+
+	"race_halforc": [
+		"half-orc",
+		"halforc"
+	],
+
+	"race_kobold": [
+		"kobold"
+	],
+
+	"race_lizardfolk": [
+		"lizardfolk",
+		"lizardman",
+		"lizardmen",
+		"yuan-ti"
+	],
+
+	"race_tabaxi": [
+		"tabaxi",
+		"rakshari",
+		"catfolk"
+	],
+
+	"race_beastkin": [
+		"beastkin",
+		"beast-kin",
+		"critter-kin",
+		"taur"
+	],
+
+	"race_harpy": [
+		"harpy",
+		"harpies"
+	],
+
+	"race_kenku": [
+		"kenku"
+	],
+
+	"race_triton": [
+		"triton"
+	],
+
+	"race_tiefling": [
+		"tiefling",
+		"fiendblood"
+	],
+
+	"race_aasimar": [
+		"aasimar"
+	],
+
+	"race_dragonborn": [
+		"dragonborn"
+	],
+
+	"race_warforged": [
+		"warforged",
+		"automaton",
+		"construct",
+		"golem",
+		"clockwork"
+	],
+
+	"race_fluvian": [
+		"fluvian"
+	],
+
+	"race_seelie": [
+		"pixie",
+		"fairy",
+		"faerie",
+		"fae"
+	],
+
+	"race_dullahan": [
+		"dullahan",
+		"headless"
+	],
+
+	"race_ooze": [
+		"ooze",
+		"slime"
+	],
+
+	"nobles": [
+		"noble",
+		"nobility",
+		"lord",
+		"lady",
+		"duke",
+		"duchess",
+		"baron",
+		"baroness",
+		"king",
+		"queen",
+		"prince",
+		"princess",
+		"royal",
+		"aristocrat"
+	],
+
+	"strangers": [
+		"unknown",
+		"stranger"
+	],
+
+	"doctors": [
+		"quack",
+		"physicker",
+		"feldsher",
+		"clinic",
+		"physician",
+		"chirurgeon",
+		"doctor",
+		"healer",
+		"surgeon",
+		"surgery"
+	],
+
+	"jesters": [
+		"jesters",
+		"jester",
+		"clown",
+		"clowns",
+		"jokester",
+		"joker",
+		"joke"
+	],
+
+	"clergy": [
+		"priest",
+		"priestess",
+		"nun",
+		"cleric",
+		"templar",
+		"acolyte",
+		"monk",
+		"clergy",
+		"clergyman"
+	],
+
+	"cultists": [
+		"cult",
+		"cultist",
+		"heretic",
+		"heresy",
+		"profane"
+	],
+
+	"weapons": [
+		"sword",
+		"blade",
+		"axe",
+		"spear",
+		"dagger",
+		"knife",
+		"knives",
+		"mace",
+		"halberd",
+		"crossbow",
+		"weapon"
+	],
+
+	"blood": [
+		"blood",
+		"bloody",
+		"bleed",
+		"bleeding",
+		"gore",
+		"wound"
+	],
+
+	"leeches": [
+		"leech",
+		"leeches"
+	],
+
+	"darkness": [
+		"darkness",
+		"dark",
+		"shadow",
+		"pitch black"
+	],
+
+	"sunlight": [
+		"sunlight",
+		"sunshine",
+		"daylight",
+		"sun"
+	],
+
+	"heights": [
 		"hold on",
 		"hang in there",
 		"chasm",
@@ -82,7 +410,71 @@
 		"fell",
 		"let go",
 		"i'll catch you",
-		"slip"
+		"slip",
+		"cliff",
+		"ledge",
+		"heights"
+	],
+
+	"claustrophobia": [
+		"cramped",
+		"closet",
+		"coffin",
+		"crawlspace",
+		"buried alive"
+	],
+
+	"agoraphobia": [
+		"open field",
+		"wide open",
+		"open sky",
+		"out in the open"
+	],
+
+	"thalassophobia": [
+		"sea",
+		"ocean",
+		"deep water",
+		"drown",
+		"drowning",
+		"waves",
+		"abyss"
+	],
+
+	"thunderstorm": [
+		"thunder",
+		"lightning",
+		"storm",
+		"thunderstorm"
+	],
+
+	"fog": [
+		"fog",
+		"foggy",
+		"mist",
+		"misty",
+		"haze"
+	],
+
+	"explosions": [
+		"explosion",
+		"explode",
+		"exploded",
+		"blast",
+		"bomb",
+		"firebomb"
+	],
+
+	"magic": [
+		"magic",
+		"spell",
+		"sorcery",
+		"sorcerer",
+		"wizard",
+		"witch",
+		"mage",
+		"arcane",
+		"hex"
 	],
 
 	"religion": [
@@ -95,30 +487,21 @@
 		"hell",
 		"underworld",
 		"afterlife",
-		"psydon",
-		"astrata",
-		"noc",
-		"dendor",
-		"abyssor",
-		"ravox",
-		"necra",
-		"xylix",
-		"pestra",
-		"malum",
-		"eora",
-		"zizo",
-		"graggar",
-		"matthios",
-		"baotha"
-	],
-
-	"jesters": [
-		"jesters",
-		"jester",
-		"clown",
-		"clowns",
-		"jokester",
-		"joker",
-		"joke"
+		"pantheon",
+		"temple",
+		"prayer",
+		"ao",
+		"lathander",
+		"mystra",
+		"silvanus",
+		"umberlee",
+		"tempus",
+		"ilmater",
+		"jergal",
+		"sune",
+		"tymora",
+		"lolth",
+		"gruumsh",
+		"moradin"
 	]
 }

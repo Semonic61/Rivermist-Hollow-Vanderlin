@@ -3,7 +3,7 @@
 	desc = ""
 	icon_state = "pylon"
 	icon = 'icons/roguetown/misc/mana_pylon.dmi'
-	SET_BASE_PIXEL(0, -32)
+	SET_BASE_PIXEL(0, 0)
 	has_initial_mana_pool = TRUE
 	plane = GAME_PLANE_UPPER
 	layer = ABOVE_MOB_LAYER

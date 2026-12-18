@@ -1,6 +1,6 @@
 /obj/item/clothing/shoes/boots/armor/aasimar
 	name = "aasimari plated boots"
-	desc = "Boots of polished gilbranze, kept clean from mud and blood. It has been meticulously sculpted to only fit the physique of its wearer; one of Lathander's divine legionnaires."
+	desc = "Boots of polished gilt bronze, kept clean from mud and blood. It has been meticulously sculpted to only fit the physique of its wearer; one of Lathander's divine legionnaires."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = null
@@ -33,7 +33,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/shoes/boots/armor/avantyne
-	name = "avantyne-threaded sabatons"
+	name = "darksteel-threaded sabatons"
 	desc = "Marrow, flesh, ash; the bedrock of a new reality, fated to suffer until the final breath. It is this prognosis that commands Her disciples to work towards ascensionism - for no sacrifice is too great, in the pursuit of bringing lyfe back to this dying world."
 	icon = 'modular_azurepeak/icons/clothing/feet.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/feet.dmi'
@@ -155,7 +155,7 @@
 
 /obj/item/clothing/shoes/boots/armor/vampire
 	name = "ancient ceremonial sabatons"
-	desc = "A set of enchanted gilbranze boots, tightly fastened with strips of niteleather. It was by your command that the families were left broken at your feet; and it was by your sword that even the righteous were forced to yield. Now, their descendants rally against you once more; let them know their place."
+	desc = "A set of enchanted gilt-bronze boots, tightly fastened with strips of niteleather. It was by your command that the families were left broken at your feet; and it was by your sword that even the righteous were forced to yield. Now, their descendants rally against you once more; let them know their place."
 	icon = 'modular_azurepeak/icons/clothing/feet.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/feet.dmi'
 	sleeved = null

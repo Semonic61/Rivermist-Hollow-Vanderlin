@@ -54,15 +54,27 @@
 	"waitingroom" = 'sound/music/jukeboxes/_misc/waitingroom.ogg'\
 )
 
+/// Music devices play at full volume within this many tiles.
+#define MUSIC_DEVICE_FULL_VOLUME_RANGE 2
+/// Hearing range of a music device before its extra_range.
+#define MUSIC_DEVICE_BASE_RANGE 7
+/// How often a playing music device recomputes what each listener hears.
+#define MUSIC_DEVICE_REFRESH (1 SECONDS)
+/// How often listeners get the music mood again while they keep listening.
+#define MUSIC_DEVICE_MOOD_INTERVAL (4 MINUTES)
+
+/// Track of a music device. Each listener hears it by distance, walls and their own volume settings.
 /datum/looping_sound/musloop
 	mid_sounds = list()
-	mid_length = 4 MINUTES
+	mid_length = MUSIC_DEVICE_REFRESH
 	volume = 70
 	extra_range = 8
-	falloff_exponent = 0
-	persistent_loop = TRUE
+	ignore_walls = FALSE
 	var/stress2give = /datum/stress_event/music
-	channel = CHANNEL_JUKEBOX
+	/// Clients the track was sent to: client -> volume last sent, 0 while out of earshot.
+	var/list/hearing_clients = list()
+	/// world.time when listeners next get the music mood.
+	var/next_mood_time = 0
 
 /datum/looping_sound/musloop/on_hear_sound(mob/M)
 	. = ..()
@@ -70,6 +82,86 @@
 		if(isliving(M))
 			var/mob/living/carbon/L = M
 			L.add_stress(stress2give)
+
+/// Runs every refresh instead of replaying the file; the client loops the track itself.
+/datum/looping_sound/musloop/sound_loop()
+	if(stopped)
+		stop()
+		return TRUE
+	if(!cursound)
+		cursound = get_sound(starttime)
+	starttime = world.time
+	update_listeners()
+
+/datum/looping_sound/musloop/on_stop()
+	. = ..()
+	for(var/client/listener_client as anything in hearing_clients)
+		if(listener_client)
+			SEND_SOUND(listener_client, sound(null, repeat = FALSE, wait = FALSE, channel = channel))
+	hearing_clients.Cut()
+
+/datum/looping_sound/musloop/proc/get_range()
+	return MUSIC_DEVICE_BASE_RANGE + extra_range
+
+/// Player mobs that can hear the device: in sight of it unless it ignores walls, plus ghosts in range.
+/datum/looping_sound/musloop/proc/get_listeners(turf/source_turf)
+	var/range = get_range()
+	if(ignore_walls)
+		. = get_hearers_in_range(range, source_turf, RECURSIVE_CONTENTS_CLIENT_MOBS)
+	else
+		. = get_hearers_in_view(range, source_turf, RECURSIVE_CONTENTS_CLIENT_MOBS)
+	for(var/mob/listening_ghost as anything in SSmobs.dead_players_by_zlevel[source_turf.z])
+		if(get_dist(listening_ghost, source_turf) <= range)
+			. |= listening_ghost
+
+/// Volume one listener hears: fades to silence at the edge of range, scaled by their master and music device volume.
+/datum/looping_sound/musloop/proc/get_listener_volume(mob/listener, turf/source_turf)
+	if(listener.IsSleeping())
+		return 0
+	var/turf/listener_turf = get_turf(listener)
+	if(!listener_turf || listener_turf.z != source_turf.z)
+		return 0
+	var/fade = 1 - max(get_dist(listener_turf, source_turf) - MUSIC_DEVICE_FULL_VOLUME_RANGE, 0) / max(get_range() - MUSIC_DEVICE_FULL_VOLUME_RANGE, 1)
+	if(fade <= 0)
+		return 0
+	return volume * fade * fade * listener.music_device_volume_scale()
+
+/// Starts, adjusts or silences the track for every listener; out of earshot keeps the track running at volume 0.
+/datum/looping_sound/musloop/proc/update_listeners()
+	var/turf/source_turf = get_turf(parent)
+	var/list/volumes = list()
+	if(source_turf && cursound)
+		for(var/mob/listener as anything in get_listeners(source_turf))
+			var/client/listener_client = listener.client
+			if(!listener_client || volumes[listener_client])
+				continue
+			var/listener_volume = round(get_listener_volume(listener, source_turf), 1)
+			if(listener_volume >= SOUND_AUDIBLE_VOLUME_MIN)
+				volumes[listener_client] = listener_volume
+	// Clients that disconnected leave null keys behind.
+	list_clear_nulls(hearing_clients)
+	var/give_mood = world.time >= next_mood_time
+	if(give_mood)
+		next_mood_time = world.time + MUSIC_DEVICE_MOOD_INTERVAL
+	for(var/client/listener_client as anything in volumes)
+		var/new_volume = volumes[listener_client]
+		var/old_volume = hearing_clients[listener_client]
+		if(isnull(old_volume))
+			SEND_SOUND(listener_client, sound(cursound, repeat = TRUE, wait = FALSE, channel = channel, volume = new_volume))
+		else if(old_volume != new_volume)
+			set_client_volume(listener_client, new_volume)
+		hearing_clients[listener_client] = new_volume
+		if(give_mood || !old_volume)
+			on_hear_sound(listener_client.mob)
+	for(var/client/listener_client as anything in hearing_clients)
+		if(!volumes[listener_client] && hearing_clients[listener_client])
+			set_client_volume(listener_client, 0)
+			hearing_clients[listener_client] = 0
+
+/datum/looping_sound/musloop/proc/set_client_volume(client/listener_client, new_volume)
+	var/sound/update = sound(null, repeat = FALSE, wait = FALSE, channel = channel, volume = new_volume)
+	update.status = SOUND_UPDATE
+	SEND_SOUND(listener_client, update)
 
 /obj/structure/fake_machine/musicbox
 	name = "wax music device"
@@ -220,8 +312,11 @@
 /obj/structure/fake_machine/musicbox/tavern/Initialize()
 	. = ..()
 	soundloop.extra_range = 12
-	soundloop.falloff_exponent = 6
 
+#undef MUSIC_DEVICE_FULL_VOLUME_RANGE
+#undef MUSIC_DEVICE_BASE_RANGE
+#undef MUSIC_DEVICE_REFRESH
+#undef MUSIC_DEVICE_MOOD_INTERVAL
 #undef MUSIC_TAVCAT_CHILL
 #undef MUSIC_TAVCAT_FUCK
 #undef MUSIC_TAVCAT_PARTY

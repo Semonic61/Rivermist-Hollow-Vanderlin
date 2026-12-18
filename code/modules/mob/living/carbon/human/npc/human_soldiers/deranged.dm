@@ -238,6 +238,8 @@ GLOBAL_LIST_INIT(hedgeknight_aggro, world.file2list("strings/rt/hedgeknightaggro
 
 /mob/living/carbon/human/species/human/northern/highwayman/dk_goon
 	faction = list(FACTION_UNDEAD)
+	// Undead goons do not carry prey to the bandit lair.
+	kidnap_lair_tag = null
 
 /*/mob/living/carbon/human/species/human/northern/deranged_knight/matthios
 	forced_preset = "matthios"

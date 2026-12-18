@@ -35,21 +35,6 @@
 	detail_color = CLOTHING_RED
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
-/obj/item/clothing/head/roguetown/courtphysician/female/Initialize()
-	. = ..()
-	update_icon()
-
-/obj/item/clothing/head/roguetown/courtphysician/female/update_icon()
-	. = ..()
-	cut_overlays()
-	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
-		pic.appearance_flags = RESET_COLOR
-		if(get_detail_color())
-			pic.color = get_detail_color()
-		add_overlay(pic)
-
-
 /obj/item/clothing/head/physician
 	name = "physician hat"
 	desc = ""
@@ -58,7 +43,6 @@
 	icon = 'modular_rmh/icons/clothing/physician.dmi'
 	mob_overlay_icon = 'modular_rmh/icons/clothing/onmob/physician.dmi'
 	salvage_result = /obj/item/natural/silk
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 //NECK
 
@@ -69,7 +53,6 @@
 	item_state = "courtcollar"
 	icon = 'modular_rmh/icons/clothing/physician.dmi'
 	mob_overlay_icon = 'modular_rmh/icons/clothing/onmob/physician.dmi'
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 //MASKS
 
@@ -96,7 +79,6 @@
 	salvage_result = /obj/item/alch/bone
 	resistance_flags = FLAMMABLE
 	gas_transfer_coefficient = 0.3
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 //GLOVES
 
@@ -162,7 +144,6 @@
 	sleeved = 'modular_rmh/icons/clothing/onmob/helpers/physician_sleeves.dmi'
 	detail_tag = "_detail"
 	detail_color = CLOTHING_RED
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/leather/courtphysician/Initialize()
 	. = ..()
@@ -190,7 +171,6 @@
 	sleeved = 'modular_rmh/icons/clothing/onmob/helpers/physician_sleeves.dmi'
 	detail_tag = "_detail"
 	detail_color = CLOTHING_RED
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/leather/courtphysician/female/Initialize()
 	. = ..()
@@ -273,7 +253,6 @@
 	icon = 'modular_rmh/icons/clothing/physician.dmi'
 	mob_overlay_icon = 'modular_rmh/icons/clothing/onmob/physician.dmi'
 	sleeved = 'modular_rmh/icons/clothing/onmob/helpers/physician_sleeves.dmi'
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 //PANTS
 
@@ -286,7 +265,6 @@
 	icon = 'modular_rmh/icons/clothing/physician.dmi'
 	mob_overlay_icon = 'modular_rmh/icons/clothing/onmob/physician.dmi'
 	sleeved = 'modular_rmh/icons/clothing/onmob/helpers/physician_sleeves.dmi'
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/pants/skirt/courtphysician
 	name = "sanguine skirt"
@@ -330,7 +308,7 @@
 	salvage_result = /obj/item/natural/hide/cured
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
-/obj/item/clothing/shoes/heels/courtphysician/female
+/obj/item/clothing/shoes/courtphysician/female
 	name = "sanguine heels"
 	desc = "Leather heels, the solemn tap of these bears grim news, or salvation."
 	icon_state = "docheels"
@@ -340,13 +318,13 @@
 	sleeved = 'modular_rmh/icons/clothing/onmob/helpers/physician_sleeves.dmi'
 	detail_tag = "_detail"
 	detail_color = CLOTHING_RED
-	misc_flags = CRAFTING_TEST_EXCLUDE
+	misc_flags = NONE // craftable; the parent type is excluded
 
-/obj/item/clothing/shoes/heels/courtphysician/female/Initialize()
+/obj/item/clothing/shoes/courtphysician/female/Initialize()
 	. = ..()
 	update_icon()
 
-/obj/item/clothing/shoes/heels/courtphysician/female/update_icon()
+/obj/item/clothing/shoes/courtphysician/female/update_icon()
 	. = ..()
 	cut_overlays()
 	if(get_detail_tag())
@@ -355,3 +333,61 @@
 		if(get_detail_color())
 			pic.color = get_detail_color()
 		add_overlay(pic)
+
+// Recipes
+
+/datum/repeatable_crafting_recipe/sewing/weaving/physician_hat
+	name = "physician hat"
+	output = /obj/item/clothing/head/physician
+	requirements = list(/obj/item/natural/cloth = 2,
+				/obj/item/natural/silk = 1)
+	craftdiff = 2
+	category = "Hat"
+
+/datum/repeatable_crafting_recipe/sewing/physician_collar
+	name = "physician collar"
+	output = /obj/item/clothing/neck/physician
+	requirements = list(/obj/item/natural/cloth = 2,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 1
+	category = "Neck"
+
+/datum/repeatable_crafting_recipe/sewing/weaving/physician_mask
+	name = "physician's mask"
+	output = /obj/item/clothing/face/physician
+	requirements = list(/obj/item/natural/cloth = 2,
+				/obj/item/natural/silk = 1,
+				/obj/item/alch/bone = 1)
+	craftdiff = 2
+	category = "Mask"
+
+/datum/repeatable_crafting_recipe/leather/sanguine_leather_coat
+	name = "sanguine leather coat"
+	output = /obj/item/clothing/armor/leather/courtphysician
+	requirements = list(/obj/item/natural/hide/cured = 3,
+				/obj/item/natural/silk = 1)
+	craftdiff = 4
+	category = "Armor"
+
+/datum/repeatable_crafting_recipe/leather/sanguine_leather_jacket
+	name = "sanguine leather jacket"
+	output = /obj/item/clothing/armor/leather/courtphysician/female
+	requirements = list(/obj/item/natural/hide/cured = 2,
+				/obj/item/natural/silk = 2)
+	craftdiff = 4
+	category = "Armor"
+
+/datum/repeatable_crafting_recipe/sewing/physician_robe
+	name = "physician robe"
+	output = /obj/item/clothing/shirt/robe/physician
+	requirements = list(/obj/item/natural/cloth = 3,
+				/obj/item/natural/fibers = 2)
+	craftdiff = 3
+
+/datum/repeatable_crafting_recipe/leather/sanguine_leather_trousers
+	name = "sanguine leather trousers"
+	output = /obj/item/clothing/pants/trou/leather/courtphysician
+	requirements = list(/obj/item/natural/hide/cured = 2,
+				/obj/item/natural/silk = 1)
+	craftdiff = 3
+	category = "Pants"

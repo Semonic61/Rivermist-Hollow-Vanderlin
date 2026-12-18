@@ -22,7 +22,7 @@
 
 /obj/item/clothing/pants/platelegs/vampire
 	name = "ancient ceremonial plate greaves"
-	desc = "Enchanted gilbranze tassets, meticulously shingled over silk-lined chausses. Lathander tore open the dawn, and His light sundered all who had embraced your gift. They cried for your help - but you stood there, numb."
+	desc = "Enchanted gilt-bronze tassets, meticulously shingled over silk-lined chausses. Lathander tore open the dawn, and His light sundered all who had embraced your gift. They cried for your help - but you stood there, numb."
 	icon = 'modular_azurepeak/icons/clothing/pants.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/pants.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_pants.dmi'

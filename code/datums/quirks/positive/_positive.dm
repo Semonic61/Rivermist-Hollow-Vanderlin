@@ -291,6 +291,8 @@
 	if(!owner.equip_to_appropriate_slot(pack))
 		owner.put_in_hands(pack)
 
+// RMH EDITED START
+/*
 /datum/quirk/positive/rider
 	name = "Experienced Rider"
 	desc = "You begin with expert riding skills and your own mount."
@@ -318,6 +320,8 @@
 
 	var/mob/living/carbon/human/H = owner
 	H.clamped_adjust_skill_level(/datum/attribute/skill/misc/riding, 20, 20, TRUE)
+*/
+// RMH EDITED END
 
 /datum/quirk/positive/beautiful
 	name = "Strikingly Beautiful"

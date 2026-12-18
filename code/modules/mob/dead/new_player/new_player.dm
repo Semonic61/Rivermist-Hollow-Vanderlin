@@ -392,11 +392,12 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/Lore_Primer.txt"))
 		return JOB_UNAVAILABLE_REQUIRED_JOB
 	return JOB_AVAILABLE
 
-/mob/dead/new_player/proc/AttemptLateSpawn(rank)
+/// ignore_spectate_delay lets a spectator answer a horde call without the spectate rejoin wait.
+/mob/dead/new_player/proc/AttemptLateSpawn(rank, ignore_spectate_delay = FALSE)
 	if(!client?.prefs?.defeat_introduction_complete)
 		client?.prefs?.show_choices(src)
 		return FALSE
-	if(spectate_rejoin_blocked(client))
+	if(!ignore_spectate_delay && spectate_rejoin_blocked(client))
 		return FALSE
 	var/error = IsJobUnavailable(rank, TRUE)
 	if(error != JOB_AVAILABLE)

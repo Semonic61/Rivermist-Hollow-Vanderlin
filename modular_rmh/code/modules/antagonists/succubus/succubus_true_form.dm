@@ -11,17 +11,26 @@
 		return FALSE
 	return istype(body.dna.species, /datum/species/demon)
 
+/// Revealing works at any tier; outside the lair before deployment it costs essence.
 /datum/antagonist/succubus/proc/can_voluntarily_reveal(silent = FALSE)
 	var/mob/living/carbon/human/body = owner?.current
 	if(!ishuman(body) || body.stat == DEAD || isnull(current_form_key))
 		return FALSE
-	if(!has_entered_mortal_world && istype(get_area(body), /area/indoors/succubus_lair))
-		return TRUE
-	if(get_succubus_contract_tier() >= SUCCUBUS_TRUE_FORM_UNLOCK_TIER)
+	if(is_preparing_in_lair() || essence >= SUCCUBUS_COST_REVEAL)
 		return TRUE
 	if(!silent)
-		to_chat(body, span_warning("Asmodeus's seal holds my true flesh beneath this mortal face. I must earn greater favor before I can reveal myself willingly."))
+		to_chat(body, span_warning("Casting off this mortal face takes [SUCCUBUS_COST_REVEAL] essence, and I hold only [essence]."))
 	return FALSE
+
+/// Tentacle growths and their spawn leave the demon alone only while she wears her true flesh.
+/datum/antagonist/succubus/proc/refresh_succubus_form_factions(mob/living/body)
+	body = body || owner?.current
+	if(!istype(body))
+		return
+	if(is_in_true_form())
+		body.add_faction(SUCCUBUS_FACTION_TENTACLES)
+	else
+		body.remove_faction(SUCCUBUS_FACTION_TENTACLES)
 
 /datum/antagonist/succubus/proc/is_linked_retinue(mob/living/possible_friend)
 	if(!possible_friend || !owner)
@@ -56,6 +65,7 @@
 	var/mob/living/current_body = owner?.current
 	if(!istype(current_body))
 		return
+	refresh_succubus_form_factions(current_body)
 	var/combat_form_available = is_in_true_form() && get_succubus_contract_tier() >= SUCCUBUS_TRUE_FORM_UNLOCK_TIER && current_body.stat != DEAD
 	if(combat_form_available)
 		current_body.add_spell(/datum/action/cooldown/spell/succubus_wingbeat, source = owner)
@@ -75,7 +85,7 @@
 		span_boldwarning("A crushing infernal presence rolls outward from [form_body]!"),
 		span_love("The room buckles beneath the weight of my unveiled presence."),
 	)
-	for(var/mob/living/victim in view(SUCCUBUS_TRUE_FORM_PRESENCE_RANGE, form_body))
+	for(var/mob/living/victim in get_line_of_sight(SUCCUBUS_TRUE_FORM_PRESENCE_RANGE, form_body))
 		if(!isturf(victim.loc) || victim == form_body || victim.stat == DEAD || is_linked_retinue(victim))
 			continue
 		new /obj/effect/temp_visual/dir_setting/curse(get_turf(victim), get_dir(form_body, victim))
@@ -102,14 +112,27 @@
 	miss_sound = "blunthwoosh"
 	item_damage_type = "slash"
 
+/datum/intent/simple/succubus_claw/thrust
+	name = "stab"
+	icon_state = "instab"
+	blade_class = BCLASS_STAB
+	attack_verb = list("stabs", "pierces")
+	animname = "stab"
+	hitsound = list('sound/combat/hits/bladed/genstab (1).ogg', 'sound/combat/hits/bladed/genstab (2).ogg', 'sound/combat/hits/bladed/genstab (3).ogg')
+	penfactor = PEN_MEDIUM
+	clickcd = CLICK_CD_FAST
+	swingdelay = 1
+	miss_text = "stabs at the air!"
+	item_damage_type = "stab"
+
 /obj/item/weapon/succubus_claw
 	parent_type = /obj/item/weapon/werewolf_claw
 	name = "predatory claw"
 	desc = "A rose-black talon grown from the unveiled flesh of a demon."
-	force = DAMAGE_KNIFE
+	force = SUCCUBUS_CLAW_FORCE
 	wdefense = MEDIOCRE_PARRY
 	wlength = WLENGTH_SHORT
-	possible_item_intents = list(/datum/intent/simple/succubus_claw)
+	possible_item_intents = list(/datum/intent/simple/succubus_claw, /datum/intent/simple/succubus_claw/thrust)
 
 /obj/item/weapon/succubus_claw/left
 	icon_state = "claw_l"
@@ -118,8 +141,8 @@
 	icon_state = "claw_r"
 
 /datum/action/cooldown/spell/undirected/succubus_predatory_claws
-	name = "Predatory Claws"
-	desc = "Extend or retract a pair of keen natural claws. Both hands must be empty to extend them."
+	name = "Predatory Claw"
+	desc = "Extend or retract a keen natural claw in my active hand, leaving the other hand free. The active hand must be empty to extend it."
 	button_icon_state = "claws"
 	has_visual_effects = FALSE
 	antimagic_flags = NONE
@@ -129,8 +152,7 @@
 	cooldown_time = SUCCUBUS_TRUE_FORM_CLAW_COOLDOWN
 
 	var/extended = FALSE
-	var/datum/weakref/left_claw_ref
-	var/datum/weakref/right_claw_ref
+	var/datum/weakref/claw_ref
 
 /datum/action/cooldown/spell/undirected/succubus_predatory_claws/before_cast(atom/cast_on)
 	. = ..()
@@ -141,29 +163,20 @@
 		return . | SPELL_CANCEL_CAST
 	if(extended)
 		return
-	if(owner.get_active_held_item() || owner.get_inactive_held_item())
-		to_chat(owner, span_warning("I need both hands empty before I can extend my claws."))
+	if(owner.get_active_held_item())
+		to_chat(owner, span_warning("My hand must be empty before I can extend a claw."))
 		return . | SPELL_CANCEL_CAST
 
-/datum/action/cooldown/spell/undirected/succubus_predatory_claws/proc/get_predatory_claw(datum/weakref/claw_ref)
-	if(!claw_ref)
-		return null
-	return claw_ref.resolve()
-
 /datum/action/cooldown/spell/undirected/succubus_predatory_claws/proc/retract_predatory_claws(show_message = TRUE)
-	var/obj/item/weapon/succubus_claw/left_claw = get_predatory_claw(left_claw_ref)
-	var/obj/item/weapon/succubus_claw/right_claw = get_predatory_claw(right_claw_ref)
-	if(left_claw)
-		qdel(left_claw)
-	if(right_claw)
-		qdel(right_claw)
-	left_claw_ref = null
-	right_claw_ref = null
+	var/obj/item/weapon/succubus_claw/claw = claw_ref?.resolve()
+	if(claw)
+		qdel(claw)
+	claw_ref = null
 	extended = FALSE
 	if(show_message && owner)
 		owner.visible_message(
-			span_warning("[owner]'s predatory talons recede into their fingertips."),
-			span_love("My talons recede, leaving my hands free once more."),
+			span_warning("[owner]'s predatory talon recedes into their fingertips."),
+			span_love("My talon recedes, leaving my hand free once more."),
 		)
 
 /datum/action/cooldown/spell/undirected/succubus_predatory_claws/Remove(mob/living/remove_from)
@@ -183,20 +196,20 @@
 	var/datum/antagonist/succubus/succubus_antag = IS_SUCCUBUS(form_owner)
 	if(!istype(form_owner) || !succubus_antag || !succubus_antag.is_in_true_form())
 		return
-	var/obj/item/weapon/succubus_claw/left/left_claw = new(form_owner)
-	var/obj/item/weapon/succubus_claw/right/right_claw = new(form_owner)
-	if(!form_owner.put_in_hand(left_claw, 1, TRUE) || !form_owner.put_in_hand(right_claw, 2, TRUE))
-		qdel(left_claw)
-		qdel(right_claw)
-		to_chat(form_owner, span_warning("My hands cannot hold their predatory shape."))
+	// Odd hand indexes are left hands.
+	var/hand_index = form_owner.active_hand_index
+	var/claw_type = (hand_index % 2) ? /obj/item/weapon/succubus_claw/left : /obj/item/weapon/succubus_claw/right
+	var/obj/item/weapon/succubus_claw/claw = new claw_type(form_owner)
+	if(!form_owner.put_in_hand(claw, hand_index, TRUE))
+		qdel(claw)
+		to_chat(form_owner, span_warning("My hand cannot hold its predatory shape."))
 		return
 
-	left_claw_ref = WEAKREF(left_claw)
-	right_claw_ref = WEAKREF(right_claw)
+	claw_ref = WEAKREF(claw)
 	extended = TRUE
 	form_owner.visible_message(
-		span_boldwarning("[form_owner]'s fingers lengthen into rose-black talons!"),
-		span_love("My fingers lengthen into keen predatory claws."),
+		span_boldwarning("[form_owner]'s fingers lengthen into a rose-black talon!"),
+		span_love("My fingers lengthen into a keen predatory claw."),
 	)
 
 /datum/action/cooldown/spell/succubus_wingbeat
@@ -297,7 +310,7 @@
 		return FALSE
 	if(!can_see(living_owner, living_target, SUCCUBUS_TRUE_FORM_GAZE_RANGE))
 		return FALSE
-	if(!(living_target in view(SUCCUBUS_TRUE_FORM_GAZE_RANGE, living_owner)))
+	if(!(living_target in succubus_antag.get_line_of_sight(SUCCUBUS_TRUE_FORM_GAZE_RANGE, living_owner)))
 		return FALSE
 	return check_target_facings(living_owner, living_target) == FACING_EACHOTHER
 

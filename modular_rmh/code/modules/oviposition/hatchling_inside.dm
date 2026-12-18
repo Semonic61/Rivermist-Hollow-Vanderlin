@@ -76,7 +76,7 @@
 	can_push_out = TRUE
 	push_slip_chance = 30
 
-/// A tentacle writhes, drinks and works the passage wider until it has grown enough to leave.
+/// A tentacle writhes, drinks and works the passage wider, then leaves small after a short stay.
 /datum/hatchling_inside_behaviour/tentacle
 	word = "writhing"
 	interval = 20 SECONDS
@@ -95,7 +95,10 @@
 	lines_hungry = list(
 		"The tentacle inside my %CONTAINER% writhes, searching for something to drink.",
 	)
-	leave_mode = HATCHLING_LEAVE_WHEN_GROWN
+	leave_mode = HATCHLING_LEAVE_AFTER_DELAY
+	leave_delay = 3 MINUTES
+	can_push_out = TRUE
+	push_slip_chance = 30
 
 /// An embryo kicks now and then; its contractions and the birth after a short wait stay as they were.
 /datum/hatchling_inside_behaviour/embryo
@@ -197,7 +200,7 @@
 	var/list/lines = fed ? behaviour.lines_fed : (behaviour.lines_hungry || behaviour.lines_fed)
 	if(length(lines) && prob(35))
 		var/line = format_inside_message(pick(lines))
-		to_chat(carrier, fed ? span_love(line) : span_warning(line))
+		to_chat(carrier, fed ? span_ovi(line) : span_warning(line))
 	carrier.hole_shake_hook("hatchling", 1)
 
 /// Drinks up to [units] of the fluid around it; returns what it got.
@@ -246,7 +249,7 @@
 	struggle_credit += 20 SECONDS
 	to_chat(user, span_notice("You squirm against the warm, slick walls around you."))
 	if(carrier)
-		to_chat(carrier, span_love("Something squirms hard inside my [location_name]."))
+		to_chat(carrier, span_ovi("Something squirms hard inside my [location_name]."))
 	pulse()
 
 #undef HATCHLING_NUTRITION_PER_UNIT

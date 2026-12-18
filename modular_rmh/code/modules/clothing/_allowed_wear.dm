@@ -21,7 +21,7 @@
 		if(SPEC_ID_TABAXI) return "tabaxi"
 		if(SPEC_ID_GNOLL) return "gnoll"
 		if(SPEC_ID_OGRE) return "ogre"
-		if(SPEC_ID_SEELIE) return "seelie"
+		if(SPEC_ID_SEELIE) return "pixie"
 		else
 			return "[spec_id]"
 
@@ -34,7 +34,6 @@
 	if(name == "half-elf") return "half-elves"
 	if(name == "lizardfolk") return "lizardfolk"
 	if(name == "tabaxi") return "tabaxi"
-	if(name == "seelie") return "seelie"
 	if(name == "half-drow") return "half-drow"
 
 	if(copytext(name, -1) == "f")

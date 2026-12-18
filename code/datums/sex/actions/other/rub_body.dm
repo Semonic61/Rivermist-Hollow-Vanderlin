@@ -9,7 +9,7 @@
 	mage_hand_overlay_zone = MAGE_HAND_ZONE_BODY
 
 /datum/sex_action/rub_body/shows_on_menu(mob/living/user, mob/living/target)
-	if(user == target)
+	if(!reaches_as_partner(user, target))
 		return FALSE
 	return TRUE
 

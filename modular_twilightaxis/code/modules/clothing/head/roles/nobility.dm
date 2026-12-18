@@ -28,6 +28,7 @@
 	mob_overlay_icon = 'modular_twilightaxis/icons/clothing/onmob/kazengun_n_burger.dmi'
 	sleeved = null
 	icon_state = "burgerhood"
+	art_raised_first = TRUE
 	item_state = "burgerhood"
 	color = "#de5013"
 	body_parts_covered = NECK

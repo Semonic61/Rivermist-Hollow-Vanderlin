@@ -1,6 +1,7 @@
 /obj/item/clothing/cloak/apron/blacksmith/donator_thistle
+	allowed_race = list(SPEC_ID_DWARF)
 	name = "underdwelling artificer's apron"
-	desc = "A thick smock, impregnated with incendiary-snuffing powder and studded with skikuldic buckles. The only reason that the Town's blacksmiths haven't killed for this apron is because they're all far too large to actually wear it."
+	desc = "A thick smock, impregnated with incendiary-snuffing powder and studded with brass buckles. The only reason that the Town's blacksmiths haven't killed for this apron is because they're all far too large to actually wear it."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = null

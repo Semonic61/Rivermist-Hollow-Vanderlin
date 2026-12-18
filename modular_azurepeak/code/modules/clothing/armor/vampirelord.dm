@@ -1,6 +1,6 @@
 /obj/item/clothing/armor/chainmail/iron/vampire
 	name = "regal maille"
-	desc = "An ornate aketon, woven from crimson silk and worn beneath a layer of enchanted gilbranze maille. Orcus and Shar had both failed in their pursuits - yet, the ancient truths they left behind were more valuable than lyfe itself. It's time to show them all how a Lord truly gets it done."
+	desc = "An ornate aketon, woven from crimson silk and worn beneath a layer of enchanted gilt-bronze maille. Orcus and Shar had both failed in their pursuits - yet, the ancient truths they left behind were more valuable than lyfe itself. It's time to show them all how a Lord truly gets it done."
 	icon = 'modular_azurepeak/icons/clothing/shirts.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/shirts.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_armor.dmi'
@@ -20,7 +20,7 @@
 
 /obj/item/clothing/armor/chainmail/hauberk/ancient/vampire
 	name = "ancient ceremonial vestments"
-	desc = "An ornate aketon, woven from crimson silk and worn beneath a layer of enchanted gilbranze maille. Orcus, and Shar had both failed in their pursuits - yet, the ancient truths they left behind were more valuable than lyfe itself. It's time to show them all how a Lord truly gets it done."
+	desc = "An ornate aketon, woven from crimson silk and worn beneath a layer of enchanted gilt-bronze maille. Orcus, and Shar had both failed in their pursuits - yet, the ancient truths they left behind were more valuable than lyfe itself. It's time to show them all how a Lord truly gets it done."
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_armor.dmi'

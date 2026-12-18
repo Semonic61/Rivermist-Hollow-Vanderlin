@@ -66,7 +66,7 @@
 
 /obj/item/clothing/armor/brigandine/heavy/decorated
 	name = "decorated coat of plates"
-	desc = "An ornate coat-of-plates, adorned with a pair of steel vambraces and decorated with golden fluting. For when 'commanding by saigaback' is both a tactically unsound yet tempting option."
+	desc = "An ornate coat-of-plates, adorned with a pair of steel vambraces and decorated with golden fluting. For when 'commanding from horseback' is both a tactically unsound yet tempting option."
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_armor.dmi'
@@ -77,7 +77,6 @@
 	detail_tag = "_detail"
 	nodismemsleeves = FALSE
 	dyeable = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/plate/bronze/light
 	name = "bronze cardiophylax"
@@ -107,7 +106,7 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/armor/plate/fluted/avantyne
-	name = "avantyne-threaded maille"
+	name = "darksteel-threaded maille"
 	desc = "Pauldrons lyke that of fire, crested atop a veil of otherworldly maille - impossibly tough, warm to the touch, and crackling with insidious energies."
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
@@ -159,7 +158,7 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/armor/plate/fluted/zizo
-	name = "avantyne half-plate"
+	name = "darksteel half-plate"
 	desc = "Pauldrons lyke that of fire. The metal curves and curdles with insidious energies, attempting to reform into angularities not meant for the layman's eyes to withstand."
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
@@ -269,7 +268,7 @@
 
 /obj/item/clothing/armor/plate/ancient/artificer
 	name = "artificed half-plate"
-	desc = "Forbidden knowledge, resurrected into a weightless vessel of gilbranze. Whatever arcyne meld once powered it has long gone dark."
+	desc = "Forbidden knowledge, resurrected into a weightless vessel of gilt bronze. Whatever arcyne meld once powered it has long gone dark."
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_armor.dmi'
@@ -295,7 +294,7 @@
 
 /obj/item/clothing/armor/medium/scale/copper
 	name = "copper lamellar"
-	desc = "A coat of small copper plates, segmented together in a manner not unlike chainmail. Rarely seen since the dawn of civilization, copper garbs like these were the undersung heroes of humenity's earliest daes; a story of vintage proportions, still fresh in the minds of only a few blessed Aasimarites."
+	desc = "A coat of small copper plates, segmented together in a manner not unlike chainmail. Rarely seen since the dawn of civilization, copper garbs like these were the undersung heroes of humanity's earliest daes; a story of vintage proportions, still fresh in the minds of only a few blessed Aasimarites."
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_armor.dmi'
@@ -454,7 +453,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/cuirass/ornate/holysee
-	name = "holy see cuirass"
+	name = "temple cuirass"
 	desc = "A blessed steel cuirass, fitted with tassets for additional coverage. Mystra's holy silver, and Lathanderite gold are woven into the fluting. When the world was ending, and hunger of the nite ravenous, Templars one and all remember the radiance of the blessed metals, and the warmth of home. Then and forever, the gods have not forgotten their faithful."
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
@@ -538,7 +537,7 @@
 
 /obj/item/clothing/armor/medium/scale/inqcoat/armored/heavy
 	name = "plated inquisitorial duster"
-	desc = "A heavy longcoat that's fitted atop a set of blessed plate armor, donned by the Holy Aonic Inquisition's finest. As expected from such a doursome country, this style is quite popular in Amn - where the skies are always overcast, and where sanctioned Ordinators often have to roam in the downpour. </br>At least, that's what the Holy See would probably say. What would <i>they</i> know about fashion, however?"
+	desc = "A heavy longcoat that's fitted atop a set of blessed plate armor, donned by the Holy Aonic Inquisition's finest. As expected from such a doursome country, this style is quite popular in Amn - where the skies are always overcast, and where sanctioned Ordinators often have to roam in the downpour. </br>At least, that's what the temple elders would probably say. What would <i>they</i> know about fashion, however?"
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/donor_sleeves_armor.dmi'

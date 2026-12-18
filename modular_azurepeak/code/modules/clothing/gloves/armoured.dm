@@ -1,6 +1,6 @@
 /obj/item/clothing/gloves/plate/aasimar
 	name = "aasimari plated gauntlets"
-	desc = "Gauntlets of polished gilbranze, grooved to ensure bloodied grips don't slip. It has been meticulously sculpted to only fit the physique of its wearer; one of Lathander's divine legionnaires."
+	desc = "Gauntlets of polished gilt bronze, grooved to ensure bloodied grips don't slip. It has been meticulously sculpted to only fit the physique of its wearer; one of Lathander's divine legionnaires."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/gloves.dmi'
@@ -88,7 +88,7 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/gloves/plate/avantyne
-	name = "avantyne-threaded sleevegloves"
+	name = "darksteel-threaded sleevegloves"
 	desc = "Incongruent silks from a tymeline-most-doomed, woven by Man to cradle the palms of God's successor. Softer than silk, yet unfettered by the blows from those who know no better."
 	icon = 'modular_azurepeak/icons/clothing/gloves.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/gloves.dmi'
@@ -187,38 +187,6 @@
 	icon_state = "bandedgloves"
 	item_state = "bandedgloves"
 	ported_clothing = TRUE
-
-/obj/item/clothing/gloves/plate/zizo/heavy
-	name = "avantyne plate gauntlets"
-	desc = "Unknowing truths, veiling the hands that prayed. Called forth from the edge of what should be known, in Her name."
-	icon = 'modular_azurepeak/icons/clothing/gloves.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/gloves.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/gloves.dmi'
-	icon_state = "zizogauntlets"
-	max_integrity = ARMOR_INT_SIDE_ANTAG
-	ported_clothing = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/gloves/plate/zizo/heavy/Initialize(mapload)
-	. = ..()
-	ADD_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
-
-/obj/item/clothing/gloves/plate/zizo/heavy/dropped(mob/user, silent = FALSE)
-	. = ..()
-	if(QDELETED(src))
-		return
-	qdel(src)
-
-/obj/item/clothing/gloves/knuckles/blacksteel
-	name = "blacksteel knuckles"
-	desc = "Take that, taste the pain!"
-	icon = 'modular_azurepeak/icons/clothing/unarmed32.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/gloves.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/gloves.dmi'
-	icon_state = "bsknuckle"
-	max_integrity = 200
-	unarmed_bonus = 12
-	smeltresult = /obj/item/ingot/blacksteel
 
 /obj/item/clothing/gloves/plate/dwarven
 	name = "grudgebearer dwarven gauntlets"

@@ -24,6 +24,7 @@
 #define POLL_IGNORE_SUCCUBUS_SUMMON "succubus_summon"
 #define POLL_IGNORE_STORYTELLERINJECTION "storyteller_injection"
 #define POLL_IGNORE_MOTHBUG "mothbug"
+#define POLL_IGNORE_SIEGE "siege"
 
 
 GLOBAL_LIST_INIT(poll_ignore_desc, list(
@@ -50,6 +51,7 @@ GLOBAL_LIST_INIT(poll_ignore_desc, list(
 	POLL_IGNORE_MAGE_SUMMON = "Mage Summon",
 	POLL_IGNORE_SUCCUBUS_SUMMON = "Succubus Summon",
 	POLL_IGNORE_MOTHBUG = "Mothbug eggs",
+	POLL_IGNORE_SIEGE = "Siege hordes",
 ))
 GLOBAL_LIST_INIT(poll_ignore, init_poll_ignore())
 

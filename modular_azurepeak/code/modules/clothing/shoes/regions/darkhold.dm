@@ -15,7 +15,7 @@
 	AddComponent(/datum/component/storage/concrete/boots)
 
 /obj/item/clothing/shoes/rare/grenzelhoft/freifechter/loadout
-	name = "aesthetic fencing boots"
+	name = "plain fencing boots"
 	icon = 'modular_azurepeak/icons/clothing/feet.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/feet.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/stonekeep_merc.dmi'

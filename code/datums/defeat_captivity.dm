@@ -26,6 +26,16 @@
 	id = "pocket_defeat_captivity_greenskin"
 	mappath = "_maps/templates/pockets/kidnap_lairs/goblin_lair.dmm"
 
+/datum/map_template/pocket/defeat_captivity/tentacle
+	name = "Tentacle Defeat Captivity"
+	id = "pocket_defeat_captivity_tentacle"
+	mappath = "_maps/templates/pockets/kidnap_lairs/tentacle_lair.dmm"
+
+/datum/map_template/pocket/defeat_captivity/den
+	name = "Beast Den Defeat Captivity"
+	id = "pocket_defeat_captivity_den"
+	mappath = "_maps/templates/pockets/kidnap_lairs/den_lair.dmm"
+
 /// Declarative policy for one family of captivity pockets. Content chooses a subtype; the core owns
 /// keying, admission, access, ejection, and lifecycle without trying to infer a fuzzy "encounter".
 /datum/defeat_captivity_profile
@@ -38,6 +48,17 @@
 	var/display_name = "captivity pocket"
 	/// New arrivals are shackled to a free lair anchor when the map has one.
 	var/chains_captives = TRUE
+	/// One in-world line shown when someone gives in to these captors. Names no one.
+	var/surrender_line = "They close in, sure now of their prize."
+	/// Captors that may follow their prey inside at once; 0 means none follow.
+	var/max_followers = 0
+	/// Faction given to followers and captives here, so mixed captors live together.
+	var/lair_faction
+
+/// Anchor types new arrivals are fastened to, best first. The rusted shackles always come last.
+/datum/defeat_captivity_profile/proc/get_anchor_types()
+	var/static/list/anchor_types = list(/obj/structure/bondage/chains/lair)
+	return anchor_types
 
 /datum/defeat_captivity_profile/New(stable_key_override)
 	if(stable_key_override)
@@ -91,7 +112,7 @@
 				// KO already prevents use_exit() interaction. Do not layer a component-state gate
 				// over it: external recovery must never leave an awake captive trapped by stale state.
 				return user == captivity.parent
-			// Uncaptured rescuers and native inhabitants may leave a shared lair normally.
+			// Uncaptured rescuers may leave a shared lair; can_exit_mob keeps its denizens in.
 			return TRUE
 		if(DEFEAT_CAPTIVITY_ACCESS_CAPTOR)
 			if(captivity)
@@ -160,17 +181,56 @@
 /datum/defeat_captivity_profile/shared/greenskin
 	stable_key = "greenskin_lair"
 	display_name = "greenskin lair"
+	surrender_line = "The goblins hoot and squabble over who gets the new pet first."
 	template_type = /datum/map_template/pocket/defeat_captivity/greenskin
+
+/datum/defeat_captivity_profile/shared/greenskin/get_anchor_types()
+	var/static/list/anchor_types = list(/obj/structure/bondage/x_pillory/lair, /obj/structure/bondage/chains/lair)
+	return anchor_types
 
 /datum/defeat_captivity_profile/shared/wolfden
 	stable_key = "wolfden_lair"
 	display_name = "wolf den"
+	surrender_line = "The wolves close in, and the biggest lays a heavy paw on its prize."
 	template_type = /datum/map_template/pocket/defeat_captivity/wolf
 
 /datum/defeat_captivity_profile/shared/bandit
 	stable_key = "bandit_lair"
 	display_name = "bandit lair"
+	surrender_line = "The bandits laugh and toss a coin to see who goes first."
 	template_type = /datum/map_template/pocket/defeat_captivity/bandit
+
+/datum/defeat_captivity_profile/shared/bandit/get_anchor_types()
+	var/static/list/anchor_types = list(/obj/structure/pillory/lair, /obj/structure/bondage/chains/lair)
+	return anchor_types
+
+/// One shared den for every hunting beast without a lair of its own.
+/datum/defeat_captivity_profile/shared/den
+	stable_key = "den_lair"
+	display_name = "beast den"
+	surrender_line = "The beast stands over its still prize, then drags it off toward its den."
+	template_type = /datum/map_template/pocket/defeat_captivity/den
+	max_followers = KIDNAP_DEN_MAX_FOLLOWERS
+	lair_faction = KIDNAP_DEN_FACTION
+
+/datum/defeat_captivity_profile/shared/den/get_anchor_types()
+	var/static/list/anchor_types = list(/obj/structure/bondage/chains/lair, /obj/structure/bondage/x_pillory/lair)
+	return anchor_types
+
+/// Captivity on a roadside frame or a structure in the world. Physical anchors only, never a pocket.
+/datum/defeat_captivity_profile/roadside
+	stable_key = "roadside"
+	display_name = "roadside frame"
+	surrender_line = "The captors tug the ropes tighter and grin, in no hurry to leave."
+	chains_captives = FALSE
+
+/// TRUE when the pocket this captor would use already exists and has no room. Never loads a pocket.
+/datum/defeat_captivity_profile/proc/is_known_full(mob/living/captor, mob/living/captive)
+	var/instance_key = build_instance_key(captor, captive)
+	if(!instance_key || !SSpocket_dimensions)
+		return FALSE
+	var/datum/pocket_dimension/defeat_captivity/instance = SSpocket_dimensions.get_instance(instance_key)
+	return istype(instance) && !can_admit(instance)
 
 /// One carrier owns one active pocket for its entire lifetime. Empty carrier pockets remain ready for
 /// another swallow; deletion of the carrier tears the pocket down at the carrier's last turf.
@@ -203,6 +263,8 @@
 	var/list/surrendered_refs = list()
 	/// An emptied pocket that should close once its surrendered captives are gone.
 	var/close_after_surrendered = FALSE
+	/// Captors that followed their prey in, weakly held; pruned on each new follower.
+	var/list/datum/weakref/follower_refs
 
 /datum/pocket_dimension/defeat_captivity/Destroy(force)
 	// Parent Destroy dispatches eject_teardown_contents() dynamically. Run our contextual pass while
@@ -214,6 +276,7 @@
 	carrier_ref = null
 	captive_refs = null
 	surrendered_refs = null
+	follower_refs = null
 	forced_teardown_destination = null
 	return ..()
 
@@ -235,17 +298,34 @@
 	prune_captives()
 	return length(captive_refs)
 
-/// The nearest unoccupied lair shackles, or null when the map has none left.
-/datum/pocket_dimension/defeat_captivity/proc/find_free_lair_anchor(turf/near)
-	var/obj/structure/bondage/chains/lair/best
+/// The nearest free anchor of the best listed type; shackles by default. Null when none is free.
+/datum/pocket_dimension/defeat_captivity/proc/find_free_lair_anchor(turf/near, list/anchor_types)
+	return pick_free_captive_anchor(affected_turfs, near, anchor_types)
+
+/// Index of the first listed type the structure matches, or 0.
+/proc/captive_anchor_rank(obj/structure/anchor, list/anchor_types)
+	for(var/i in 1 to length(anchor_types))
+		if(istype(anchor, anchor_types[i]))
+			return i
+	return 0
+
+/// Best free anchor over these turfs: lowest rank in anchor_types first, then nearest to near.
+/proc/pick_free_captive_anchor(list/turfs, turf/near, list/anchor_types)
+	if(!length(anchor_types))
+		anchor_types = list(/obj/structure/bondage/chains/lair)
+	var/obj/structure/best
+	var/best_rank = INFINITY
 	var/best_distance = INFINITY
-	for(var/turf/spot as anything in affected_turfs)
-		var/obj/structure/bondage/chains/lair/anchor = locate() in spot
-		if(!anchor || length(anchor.buckled_mobs))
-			continue
-		var/distance = near ? get_dist(near, spot) : 0
-		if(distance < best_distance)
+	for(var/turf/spot as anything in turfs)
+		for(var/obj/structure/anchor in spot)
+			var/rank = captive_anchor_rank(anchor, anchor_types)
+			if(!rank || rank > best_rank || length(anchor.buckled_mobs) || !anchor.can_buckle)
+				continue
+			var/distance = near ? get_dist(near, spot) : 0
+			if(rank == best_rank && distance >= best_distance)
+				continue
 			best = anchor
+			best_rank = rank
 			best_distance = distance
 	return best
 
@@ -333,6 +413,8 @@
 	var/datum/component/kidnap_captivity/captivity = user?.GetComponent(/datum/component/kidnap_captivity)
 	if(captivity && captivity.resolve_instance() != src)
 		captivity = null
+	if(!captivity && is_lair_denizen(user))
+		return FALSE
 	if(can_profile_access(user, "exit", captivity))
 		return TRUE
 	if(show_feedback)
@@ -348,7 +430,94 @@
 		return FALSE
 	if(captivity)
 		return captivity.release_to_context("You cross the folded threshold and escape captivity.")
+	var/datum/component/lair_rescuer/visit = user?.GetComponent(/datum/component/lair_rescuer)
+	var/turf/way_back = visit?.get_way_back(src)
+	if(way_back)
+		touch()
+		user.forceMove(way_back)
+		return TRUE
 	return ..()
+
+/// Mobs born to a shared lair stay in it: no player, no player's body, not brought in by a rescuer.
+/datum/pocket_dimension/defeat_captivity/proc/is_lair_denizen(mob/user)
+	if(!isliving(user) || !ispath(profile_type, /datum/defeat_captivity_profile/shared))
+		return FALSE
+	if(user.client || user.mind?.key)
+		return FALSE
+	return !user.GetComponent(/datum/component/lair_rescuer)
+
+/// Brings a rescuer and whoever they bring in through a cave mouth, beside the lair's exit hole.
+/datum/pocket_dimension/defeat_captivity/proc/admit_rescuer(mob/living/rescuer, obj/structure/kidnap_lair_mouth/mouth)
+	if(!isliving(rescuer) || QDELETED(mouth) || !reservation)
+		return FALSE
+	var/turf/arrival = get_rescuer_arrival_turf(rescuer)
+	if(!arrival)
+		return FALSE
+	return rescuer.pass_with_company(
+		CALLBACK(src, PROC_REF(place_rescuer), rescuer, mouth, arrival),
+		CALLBACK(src, PROC_REF(can_companion_enter)),
+		CALLBACK(src, PROC_REF(place_rescuer_companion), mouth),
+	)
+
+/datum/pocket_dimension/defeat_captivity/proc/place_rescuer(mob/living/rescuer, obj/structure/kidnap_lair_mouth/mouth, turf/arrival)
+	return place_rescuer_companion(mouth, rescuer, arrival)
+
+/// Moves one arrival in and, for the living, marks the mouth they came by.
+/datum/pocket_dimension/defeat_captivity/proc/place_rescuer_companion(obj/structure/kidnap_lair_mouth/mouth, atom/movable/arrival, turf/destination)
+	if(QDELETED(arrival) || !contains_turf(destination))
+		return FALSE
+	touch()
+	arrival.forceMove(destination)
+	if(isliving(arrival) && !QDELETED(mouth))
+		arrival.AddComponent(/datum/component/lair_rescuer, src, mouth)
+	return TRUE
+
+/// Living followers still inside; drops the dead, the deleted and those that left.
+/datum/pocket_dimension/defeat_captivity/proc/follower_count()
+	for(var/datum/weakref/follower_ref as anything in follower_refs?.Copy())
+		var/mob/living/follower = follower_ref.resolve()
+		if(!follower || QDELETED(follower) || follower.stat == DEAD || !contains_turf(get_turf(follower)))
+			follower_refs -= follower_ref
+	return length(follower_refs)
+
+/// Moves a captor in after its prey when there is room. TRUE when it went in.
+/datum/pocket_dimension/defeat_captivity/proc/take_in_follower(mob/living/captor, max_followers, lair_faction)
+	if(!captor || QDELETED(captor) || teardown_started || follower_count() >= max_followers)
+		return FALSE
+	var/turf/drop_turf = get_drop_turf(captor)
+	if(!drop_turf)
+		return FALSE
+	if(captor.pulling)
+		captor.stop_pulling()
+	if(lair_faction)
+		captor.add_faction(lair_faction)
+	touch()
+	captor.forceMove(drop_turf)
+	LAZYADD(follower_refs, WEAKREF(captor))
+	return TRUE
+
+/// A free turf beside the exit hole, else the entry turf.
+/datum/pocket_dimension/defeat_captivity/proc/get_rescuer_arrival_turf(atom/movable/rescuer)
+	for(var/obj/structure/pocket_dimension_exit/exit_object as anything in exit_objects)
+		var/turf/exit_turf = get_turf(exit_object)
+		if(!exit_turf)
+			continue
+		for(var/turf/spot as anything in RANGE_TURFS(1, exit_turf))
+			if(spot != exit_turf && is_valid_drop_turf(spot, rescuer))
+				return spot
+	return get_entry_turf()
+
+/// The loaded shared lair for this profile and key, or null. Never loads one.
+/proc/get_loaded_shared_kidnap_lair(profile_type, stable_key)
+	if(!ispath(profile_type, /datum/defeat_captivity_profile/shared) || !SSpocket_dimensions)
+		return null
+	var/datum/defeat_captivity_profile/profile = new profile_type(stable_key)
+	var/instance_key = profile.build_instance_key(null, null)
+	qdel(profile)
+	var/datum/pocket_dimension/defeat_captivity/instance = SSpocket_dimensions.get_instance(instance_key)
+	if(!istype(instance) || QDELETED(instance) || !instance.reservation)
+		return null
+	return instance
 
 // Captivity pockets can accumulate stripped clothes and other scene debris. If one is explicitly
 // torn down, swallow that foreign clutter like an infinite-dungeon room instead of dumping it at a
@@ -393,6 +562,8 @@
 			return /datum/defeat_captivity_profile/shared/wolfden
 		if("bandit_lair")
 			return /datum/defeat_captivity_profile/shared/bandit
+		if("den_lair")
+			return /datum/defeat_captivity_profile/shared/den
 	return /datum/defeat_captivity_profile/shared
 
 /// Compatibility wrapper for existing content and tests. New captors should call kidnap_to_pocket()
@@ -541,6 +712,8 @@
 		instance = profile.get_or_create_instance(captor, parent)
 	lair_tag = stable_key || profile.stable_key
 	src.captor_faction = captor_faction?.Copy()
+	if(profile.lair_faction)
+		LAZYOR(src.captor_faction, profile.lair_faction)
 	if(captor)
 		captor_ref = WEAKREF(captor)
 	saved_origin = get_turf(parent)
@@ -679,6 +852,8 @@
 		// Prey already inside the lair's bounds is pinned where it lies, not dragged back to the door.
 		if(!mapped_lair_contains(get_turf(victim)))
 			victim.forceMove(entrance_turf)
+		if(profile?.chains_captives)
+			chained = chain_to_lair_anchor(victim, null)
 	else
 		var/datum/pocket_dimension/defeat_captivity/instance = resolve_instance()
 		if(!instance || !instance.send_movable_inside(victim, forced_drop_turf = null))
@@ -686,12 +861,14 @@
 		if(profile?.chains_captives)
 			chained = chain_to_lair_anchor(victim, instance)
 	admitted = TRUE
+	victim.reveal_as_captive()
 	announce_arrival(victim)
 	return TRUE
 
-/// Captors chain a new arrival to a free wall anchor when the lair has one. Mappers place the anchors.
+/// Captors fasten a new arrival to the lair's best free anchor, shackles last. Mappers place the anchors.
 /datum/component/kidnap_captivity/proc/chain_to_lair_anchor(mob/living/victim, datum/pocket_dimension/defeat_captivity/instance)
-	var/obj/structure/bondage/chains/lair/anchor = instance?.find_free_lair_anchor(get_turf(victim))
+	var/list/anchor_types = profile?.get_anchor_types()
+	var/obj/structure/anchor = find_lair_anchor(victim, instance, anchor_types)
 	if(!anchor)
 		return FALSE
 	if(iscarbon(victim) && !HAS_TRAIT(victim, TRAIT_RESTRAINED))
@@ -699,11 +876,34 @@
 		var/obj/item/rope/rope = new
 		if(!rope.apply_cuffs(carbon_victim))
 			qdel(rope)
-	victim.forceMove(get_turf(anchor))
-	if(!anchor.buckle_mob(victim, force = TRUE))
-		return FALSE
-	victim.visible_message(span_warning("[victim] is shackled to the wall."))
+	if(!fasten_to_anchor(victim, anchor))
+		// Stocks refuse some bodies; the shackles take anyone.
+		if(istype(anchor, /obj/structure/bondage/chains/lair))
+			return FALSE
+		anchor = find_lair_anchor(victim, instance, list(/obj/structure/bondage/chains/lair))
+		if(!anchor || !fasten_to_anchor(victim, anchor))
+			return FALSE
+	victim.visible_message(span_warning("[victim] is bound fast to [anchor]."))
 	return TRUE
+
+/// The pocket's anchors, or for a mapped lair those within reach of the entrance inside its bounds.
+/datum/component/kidnap_captivity/proc/find_lair_anchor(mob/living/victim, datum/pocket_dimension/defeat_captivity/instance, list/anchor_types)
+	if(instance)
+		return instance.find_free_lair_anchor(get_turf(victim), anchor_types)
+	if(!is_mapped_lair())
+		return null
+	var/turf/entrance_turf = get_turf(resolve_mapped_entrance())
+	if(!entrance_turf)
+		return null
+	var/list/lair_turfs = list()
+	for(var/turf/spot as anything in RANGE_TURFS(KIDNAP_MAPPED_ANCHOR_RANGE, entrance_turf))
+		if(mapped_lair_contains(spot))
+			lair_turfs += spot
+	return pick_free_captive_anchor(lair_turfs, get_turf(victim), anchor_types)
+
+/datum/component/kidnap_captivity/proc/fasten_to_anchor(mob/living/victim, obj/structure/anchor)
+	victim.forceMove(get_turf(anchor))
+	return anchor.buckle_mob(victim, force = TRUE) && victim.buckled == anchor
 
 /// Frees a captive from lair shackles before anything moves them out. Physical anchors own their own release.
 /datum/component/kidnap_captivity/proc/unchain(mob/living/victim)
@@ -714,7 +914,7 @@
 /// A knocked-out captive waits for the hold to loosen; a bound, awake one gets their choices at once.
 /datum/component/kidnap_captivity/proc/announce_arrival(mob/living/victim)
 	if(chained)
-		to_chat(victim, span_userdanger("Rough hands bind your wrists and shackle you to the wall. Resist to work free of the shackles, then of your bonds."))
+		to_chat(victim, span_userdanger("Your wrists are bound and you are fastened in place. Resist to work free of the hold, then of your bonds."))
 	if(!victim.has_status_effect(/datum/status_effect/defeat_knockout))
 		release_awake()
 		return
@@ -852,6 +1052,7 @@
 	if(rebuff)
 		ADD_TRAIT(victim, TRAIT_DEFEAT_REFUSE_ADVANCES, KIDNAP_TRAIT)
 		refuse_action?.update_state()
+		victim.end_npc_horny_scenes()
 		to_chat(victim, span_warning("You wrench yourself awake inside the lair and steel yourself against its denizens. The Refuse Advances toggle lets you relent later."))
 	else
 		to_chat(victim, span_warning("You wrench yourself awake inside the lair, open to whatever its denizens want. The Refuse Advances toggle makes them leave you be."))
@@ -869,7 +1070,7 @@
 		release_awake()
 		return
 	released = TRUE
-	if(victim.defeat_mode == DEFEAT_MODE_KO_RUNE)
+	if(victim.get_effective_defeat_mode() == DEFEAT_MODE_KO_RUNE)
 		victim.kidnap_surface_rune_return()
 	grant_captivity_choices(victim)
 	// Nobody at the keyboard: wake the body rather than leave it knocked out in a lair for hours.
@@ -993,6 +1194,7 @@
 	if(!ishuman(victim) || QDELETED(victim))
 		return FALSE
 	ending = TRUE
+	victim.show_surrender_line(profile?.surrender_line)
 	var/list/final_captor_faction = captor_faction?.Copy()
 	var/datum/pocket_dimension/defeat_captivity/instance = resolve_instance()
 	// Job slot, name and every rune bond go first, so nothing can rebuild this character later.

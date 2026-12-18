@@ -5,6 +5,10 @@
 	screen_max_rows = 4
 	max_w_class = WEIGHT_CLASS_NORMAL
 
+/datum/component/storage/concrete/grid/satchel/New(datum/P, ...)
+	. = ..()
+	cant_hold = typecacheof(list(/obj/item/plate))
+
 /datum/component/storage/concrete/grid/satchel/cloth
 	screen_max_rows = 3
 	screen_max_columns = 2
@@ -14,6 +18,10 @@
 	screen_max_columns = 4
 	max_w_class = WEIGHT_CLASS_NORMAL
 	not_while_equipped = TRUE
+
+/datum/component/storage/concrete/grid/backpack/New(datum/P, ...)
+	. = ..()
+	cant_hold = typecacheof(list(/obj/item/plate))
 
 /datum/component/storage/concrete/grid/cannon
 	screen_max_rows = 3
@@ -284,7 +292,7 @@
 /datum/component/storage/concrete/grid/teapot
 	screen_max_rows = 2
 	screen_max_columns = 4
-	max_w_class = WEIGHT_CLASS_HUGE
+	max_w_class = WEIGHT_CLASS_SMALL
 
 /datum/component/storage/concrete/grid/cup
 	screen_max_rows = 2

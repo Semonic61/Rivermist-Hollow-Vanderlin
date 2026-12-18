@@ -133,12 +133,15 @@
 	if(!preview_image)
 		return
 
+	var/atom/result = selected_recipe?.result_type
+	var/base_pixel_x = result ? initial(result.base_pixel_x) : 0
+	var/base_pixel_y = result ? initial(result.base_pixel_y) : 0
 	if(!pixel_positioning_mode || !initial(selected_recipe.pixel_offsets))
-		preview_image.pixel_x = 0
-		preview_image.pixel_y = 0
+		preview_image.pixel_x = base_pixel_x
+		preview_image.pixel_y = base_pixel_y
 	else
-		preview_image.pixel_x = pixel_x_offset
-		preview_image.pixel_y = pixel_y_offset
+		preview_image.pixel_x = base_pixel_x + pixel_x_offset
+		preview_image.pixel_y = base_pixel_y + pixel_y_offset
 
 /datum/blueprint_system/proc/toggle_pixel_positioning_mode()
 	pixel_positioning_mode = !pixel_positioning_mode
@@ -208,8 +211,7 @@
 		pixel_x_offset = 0
 		pixel_y_offset = 0
 
-	preview_image.pixel_x = pixel_x_offset
-	preview_image.pixel_y = pixel_y_offset
+	update_preview_position()
 
 /datum/blueprint_system/proc/clear_preview()
 	if(preview_image)

@@ -24,12 +24,20 @@
 
 /datum/round_event/worldsiege
 	announceWhen	= 1
+	/// How announcements name the horde.
+	var/horde_name = "skeleton horde"
+	/// World trait that opens the horde job in the latejoin menu.
+	var/datum/world_trait/siege_trait = /datum/world_trait/skeleton_siege
+	/// Job given to those who answer the call.
+	var/datum/job/horde_job = /datum/job/skeleton
+	/// AI raider typepaths and their pick weights.
+	var/list/npc_types = list(
+		/mob/living/carbon/human/species/skeleton/npc/easy = 3,
+		/mob/living/carbon/human/species/skeleton/npc/medium = 2,
+	)
 
 /datum/round_event/worldsiege/setup()
 	return TRUE
 
 /datum/round_event/worldsiege/start()
-	SSmapping.add_world_trait(/datum/world_trait/skeleton_siege, rand(4 MINUTES, 8 MINUTES))
-	for(var/mob/dead/observer/O in GLOB.player_list)
-		addtimer(CALLBACK(O, TYPE_PROC_REF(/mob/dead/observer, horde_respawn)), 1)
-	return
+	new /datum/siege(horde_name, siege_trait, horde_job, npc_types, rand(4 MINUTES, 8 MINUTES))

@@ -367,6 +367,10 @@
 		looty += pick(bonus_loot)
 
 /obj/structure/flora/grass/proc/start_search_loop(mob/living/user)
+	// Finding someone hiding inside ends the search.
+	if(search_for_hider(user))
+		user.changeNext_move(CLICK_CD_MELEE)
+		return
 	while(!QDELETED(src) && !QDELETED(user))
 		user.changeNext_move(CLICK_CD_MELEE)
 		playsound(src, "plantcross", 80, FALSE, -1)
@@ -838,6 +842,12 @@
 	name = "tundra bush"
 	icon_state = "bush_tundra1"
 	base_icon_state = "bush_tundra"
+	num_random_icons = 0
+
+/obj/structure/flora/grass/bush_meagre/tundra/Initialize()
+	// The third tundra picture is named bush3_tundra in the icon file.
+	icon_state = pick("bush_tundra1", "bush_tundra2", "bush3_tundra")
+	return ..()
 
 /obj/structure/flora/grass/bush_meagre/yellow
 	name = "bog bush"

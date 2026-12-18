@@ -30,7 +30,7 @@
 	remains_type = null
 	food_type = list(/obj/item/reagent_containers/food/snacks, /obj/item/bodypart, /obj/item/organ)
 	attack_sound = 'sound/gore/flesh_eat_03.ogg'
-	ai_controller = /datum/ai_controller/volf/agile
+	ai_controller = /datum/ai_controller/volf/agile/ooze
 	var/next_chomp = 0
 
 /mob/living/simple_animal/hostile/retaliate/ooze_blob/Initialize(mapload)

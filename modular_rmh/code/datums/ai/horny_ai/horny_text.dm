@@ -1,6 +1,11 @@
-/// The family profile behind this mob's controller flag; mobs without one get the base profile.
+/// The controller's own profile type, else the root profile of its family flag; mobs without either get the base profile.
 /mob/living/proc/get_horny_family_profile()
-	return horny_profile_for_flag(ai_controller?.horny_pref_family_flag)
+	var/datum/ai_controller/controller = ai_controller
+	if(controller?.horny_profile_type)
+		var/datum/horny_family_profile/variant = horny_profile_for_type(controller.horny_profile_type)
+		if(variant)
+			return variant
+	return horny_profile_for_flag(controller?.horny_pref_family_flag)
 
 /// What onlookers see when this mob picks a horny target.
 /mob/living/proc/get_horny_seek_message(mob/living/target)

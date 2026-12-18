@@ -1,23 +1,18 @@
-//Snow - goes down and swirls
-/particles/weather/snow
-	icon_state             = list("cross"=2, "snow_1"=5, "snow_2"=2, "snow_3"=2,)
-	color                  = "#ffffff"
-	position               = generator("box", list(-500,-256,0), list(400,500,0))
-	grow			       = list(-0.01,-0.01)
-	spin                   = generator("num",-10,10)
-	gravity                = list(0, -2, 0.1)
-	drift                  = generator("circle", 0, 3) // Some random movement for variation
-	friction               = 0.3  // shed 30% of velocity and drift every 0.1s
-	//Weather effects, max values
-	maxSpawning           = 100
-	minSpawning           = 20
-	wind                  = 2
-	transform 			   = null
+//RMH EDITED - snow particles removed
 
 /datum/particle_weather/snow_gentle
 	name = "Gentle Snow"
 	desc = "Gentle Snow, la la description."
-	particleEffectType = /particles/weather/snow
+	//RMH EDITED START
+	weather_icon_state = "snow"
+	weather_visual_color = "#ffffff"
+	weather_scroll_x = -512
+	weather_scroll_y = -512
+	weather_scroll_time = 64
+	weather_alpha_min = 105
+	weather_alpha_max = 225
+	weather_tile_count = 4
+	//RMH EDITED END
 
 	scale_vol_with_severity = TRUE
 	weather_sounds = /datum/looping_sound/snow
@@ -29,6 +24,7 @@
 	immunity_type = TRAIT_SNOWSTORM_IMMUNE
 	probability = 1
 	target_trait = PARTICLEWEATHER_SNOW
+	weather_special_effect = /datum/weather_effect/snow/gentle //RMH EDITED
 	forecast_tag = "snow"
 
 	temperature_modification = -10
@@ -42,7 +38,16 @@
 /datum/particle_weather/snow_storm
 	name = "Snow Storm"
 	desc = "Snow Storm, la la description."
-	particleEffectType = /particles/weather/snow
+	//RMH EDITED START
+	weather_icon_state = "snow_storm"
+	weather_visual_color = "#ffffff"
+	weather_scroll_x = -512
+	weather_scroll_y = -512
+	weather_scroll_time = 36
+	weather_alpha_min = 130
+	weather_alpha_max = 245
+	weather_tile_count = 4
+	//RMH EDITED END
 
 	scale_vol_with_severity = TRUE
 	weather_sounds = /datum/looping_sound/snow
@@ -70,10 +75,16 @@
 /datum/weather_effect/snow/effect_affect(turf/target_turf)
 	if(isgroundlessturf(target_turf))
 		return // snow cannot accumulate here
+	//RMH EDITED START
+	if(!target_turf.snow && !target_turf.is_weather_exposed())
+		return // a full pile next to a roof does not spill under it
+	if(target_turf.temperature_modification > 0)
+		return // a heat source melts it
 	if(!target_turf.snow)
-		new /obj/structure/snow(target_turf, 1)
+		start_drift(target_turf)
 	else
 		target_turf.snow.weathered(src)
+	//RMH EDITED END
 
 //Makes you a lot little chilly
 /mob/living/var/snow_shiver
@@ -110,7 +121,7 @@
 /obj/structure/snow
 	name = "snow"
 	desc = "A big pile of snow."
-	icon = 'icons/effects/snow.dmi'
+	icon = 'modular_rmh/icons/effects/snow.dmi' //RMH EDITED
 	icon_state = MAP_SWITCH("blank", "snow_1")
 	var/icon_prefix = "snow"
 	anchored = TRUE
@@ -132,26 +143,33 @@
 	//RegisterSignal(src, COMSIG_ATOM_TURF_CHANGE, PROC_REF(update_visuals_effects))
 
 	START_PROCESSING(SSslowobj, src)
-
-	update_corners(TRUE)
-	update_appearance(UPDATE_OVERLAYS)
-
-	update_visuals_effects(first = TRUE)
+	//RMH EDITED START
+	SSParticleWeather.snow_pile_count++
+	// A random start spreads the melting of piles laid in one storm over several processes.
+	progression = rand(0, bleed_layer * 40) * 0.1
+	update_slowdown()
+	if(SSParticleWeather.placing_drift)
+		// The drift refreshes its piles and their neighbours once it is laid.
+		snowed_turf = get_turf(src)
+		snowed_turf.snow = src
+	else
+		update_corners(TRUE)
+		update_appearance(UPDATE_OVERLAYS)
+	//RMH EDITED END
 
 /obj/structure/snow/Destroy(force)
-	update_visuals_effects(src, FALSE)
-
-	for(var/atom/movable/movable in get_turf(src))
-		if(movable.get_filter("mob_moving_effect_mask"))
-			animate(movable.get_filter("mob_moving_effect_mask"), y = -32, time = 0)
-
 	STOP_PROCESSING(SSslowobj, src)
-	snowed_turf.snow = null
+	SSParticleWeather.snow_pile_count-- //RMH EDITED
+	var/turf/old_turf = get_turf(src) //RMH EDITED - the parent moves us to nullspace
+	//RMH EDITED START - another pile may hold the turf by now
+	if(snowed_turf?.snow == src)
+		snowed_turf.snow = null
+	//RMH EDITED END
 	snowed_turf = null
 
 	. = ..()
 
-	for(var/obj/structure/snow/bordered_snow in orange(get_turf(src), 1))
+	for(var/obj/structure/snow/bordered_snow in orange(old_turf, 1)) //RMH EDITED
 		if(!bordered_snow)
 			continue
 		if(bordered_snow == src)
@@ -161,73 +179,21 @@
 
 
 /obj/structure/snow/process()
-	if(!SSParticleWeather.runningWeather)
-		damage_act(3)
-	else if(!istype(SSParticleWeather.runningWeather, /datum/weather_effect/snow))
-		damage_act(6)
-	update_appearance(UPDATE_OVERLAYS)
+	//RMH EDITED START
+	// Appearance changes only through changing_layer(), when the depth changes.
+	var/melt_damage = get_melt_damage()
+	if(melt_damage)
+		damage_act(melt_damage)
+	//RMH EDITED END
 
 /obj/structure/snow/proc/get_slowdown()
+	//RMH EDITED START
+	if(crossings >= SNOW_PACKED_CROSSINGS)
+		return 0
+	//RMH EDITED END
 	return 1.5 * bleed_layer
 
-/obj/structure/snow/proc/update_visuals_effects(datum/source, replace = TRUE, first = FALSE)
-	SIGNAL_HANDLER
-
-	var/list/contained_mobs = list()
-	var/turf/turf = get_turf(src)
-	for(var/mob/living/contained_mob in contents)
-		contained_mobs += contained_mob
-		SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_REMOVE, contained_mob)
-
-	for(var/obj/structure/contained_structure in contents)
-		if(istype(contained_structure, /obj/structure/snow) || istype(contained_structure, /obj/structure/flora/grass/bush/wall))
-			continue
-		contained_mobs += contained_structure
-		SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_REMOVE, contained_structure)
-
-	for(var/obj/item/contained_item in contents)
-		contained_mobs += contained_item
-		SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_REMOVE, contained_item)
-
-	for(var/obj/machinery/contained_machinery in contents)
-		contained_mobs += contained_machinery
-		SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_REMOVE, contained_machinery)
-
-
-	if(first)
-		for(var/mob/living/contained_mob in turf.contents)
-			contained_mobs += contained_mob
-			SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_REMOVE, contained_mob)
-
-		for(var/obj/structure/contained_structure in turf.contents)
-			if(istype(contained_structure, /obj/structure/snow) || istype(contained_structure, /obj/structure/flora/grass/bush/wall))
-				continue
-			contained_mobs += contained_structure
-			SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_REMOVE, contained_structure)
-
-		for(var/obj/item/contained_item in turf.contents)
-			contained_mobs += contained_item
-			SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_REMOVE, contained_item)
-
-		for(var/obj/machinery/contained_machinery in turf.contents)
-			contained_mobs += contained_machinery
-			SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_REMOVE, contained_machinery)
-
-	RemoveElement(/datum/element/mob_overlay_effect)
-	if(replace)
-		AddElement(/datum/element/mob_overlay_effect, bleed_layer * 2.4, -6 + (bleed_layer * 3.5), 100)
-		for(var/mob/living/contained_mob as anything in contained_mobs)
-			SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_UPDATE, contained_mob)
-		for(var/obj/structure/contained_structure in contained_mobs)
-			contained_mobs += contained_structure
-			SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_UPDATE, contained_structure)
-		for(var/obj/item/contained_item in contained_mobs)
-			contained_mobs += contained_item
-			SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_UPDATE, contained_item)
-
-		for(var/obj/machinery/contained_machinery in contained_mobs)
-			contained_mobs += contained_machinery
-			SEND_SIGNAL(src, COMSIG_MOB_OVERLAY_FORCE_UPDATE, contained_machinery)
+//RMH EDITED - update_visuals_effects() is gone: deep snow no longer hides the legs of whoever stands in it.
 
 /obj/structure/snow/proc/update_corners(propagate = FALSE, obj/structure/ignored)
 	var/list/snow_dirs = list(list(), list(), list())
@@ -274,53 +240,63 @@
 
 	var/new_overlay = ""
 	for(var/i in diged)
-		if(diged[i] > world.time)
+		if(diged[i]) //RMH EDITED
 			new_overlay += i
-	. += "[new_overlay]"
+	//RMH EDITED START
+	if(new_overlay)
+		. += new_overlay
+	//RMH EDITED END
 
 /obj/structure/snow/proc/damage_act(damage)
 	if(progression > damage / 5)
 		progression -= damage / 5
 	else
-		changing_layer(min(bleed_layer - round(damage / (bleed_layer * 20), 1), MAX_LAYER_SNOW_LEVELS))
+		changing_layer(min(bleed_layer - max(1, round(damage / (bleed_layer * 20), 1)), MAX_LAYER_SNOW_LEVELS)) //RMH EDITED - at least one layer; small damage rounds to zero
 		progression = bleed_layer * 4
 
 /obj/structure/snow/bullet_act(obj/projectile/proj, def_zone, piercing_hit)
 	return FALSE
 
 /obj/structure/snow/proc/weathered(datum/weather_effect/effect)
-	if(progression < bleed_layer * 32)
-		progression++
-	else
-		if(bleed_layer >= 3)
-			for(var/direction in GLOB.alldirs)
-				var/turf/turf = get_step(loc, direction)
-				if(!turf.snow)
-					turf.apply_weather_effect(effect)
-					break
-
-				else if(turf.snow && turf.snow.bleed_layer != 3)
-					turf.snow.weathered(effect)
-					break
-		else
-			changing_layer(min(bleed_layer + 1, MAX_LAYER_SNOW_LEVELS))
-
-		progression = 0
+	//RMH EDITED START
+	// Random sampling hits a pile rarely, so each hit is a real chance to deepen.
+	if(!prob(SNOW_DEEPEN_CHANCE))
+		return
+	if(bleed_layer < MAX_LAYER_SNOW_LEVELS)
+		changing_layer(bleed_layer + 1)
+		return
+	for(var/direction in GLOB.alldirs)
+		var/turf/turf = get_step(loc, direction)
+		if(!turf)
+			continue
+		if(!turf.snow)
+			turf.apply_weather_effect(effect)
+			break
+		else if(turf.snow.bleed_layer != MAX_LAYER_SNOW_LEVELS)
+			turf.snow.weathered(effect)
+			break
+	//RMH EDITED END
 
 /obj/structure/snow/proc/changing_layer(new_layer)
 	if(isnull(new_layer) || new_layer == bleed_layer)
 		return
 
+	var/gained = new_layer > bleed_layer //RMH EDITED
 	bleed_layer = max(0, new_layer)
 
 	if(!bleed_layer)
 		qdel(src)
 		return
 
+	//RMH EDITED START
+	if(gained)
+		cover_tracks()
+	update_slowdown()
+	//RMH EDITED END
+
 	update_corners(TRUE)
 	update_appearance(UPDATE_OVERLAYS)
 
-	update_visuals_effects()
 
 /obj/structure/snow/ex_act(severity)
 	damage_act(severity)
@@ -328,6 +304,7 @@
 /obj/structure/snow/Crossed(atom/movable/arrived)
 	. = ..()
 	if(isliving(arrived))
+		add_crossing() //RMH EDITED
 		set_diged_ways(REVERSE_DIR(arrived.dir))
 
 /obj/structure/snow/Uncrossed(atom/movable/gone)
@@ -336,7 +313,13 @@
 		set_diged_ways(gone.dir)
 
 /obj/structure/snow/proc/set_diged_ways(dir)
-	diged["[dir]"] = world.time + 1 MINUTES
+	//RMH EDITED START
+	// Marks stay until the pile gains a layer.
+	var/key = "[dir]"
+	if(!(key in diged) || diged[key])
+		return
+	diged[key] = TRUE
+	//RMH EDITED END
 	update_appearance(UPDATE_OVERLAYS)
 
 #define CORNER_NONE 0

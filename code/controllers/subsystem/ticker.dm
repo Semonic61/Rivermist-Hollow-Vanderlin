@@ -406,6 +406,7 @@ SUBSYSTEM_DEF(ticker)
 			var/datum/holiday/holiday = SSevents.holidays[holidayname]
 			to_chat(world, "<h4>[holiday.greet()]</h4>")
 */
+	greet_decor_holidays() //RMH EDITED
 
 	PostSetup()
 	INVOKE_ASYNC(Tracy, TYPE_PROC_REF(/datum/tracy, flush))

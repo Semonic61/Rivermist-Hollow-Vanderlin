@@ -1,5 +1,5 @@
 /obj/item/clothing/face/spectacles/iron/drow
-	name = "skikuldic-framed goggles"
+	name = "brass-framed goggles"
 	desc = "Spectacles with double-layered lenses, wide enough to bring focus to even the most minute details in darkened workshops."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'

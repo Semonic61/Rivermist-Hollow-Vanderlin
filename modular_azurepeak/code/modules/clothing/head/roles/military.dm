@@ -1,5 +1,5 @@
 /obj/item/clothing/head/duelhat/donator_brimmedhat
-	name = "brimmed hat"
+	name = "plumed brimmed hat"
 	desc = "A well-made hat, trimmed with gold and silver, plumed with a rare feather. Rumored to be copied across the world by a merchant selling its likeness and using the wearer's name. Much to the original wearer's chagrin."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
@@ -57,6 +57,7 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/special/onmob/warden.dmi'
 	sleeved = null
 	icon_state = "wardenhood"
+	art_raised_first = TRUE
 	item_state = "wardenhood"
 	color = null
 	body_parts_covered = NECK
@@ -71,7 +72,7 @@
 
 /obj/item/clothing/head/roguehood/warden/antler
 	name = "warden's antlered hood"
-	desc = "A hunter's leather hood with two linen layers, sewn larger than usual tooo accommodate a helmet, and fitted with the large horns of an elder saiga."
+	desc = "A hunter's leather hood with two linen layers, sewn larger than usual to accommodate a helmet, and fitted with the large horns of an elder antelope."
 	icon = 'modular_azurepeak/icons/clothing/special/warden.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/special/onmob/warden64.dmi'
 	sleeved = null

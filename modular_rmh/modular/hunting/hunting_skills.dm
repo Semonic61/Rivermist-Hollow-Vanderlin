@@ -6,7 +6,8 @@
 	name = "Tracking"
 	desc = "Represents your character's ability to notice and interpret tracks left by people and animals. \
 	The higher your skill in Tracking, the more likely you are to spot old or faint tracks, and the more \
-	detail you can glean from them - which way they lead, what made them, and how the maker was moving."
+	detail you can glean from them - which way they lead, what made them, and how the maker was moving. \
+	It also makes looking around quicker and helps you spot people sneaking nearby."
 	category = SKILL_CATEGORY_GENERAL
 	governing_attribute = STAT_PERCEPTION
 	default_attributes = list(

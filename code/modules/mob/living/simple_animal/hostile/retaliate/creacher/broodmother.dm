@@ -190,15 +190,19 @@
 	made_egg.mother_weak_ref = WEAKREF(src)
 	to_chat(src, span_notice("you lay \a [made_egg]."))
 
-/mob/living/simple_animal/hostile/retaliate/troll/broodmother/eat_food(obj/item/reagent_containers/food/snacks/eaten)
-	. = ..()
-	if(!.)
-		return
+/// Takes any nourishing snack, off her diet or not, and turns it into biomass.
+/mob/living/simple_animal/hostile/retaliate/troll/broodmother/eat_food(obj/item/reagent_containers/food/snacks/eaten, mob/living/user)
+	var/nutriments = snack_nutriment(eaten)
+	if(stat >= UNCONSCIOUS || nutriments <= 0)
+		return ..()
 
-	var/nutriments = .
+	user.visible_message(span_info("[user] feeds [eaten] to [src]."), span_notice("I feed [eaten] to [src]."))
+	playsound(src, 'sound/misc/eat.ogg', rand(30, 60), TRUE)
 	adjust_biomass(1, round(nutriments / 50, 0.1))
 	adjust_biomass(2, round(nutriments / 150, 0.1))
 	adjust_biomass(3, round(nutriments / 500, 0.1))
+	eat_food_after(eaten)
+	return TRUE
 
 /mob/living/simple_animal/hostile/retaliate/troll/broodmother/MiddleClickOn(atom/A, list/modifiers) // it's so bad :sob: I'm so sorry
 	. = ..()

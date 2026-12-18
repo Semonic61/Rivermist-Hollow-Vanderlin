@@ -148,7 +148,7 @@
 "eA" = (
 /obj/structure/hotspring/border/two,
 /obj/structure/flora/grass/crawlvines,
-/mob/living/carbon/human/species/human/northern/bum/ambush,
+/mob/living/carbon/human/species/human/northern/highwayman/lair,
 /turf/open/floor/naturalstone,
 /area/pocket_dimension)
 "ff" = (
@@ -323,7 +323,7 @@
 /area/pocket_dimension)
 "px" = (
 /obj/structure/flora/new_shroom/purplesmall,
-/mob/living/carbon/human/species/human/northern/bum/ambush,
+/mob/living/carbon/human/species/human/northern/highwayman/lair,
 /turf/open/floor/naturalstone,
 /area/pocket_dimension)
 "pC" = (
@@ -362,7 +362,7 @@
 /area/pocket_dimension)
 "so" = (
 /obj/structure/flora/grass/crawlvines,
-/mob/living/carbon/human/species/human/northern/bum/ambush,
+/mob/living/carbon/human/species/human/northern/thief/lair,
 /turf/open/floor/naturalstone,
 /area/pocket_dimension)
 "sr" = (
@@ -560,7 +560,6 @@
 /area/pocket_dimension)
 "Cj" = (
 /obj/structure/hotspring/border,
-/obj/structure/bondage/chains/lair,
 /turf/open/floor/naturalstone,
 /area/pocket_dimension)
 "Cl" = (
@@ -600,9 +599,6 @@
 /area/pocket_dimension)
 "Fk" = (
 /obj/structure/chair/stool,
-/obj/effect/landmark/start/bandit{
-	dir = 8
-	},
 /turf/open/floor/ruinedwood/darker,
 /area/pocket_dimension)
 "Gc" = (
@@ -626,7 +622,7 @@
 /obj/effect/decal/cobblerockedge{
 	dir = 6
 	},
-/mob/living/carbon/human/species/human/northern/bum/ambush,
+/mob/living/carbon/human/species/human/northern/thief/lair,
 /turf/open/floor/naturalstone,
 /area/pocket_dimension)
 "GZ" = (
@@ -637,7 +633,7 @@
 /turf/open/floor/dirt/road,
 /area/pocket_dimension)
 "Hr" = (
-/mob/living/carbon/human/species/human/northern/bum/ambush,
+/mob/living/carbon/human/species/human/northern/highwayman/lair,
 /turf/open/floor/naturalstone,
 /area/pocket_dimension)
 "Ht" = (
@@ -766,13 +762,6 @@
 /obj/structure/hotspring/border/ten,
 /turf/open/floor/naturalstone,
 /area/pocket_dimension)
-"JS" = (
-/obj/structure/chair/stool,
-/obj/effect/landmark/start/bandit{
-	dir = 4
-	},
-/turf/open/floor/twig,
-/area/pocket_dimension)
 "KH" = (
 /obj/structure/rack/rogue/shelf/alizeria/shelf2,
 /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow{
@@ -889,9 +878,6 @@
 /area/pocket_dimension)
 "Pm" = (
 /obj/structure/chair/stool,
-/obj/effect/landmark/start/bandit{
-	dir = 8
-	},
 /turf/open/floor/twig,
 /area/pocket_dimension)
 "PN" = (
@@ -918,6 +904,7 @@
 "Qf" = (
 /obj/structure/flora/grass/crawlvines,
 /obj/item/natural/stone,
+/obj/structure/pillory/lair,
 /turf/open/floor/naturalstone,
 /area/pocket_dimension)
 "Qs" = (
@@ -982,11 +969,8 @@
 /turf/open/floor/naturalstone,
 /area/pocket_dimension)
 "RW" = (
-/obj/structure/chair/stool,
-/obj/effect/landmark/start/bandit{
-	dir = 4
-	},
-/turf/open/floor/ruinedwood/darker,
+/obj/structure/pillory/lair,
+/turf/open/floor/naturalstone,
 /area/pocket_dimension)
 "Sh" = (
 /obj/effect/decal/cobbleedge/alt,
@@ -1230,9 +1214,9 @@ bO
 bO
 TD
 qs
-RW
-RW
-JS
+Fk
+Fk
+Pm
 KU
 Qs
 Mk
@@ -1244,7 +1228,7 @@ xh
 xh
 xh
 rt
-dw
+RW
 kX
 bd
 UJ
@@ -1309,7 +1293,7 @@ kX
 bd
 JF
 Cj
-dw
+RW
 dw
 DO
 Ua
@@ -1710,7 +1694,7 @@ bO
 bO
 TD
 ik
-GH
+uV
 AP
 GH
 Wg

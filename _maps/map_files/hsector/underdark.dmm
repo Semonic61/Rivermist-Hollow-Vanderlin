@@ -156,14 +156,6 @@
 /obj/effect/decal/cleanable/debris/glass,
 /turf/open/floor/tile/harem,
 /area/under/underdark/rmh/shar)
-"bU" = (
-/mob/living/simple_animal/hostile/retaliate/elemental/collossus{
-	del_on_deaggro = 590955;
-	health = 3000;
-	name = "ancient earthen colossus"
-	},
-/turf/closed/mineral,
-/area/under/underdark/rmh/caves)
 "bV" = (
 /obj/structure/stalagmite,
 /turf/open/floor/naturalstone,
@@ -15429,7 +15421,7 @@ fo
 fo
 fo
 fo
-bU
+fo
 fo
 fo
 fo
@@ -20329,7 +20321,7 @@ fo
 Dl
 Dl
 fo
-bU
+fo
 fo
 fo
 fo
@@ -21575,7 +21567,7 @@ UR
 fo
 fo
 fo
-bU
+fo
 fo
 fo
 fo
@@ -28299,7 +28291,7 @@ fo
 fo
 fo
 fo
-bU
+fo
 fo
 fo
 fo

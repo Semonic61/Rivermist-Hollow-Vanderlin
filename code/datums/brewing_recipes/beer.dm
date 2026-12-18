@@ -1,5 +1,5 @@
 /datum/brewing_recipe/beer
-	name = "Wheat Beer"
+	name = "Rivermist Smallbeer"
 	reagent_to_brew = /datum/reagent/consumable/ethanol/beer
 	needed_reagents = list(/datum/reagent/water = 100)
 	needed_items = list(/obj/item/reagent_containers/food/snacks/produce/grain/wheat = 4)

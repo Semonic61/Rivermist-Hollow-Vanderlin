@@ -89,6 +89,8 @@
 #define BB_HORNY_WEB_SPAT_AT "BB_horny_web_spat_at"
 /// world.time until which a webbed, fallen target lies presented: the bear-down needs no roll.
 #define BB_HORNY_PRESENTED_UNTIL "BB_horny_presented_until"
+/// world.time before which a gazing hunter cannot stare its target still again.
+#define BB_HORNY_GAZE_COOLDOWN "BB_horny_gaze_cooldown"
 
 /// Flag to set on or off if you want your mob to prioritise running away
 #define BB_BASIC_MOB_FLEEING "BB_basic_fleeing"
@@ -96,6 +98,14 @@
 
 ///List of mobs who have damaged us
 #define BB_BASIC_MOB_RETALIATE_LIST "BB_basic_mob_shitlist"
+/// Players who harmed this mob or its pack, [mob] -> world.time; lying or yielding gives them no shelter.
+#define BB_MOB_GRUDGES "BB_mob_grudges"
+/// How long a harmed mob and its pack ignore a player's lying or yielding.
+#define MOB_GRUDGE_DURATION (2 MINUTES)
+/// Tiles within which packmates of the same sworn faction share a grudge.
+#define MOB_GRUDGE_PACK_RANGE 7
+/// Least time between two yield hints for one player.
+#define YIELD_HINT_COOLDOWN (1 MINUTES)
 
 #define BB_GATOR_IN_WATER "BB_gator_in_water"
 #define BB_GATOR_AMBUSH_COOLDOWN "BB_gator_ambush_cooldown"

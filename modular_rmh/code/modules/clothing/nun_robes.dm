@@ -13,7 +13,6 @@
 	l_sleeve_status = SLEEVE_NORMAL
 	flags_inv = HIDECROTCH|HIDEBOOB|HIDEBELLY
 	allowed_race = SPECIES_BASE_BODY
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/head/sexy_nun_hat
 	icon = 'modular_rmh/icons/clothing/nun_robes.dmi'
@@ -23,7 +22,6 @@
 	desc = "A nun hat."
 	icon_state = "nun_hat"
 	item_state = "nun_hat"
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/shirt/undershirt/sexy_nun_robe_alt
 	icon = 'modular_rmh/icons/clothing/nun_robes.dmi'
@@ -40,7 +38,6 @@
 	l_sleeve_status = SLEEVE_NORMAL
 	flags_inv = HIDECROTCH|HIDEBOOB|HIDEBELLY
 	allowed_race = SPECIES_BASE_BODY
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/head/sexy_nun_hat_alt
 	icon = 'modular_rmh/icons/clothing/nun_robes.dmi'
@@ -50,7 +47,6 @@
 	desc = "A nun hat."
 	icon_state = "nun_hat_alt"
 	item_state = "nun_hat_alt"
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/shirt/undershirt/witch_cloth
 	icon = 'modular_rmh/icons/clothing/nun_robes.dmi'
@@ -64,4 +60,41 @@
 	item_state = "witch_cloth"
 	flags_inv = HIDECROTCH|HIDEBOOB
 	allowed_race = SPECIES_BASE_BODY
-	misc_flags = CRAFTING_TEST_EXCLUDE
+
+// Recipes
+
+/datum/repeatable_crafting_recipe/sewing/weaving/sexy_nun_robe
+	name = "revealing nun robe"
+	output = /obj/item/clothing/shirt/undershirt/sexy_nun_robe
+	requirements = list(/obj/item/natural/cloth = 1,
+				/obj/item/natural/silk = 2)
+	craftdiff = 3
+
+/datum/repeatable_crafting_recipe/sewing/weaving/sexy_nun_robe_alt
+	name = "revealing nun robe (alt)"
+	output = /obj/item/clothing/shirt/undershirt/sexy_nun_robe_alt
+	requirements = list(/obj/item/natural/cloth = 1,
+				/obj/item/natural/silk = 2)
+	craftdiff = 3
+
+/datum/repeatable_crafting_recipe/sewing/weaving/sexy_nun_hat
+	name = "nun hat"
+	output = /obj/item/clothing/head/sexy_nun_hat
+	requirements = list(/obj/item/natural/silk = 1)
+	craftdiff = 2
+	category = "Hat"
+
+/datum/repeatable_crafting_recipe/sewing/weaving/sexy_nun_hat_alt
+	name = "nun hat (alt)"
+	output = /obj/item/clothing/head/sexy_nun_hat_alt
+	requirements = list(/obj/item/natural/silk = 1)
+	craftdiff = 2
+	category = "Hat"
+
+/datum/repeatable_crafting_recipe/sewing/witch_cloth
+	name = "witch light cloth"
+	output = /obj/item/clothing/shirt/undershirt/witch_cloth
+	requirements = list(/obj/item/natural/cloth = 1,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 2
+	category = "Undershirt"

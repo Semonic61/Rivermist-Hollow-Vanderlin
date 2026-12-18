@@ -2,6 +2,10 @@
 #define BREAST_MILKING_BASE_AMOUNT 3
 /// Units sprayed per cycle by "Spray milk".
 #define BREAST_SPRAY_ACTION_AMOUNT 3
+/// Volume of the milking sound.
+#define BREAST_MILKING_VOLUME 50
+/// Arousal per cycle for the one breastfeeding.
+#define BREASTFEED_AROUSAL 0.6
 /// Arousal for onlookers per cycle: bounce times (size - 4), and squeeze together.
 #define BREAST_SHOW_BOUNCE_AROUSAL 0.5
 #define BREAST_SHOW_SQUEEZE_AROUSAL 0.4
@@ -86,7 +90,7 @@
 			pain = 2.5
 	if(can_show_action_message(user, target))
 		user.visible_message(spanify_force(cycle_message(user, target)))
-	playsound(target, 'sound/misc/mat/fingering.ogg', 20, TRUE, -2, ignore_walls = FALSE)
+	playsound(target, 'sound/misc/mat/fingering.ogg', get_sound_volume(user, 20), TRUE, -2, ignore_walls = FALSE)
 	perform_sex_action(target, user, 1.2 * get_breast_touch_multiplier(target), pain, 0.1)
 	handle_passive_ejaculation(target)
 
@@ -127,7 +131,7 @@
 	. = ..()
 	if(can_show_action_message(user, target))
 		user.visible_message(spanify_force(cycle_message(user, target)))
-	playsound(target, 'sound/misc/mat/fingering.ogg', 15, TRUE, -2, ignore_walls = FALSE)
+	playsound(target, 'sound/misc/mat/fingering.ogg', get_sound_volume(user, 15), TRUE, -2, ignore_walls = FALSE)
 	perform_sex_action(target, user, 0.6 * get_breast_touch_multiplier(target), 0, 0.05)
 	perform_sex_action(user, target, 0.6, 0, 0.05)
 	handle_passive_ejaculation(target)
@@ -172,7 +176,7 @@
 		user.visible_message(spanify_force(cycle_message(user, target)))
 		if(prob(20))
 			user.visible_message(span_love("[target]'s muffled sounds vibrate against [user]'s chest."))
-	playsound(user, 'sound/misc/mat/fingering.ogg', 15, TRUE, -2, ignore_walls = FALSE)
+	playsound(user, 'sound/misc/mat/fingering.ogg', get_sound_volume(user, 15), TRUE, -2, ignore_walls = FALSE)
 	perform_sex_action(user, target, 0.6 * get_breast_touch_multiplier(user), 0, 0.05)
 	perform_sex_action(target, user, 0.6, 0, 0.05)
 	// Air loss only at high force, capped, with gagging and gasping.
@@ -186,6 +190,76 @@
 		target.emote("gasp", forced = TRUE)
 
 /datum/sex_action/cleavage_smother/lock_sex_object(mob/living/user, mob/living/target)
+	add_sex_lock(target, BODY_ZONE_PRECISE_MOUTH)
+	add_sex_lock(user, ORGAN_SLOT_BREASTS, null, FALSE)
+
+/datum/sex_action/breastfeed
+	name = "Breastfeed them"
+	description = "Draw them to your bare breast to suckle. Any milk you have goes into them."
+	user_menu_zone_mask = SEX_UI_ZONE_BODY
+	target_menu_zone_mask = SEX_UI_ZONE_MOUTH
+	menu_category = "breasts"
+	menu_tip = "Draw them to your bare breast to drink your milk."
+
+/// TRUE when nothing covers owner's breasts, bra and soft clothes included.
+/datum/sex_action/breastfeed/proc/breasts_bare(mob/living/owner)
+	if(iscarbon(owner))
+		var/mob/living/carbon/carbon_owner = owner
+		var/obj/item/clothing/bra/bra = carbon_owner.bra
+		// Ropes and open cups leave the nipples free.
+		if(bra && !bra.genital_access && !istype(bra, /obj/item/clothing/bra/shibari))
+			return FALSE
+	return check_location_accessible(owner, owner, BODY_ZONE_CHEST, TRUE) && !get_covering_soft_garment(owner, BODY_ZONE_CHEST)
+
+/datum/sex_action/breastfeed/shows_on_menu(mob/living/user, mob/living/target)
+	return user != target && !!user.getorganslot(ORGAN_SLOT_BREASTS)
+
+/datum/sex_action/breastfeed/can_perform(mob/living/user, mob/living/target)
+	. = ..()
+	if(!. || user == target || !user.getorganslot(ORGAN_SLOT_BREASTS))
+		return FALSE
+	if(!breasts_bare(user))
+		return FALSE
+	if(!check_location_accessible(user, target, BODY_ZONE_PRECISE_MOUTH))
+		return FALSE
+	if(check_sex_lock(target, BODY_ZONE_PRECISE_MOUTH) || check_sex_lock(user, ORGAN_SLOT_BREASTS))
+		return FALSE
+	return TRUE
+
+/datum/sex_action/breastfeed/on_start(mob/living/user, mob/living/target)
+	. = ..()
+	user.visible_message(span_warning("[user] draws [target]'s head to [user.p_their()] bare breast..."))
+
+/datum/sex_action/breastfeed/on_perform(mob/living/user, mob/living/target)
+	. = ..()
+	var/obj/item/organ/genitals/filling_organ/breasts/breasts = user.getorganslot(ORGAN_SLOT_BREASTS)
+	var/has_milk = breasts?.reagents?.total_volume > 0
+	if(can_show_action_message(user, target))
+		var/text = cycle_message(user, target)
+		if(has_milk && prob(40))
+			text = insert_before_end_punctuation(text, ", milk trickling from the corner of [target.p_their()] mouth")
+		user.visible_message(spanify_force(text))
+	target.make_sucking_noise()
+	perform_sex_action(user, target, BREASTFEED_AROUSAL * get_breast_touch_multiplier(user), 0, 0.05)
+	handle_passive_ejaculation()
+	feed_milk(user, target)
+
+/// Moves a mouthful of breast milk into the drinker's stomach; returns the units moved.
+/datum/sex_action/breastfeed/proc/feed_milk(mob/living/user, mob/living/target)
+	var/obj/item/organ/genitals/filling_organ/breasts/breasts = user.getorganslot(ORGAN_SLOT_BREASTS)
+	if(!breasts?.reagents?.total_volume || !target.reagents || target.reagents.holder_full())
+		return 0
+	var/amount = min(max(breasts.organ_size, 1), breasts.reagents.total_volume, target.reagents.maximum_volume - target.reagents.total_volume)
+	. = breasts.reagents.trans_to(target, amount, transfered_by = user, method = INGEST, show_message = FALSE) || 0
+	if(. && prob(35))
+		to_chat(target, span_notice("Warm milk fills my mouth."))
+		to_chat(user, span_notice("I feel my milk flow."))
+
+/datum/sex_action/breastfeed/on_finish(mob/living/user, mob/living/target)
+	. = ..()
+	user.visible_message(span_warning("[user] eases [target]'s mouth from [user.p_their()] breast."))
+
+/datum/sex_action/breastfeed/lock_sex_object(mob/living/user, mob/living/target)
 	add_sex_lock(target, BODY_ZONE_PRECISE_MOUTH)
 	add_sex_lock(user, ORGAN_SLOT_BREASTS, null, FALSE)
 
@@ -216,7 +290,7 @@
 	. = ..()
 	if(can_show_action_message(user, target))
 		user.visible_message(spanify_force(cycle_message(user, target)))
-	playsound(user, 'sound/misc/mat/fingering.ogg', 20, TRUE, -2, ignore_walls = FALSE)
+	playsound(user, 'sound/misc/mat/fingering.ogg', get_sound_volume(user, 20), TRUE, -2, ignore_walls = FALSE)
 	perform_sex_action(user, target, 0.8 * get_breast_touch_multiplier(user), 0, 0.1)
 	perform_sex_action(target, user, 0.8 * get_breast_touch_multiplier(target), 0, 0.1)
 	handle_passive_ejaculation()
@@ -251,11 +325,11 @@
 // Skips the parent, which prints the hand-held line; same sound and stimulation.
 /datum/sex_action/sex/other/boobjob/hands_free/on_perform(mob/living/user, mob/living/target)
 	sex_volume = initial(sex_volume)
-	if(user.rogue_sneaking || user.m_intent == MOVE_INTENT_SNEAK || user.alpha <= 100)
+	if(is_sneaking(user))
 		sex_volume *= 0.5
 	if(can_show_action_message(user, target))
 		user.visible_message(spanify_force(cycle_message(user, target)))
-	playsound(target, 'sound/misc/mat/fingering.ogg', 20, TRUE, -2, ignore_walls = FALSE)
+	playsound(target, 'sound/misc/mat/fingering.ogg', get_sound_volume(user, 20), TRUE, -2, ignore_walls = FALSE)
 	perform_sex_action(target, user, 2 * get_breast_paizuri_multiplier(user), 4, 2)
 
 /datum/sex_action/milk_breasts
@@ -298,7 +372,7 @@
 	breasts.reagents.trans_to(container, amount, transfered_by = user, show_message = FALSE)
 	if(can_show_action_message(user, target))
 		user.visible_message(spanify_force(cycle_message(user, target, container)))
-	playsound(target, pick('sound/vo/mobs/cow/milking (1).ogg', 'sound/vo/mobs/cow/milking (2).ogg'), 25, TRUE, -2, ignore_walls = FALSE)
+	playsound(target, pick('sound/vo/mobs/cow/milking (1).ogg', 'sound/vo/mobs/cow/milking (2).ogg'), get_sound_volume(user, BREAST_MILKING_VOLUME), TRUE, -2, ignore_walls = FALSE)
 	perform_sex_action(target, user, 0.6 * get_breast_touch_multiplier(target), force >= SEX_FORCE_HIGH ? 1 : 0, 0.05)
 	handle_passive_ejaculation(target)
 
@@ -389,7 +463,7 @@
 		return
 	var/aim = user.zone_selected == BODY_ZONE_HEAD || user.zone_selected == BODY_ZONE_PRECISE_MOUTH ? "face" : "body"
 	user.visible_message(spanify_force(cycle_message(user, target, aim)))
-	playsound(user, 'sound/effects/splash.ogg', 20, TRUE, -4, ignore_walls = FALSE)
+	playsound(user, 'sound/effects/splash.ogg', get_sound_volume(user, 20), TRUE, -4, ignore_walls = FALSE)
 	breasts.reagents.trans_to(target, min(BREAST_SPRAY_ACTION_AMOUNT, breasts.reagents.total_volume), transfered_by = user, method = TOUCH, show_message = FALSE)
 	perform_sex_action(user, target, 0.5, 0, 0.1)
 
@@ -510,7 +584,7 @@
 	. = ..()
 	if(can_show_action_message(user, target))
 		user.visible_message(spanify_force(cycle_message(user)))
-	playsound(user, pick(SEX_SOUNDS_SLOW), 12, TRUE, -4, ignore_walls = FALSE)
+	playsound(user, pick(SEX_SOUNDS_SLOW), get_sound_volume(user, 12), TRUE, -4, ignore_walls = FALSE)
 	perform_sex_action(user, user, 0.2, 0, 0)
 	var/size = get_breast_visible_size(user)
 	arouse_breast_show_viewers(user, BREAST_SHOW_BOUNCE_AROUSAL * (size - 4), "bounce")
@@ -541,7 +615,7 @@
 	. = ..()
 	if(can_show_action_message(user, target))
 		user.visible_message(spanify_force(cycle_message(user)))
-	playsound(user, 'sound/misc/mat/fingering.ogg', 20, TRUE, -2, ignore_walls = FALSE)
+	playsound(user, 'sound/misc/mat/fingering.ogg', get_sound_volume(user, 20), TRUE, -2, ignore_walls = FALSE)
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(playsound), user, pick(SEX_SOUNDS_SLOW), 12, TRUE, -4), 0.35 SECONDS)
 	perform_sex_action(user, user, 0.5 * get_breast_touch_multiplier(user), 0, 0.05)
 	arouse_breast_show_viewers(user, BREAST_SHOW_SQUEEZE_AROUSAL, "squeeze")
@@ -609,6 +683,16 @@
 			"[user] forcefully squeezes [their] breasts around [target]'s face."),
 		list("[user] pins [target]'s head in [their] cleavage, smothering [target.p_them()] completely.", "[user] buries [target]'s face in [their] breasts and won't let go.",
 			"[user] mercilessly smothers [target] in [their] breasts."))
+
+/datum/sex_action/breastfeed/proc/cycle_message(mob/living/user, mob/living/target)
+	var/their = user.p_their()
+	return pick_by_force(
+		list("[user] cradles [target]'s head to [their] breast as [target] suckles gently.", "[user] strokes [target]'s hair while [target] nurses at [their] breast.",
+			"[target] suckles softly at [user]'s nipple, held close."),
+		list("[user] holds [target] snug to [their] breast, letting [target.p_them()] nurse.", "[target] nurses steadily at [user]'s breast.",
+			"[user] guides [target]'s mouth from one nipple to the other."),
+		list("[user] presses [target]'s face firmly to [their] breast, urging [target.p_them()] to drink.", "[target] suckles hard at [user]'s nipple, held tight against [their] chest."),
+		list("[user] clutches [target]'s head to [their] breast, making [target.p_them()] nurse greedily.", "[user] keeps [target]'s mouth locked on [their] nipple, feeding [target.p_them()] without pause."))
 
 /datum/sex_action/breast_press/proc/cycle_message(mob/living/user, mob/living/target)
 	var/their = user.p_their()
@@ -714,5 +798,7 @@
 
 #undef BREAST_MILKING_BASE_AMOUNT
 #undef BREAST_SPRAY_ACTION_AMOUNT
+#undef BREAST_MILKING_VOLUME
+#undef BREASTFEED_AROUSAL
 #undef BREAST_SHOW_BOUNCE_AROUSAL
 #undef BREAST_SHOW_SQUEEZE_AROUSAL

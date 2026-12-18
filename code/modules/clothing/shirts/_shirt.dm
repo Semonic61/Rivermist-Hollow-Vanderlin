@@ -26,7 +26,7 @@
 	smeltresult = /obj/item/fertilizer/ash
 
 	grid_width = 64
-	grid_height = 64
+	grid_height = 32
 	item_weight = 150 GRAMS
 
 	var/fire_resist = T0C+100

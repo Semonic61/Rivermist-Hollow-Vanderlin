@@ -10,8 +10,10 @@
 
 	raid_text = "The rousman horde approaches."
 
-/datum/round_event/worldsiege/rousman/start()
-	SSmapping.add_world_trait(/datum/world_trait/rousman_siege, rand(4 MINUTES, 8 MINUTES))
-	for(var/mob/dead/observer/O in GLOB.player_list)
-		addtimer(CALLBACK(O, TYPE_PROC_REF(/mob/dead/observer, horde_respawn)), 1)
-	return
+/datum/round_event/worldsiege/rousman
+	horde_name = "rousman horde"
+	siege_trait = /datum/world_trait/rousman_siege
+	horde_job = /datum/job/rousman
+	npc_types = list(
+		/mob/living/carbon/human/species/rousman/ambush = 1,
+	)

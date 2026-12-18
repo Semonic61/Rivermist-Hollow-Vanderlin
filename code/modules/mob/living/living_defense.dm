@@ -117,7 +117,7 @@
 			to_chat(src, "<span class='danger'>[penetrated_text || "My armor was penetrated!"]</span>")
 			balloon_alert_to_viewers("<font color='#d07171'>armor pierced</font>", balloon_flag = DISABLE_BALLOON_COMBAT, y_offset = -8)
 		else if(blocked > 0)
-			if(armor_penetration)
+			if(damage - blocked >= 5)
 				to_chat(src, "<span class='warning'>[soften_text || "My armor softens the blow!"]</span>")
 				balloon_alert_to_viewers("<font color='#d4d36c'>armor softened</font>", balloon_flag = DISABLE_BALLOON_COMBAT, y_offset = -8)
 			else
@@ -213,12 +213,14 @@
 		if(isliving(P.firer))
 			var/mob/living/living_firer = P.firer
 			set_damage_attack_context(living_firer)
-		if(!apply_damage(P.damage, P.damage_type, def_zone, armor))
+		var/damage_dealt = apply_damage(P.damage, P.damage_type, def_zone, armor)
+		if(!damage_dealt)
 			nodmg = TRUE
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		clear_damage_attack_context()
 		apply_effects(P.stun, 0, 0, 0,0, 0, 0, 0, armor, P.jitter, P.paralyze, 0)
 		if(!nodmg)
+			P.report_artifact_damage(projectile_firer, src, iscarbon(src) ? damage_dealt : max(P.damage - armor, 0)) // Rivermist artifact hit after damage and armor.
 			if(P.dismemberment)
 				check_projectile_dismemberment(P, def_zone,armor)
 			if(P.woundclass)
@@ -334,7 +336,10 @@
 		return FALSE
 
 	if(!user.pulling || user.pulling == src)
+		var/was_pulling = user.pulling == src
 		user.start_pulling(src, suppress_message = suppress_message, item_override = item_override)
+		if(!was_pulling && user.pulling == src)
+			show_compliance_notice(user)
 		return
 
 //proc to upgrade a simple pull into a more aggressive grab.
@@ -375,7 +380,10 @@
 
 	var/probby = clamp((((8 + (((GET_MOB_ATTRIBUTE_VALUE(user, STAT_STRENGTH) - GET_MOB_ATTRIBUTE_VALUE(src, STAT_STRENGTH))/4) + skill_diff)) * 5 + rand(-5, 5)) * combat_modifier), 5, 95)
 
-	if(!prob(probby) && !instant && !stat && cmode)
+	// A compliant target gives no struggle, so the grip always tightens.
+	if(is_compliant())
+		show_compliance_notice(user)
+	else if(!prob(probby) && !instant && !stat && cmode)
 		var/self_message
 		if(src.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
 			self_message = span_warning("I struggle with [user]! ([probby]%)")

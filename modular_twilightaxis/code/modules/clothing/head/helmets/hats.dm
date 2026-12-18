@@ -1,5 +1,5 @@
 /obj/item/clothing/head/helmet/tricorn/grenzel
-	name = "reichsmarine tricorn"
+	name = "corsair's tricorn"
 	desc = "Darkhold rules the waves of ten seas. Often worn by crewmen and officers of the Imperial Navy, this hat also features a metallic cap, enhancing its protective properties."
 	icon = 'modular_twilightaxis/icons/clothing/head_2.dmi'
 	mob_overlay_icon = 'modular_twilightaxis/icons/clothing/onmob/head_2.dmi'

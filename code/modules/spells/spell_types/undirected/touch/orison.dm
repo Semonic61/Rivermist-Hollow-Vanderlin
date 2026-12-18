@@ -26,6 +26,7 @@
 
 /datum/action/cooldown/spell/undirected/touch/orison
 	name = "Orison"
+	// Temporary: Orison uses stamina instead of devotion; restore the devotion costs when this workaround is retired.
 	desc = "The basic precept of holy magic orients around the power of prayer and soliciting a Divine Patron for a tiny sliver of Their might."
 	button_icon_state = "thaumaturgy"
 	can_cast_on_self = TRUE
@@ -39,7 +40,7 @@
 	hand_path = /obj/item/melee/touch_attack/orison
 	draw_message = "I calm my mind and prepare to draw upon an orison."
 	drop_message = "I return my mind to the now."
-	charges = 6
+	charges = 6	
 
 /datum/action/cooldown/spell/undirected/touch/orison/can_cast_spell(feedback)
 	. = ..()
@@ -52,7 +53,7 @@
 /datum/action/cooldown/spell/undirected/touch/orison/cast_on_hand_hit(obj/item/melee/touch_attack/hand, atom/victim, mob/living/carbon/caster, list/modifiers)
 	switch(caster.used_intent.type)
 		if(ORISON_FILL)
-			create_water(victim, caster)
+			orison_fill_water(victim, caster)
 		if(ORISON_TOUCH)
 			thaumaturgy(victim, caster)
 		if(ORISON_LIGHT)
@@ -76,44 +77,43 @@
 		<b>Touch</b>: Direct a sliver of divine thaumaturgy into your being, causing your voice to become LOUD when you next speak. Can be used on light sources at range, and it will cause them flicker.\n \
 		<b>Use</b>: Issue a prayer for illumination, causing you or another living creature to begin glowing with light for five minutes - this stacks each time you cast it, with no upper limit. Blessings can be removed with RMB."
 	possible_item_intents = list(ORISON_FILL, ORISON_TOUCH, ORISON_LIGHT)
+	light_outer_range = 5
+	light_color = "#f5edda"
+	light_power = 2
+	
 
-/datum/action/cooldown/spell/undirected/touch/orison/proc/create_water(atom/victim, mob/living/carbon/human/user)
-	if(victim.is_refillable())
-		if(victim.reagents.holder_full())
-			to_chat(user, span_warning("[victim] is full."))
-			return FALSE
+/datum/action/cooldown/spell/undirected/touch/orison/proc/orison_fill_water(atom/victim, mob/living/carbon/human/user)
+	if(!victim.reagents || !victim.is_refillable())
+		to_chat(user, span_warning("[victim] cannot hold water."))
+		return FALSE
 
-		user.visible_message(
-			span_info("[user] closes [user.p_their()] eyes in prayer and extends a hand over [victim] as water begins to stream from [user.p_their()] fingertips..."),
-			span_notice("I utter forth a plea to [user.patron.name] for succour, and hold my hand out above [victim]...")
-		)
+	if(victim.reagents.holder_full())
+		to_chat(user, span_warning("[victim] is full."))
+		return FALSE
 
-		var/holy_skill = GET_MOB_SKILL_VALUE_OLD(user, associated_skill)
-		var/drip_speed = 5.6 SECONDS - (holy_skill * 8)
-		var/fatigue_spent = 0
-		var/fatigue_used = max(3, holy_skill)
-		while(do_after(user, drip_speed, victim))
-			if(victim.reagents.holder_full() || (user.cleric.devotion - fatigue_used <= 0))
-				break
+	var/has_water = victim.reagents.has_reagent(/datum/reagent/water)
 
-			var/water_qty = max(1, holy_skill) + 1
-			var/list/water_contents = list(/datum/reagent/water/blessed = water_qty)
-			if(user.patron.type == /datum/patron/inhumen/zizo)
-				water_contents = list(/datum/reagent/water/cursed = water_qty)
+	var/datum/reagent/water_to_add = /datum/reagent/water
+	if(has_water)
+		if(user.patron.type == /datum/patron/inhumen/zizo)
+			water_to_add = /datum/reagent/water/cursed
+		else
+			water_to_add = /datum/reagent/water/blessed
 
-			var/datum/reagents/reagents_to_add = new()
-			reagents_to_add.add_reagent_list(water_contents)
-			reagents_to_add.trans_to(victim, reagents_to_add.total_volume, transfered_by = user, method = INGEST)
+	user.visible_message(
+		span_info("[user] closes [user.p_their()] eyes in prayer and extends a hand over [victim]..."),
+		span_notice("I utter forth a plea to [user.patron.name] for succour...")
+	)
 
-			fatigue_spent += fatigue_used
-			user.adjust_stamina(fatigue_used)
-			user.cleric?.update_devotion(-1)
+	if(has_water && water_to_add != /datum/reagent/water)
+		victim.reagents.del_reagent(/datum/reagent/water)
 
-			if(prob(80))
-				playsound(user, 'sound/items/fillcup.ogg', 55, TRUE)
+	var/water_qty = victim.reagents.maximum_volume - victim.reagents.total_volume
+	victim.reagents.add_reagent(water_to_add, water_qty)
 
-		handle_xp(user, fatigue_spent)
-		return TRUE
+	to_chat(user, span_notice("I fill [victim] with [water_to_add == /datum/reagent/water ? "water" : "holy water"]."))
+	playsound(user, pick('sound/foley/waterwash (1).ogg','sound/foley/waterwash (2).ogg'), 80, FALSE)
+	return TRUE
 
 /datum/action/cooldown/spell/undirected/touch/orison/proc/thaumaturgy(atom/victim, mob/living/carbon/human/user)
 	var/holy_skill = GET_MOB_SKILL_VALUE_OLD(user, associated_skill)
@@ -143,7 +143,9 @@
 		var/did_flicker = FALSE
 		for(var/obj/machinery/light/other_lights in view(3 + holy_skill, get_turf(victim)))
 			other_lights.flicker(holy_skill * 5)
-			user.cleric?.update_devotion(-1)
+			user.adjust_stamina(1)
+			// TODO: Restore devotion cost when devotion charging is re-enabled.
+			// user.cleric?.update_devotion(-1)
 			did_flicker = TRUE
 
 		if(did_flicker)
@@ -203,6 +205,7 @@
 	description = "A gift of Devotion. Very slightly heals wounds."
 
 /datum/reagent/water/blessed/on_mob_life(mob/living/carbon/M, efficiency)
+	var/volume_before = volume
 	. = ..()
 	if (M.mob_biotypes & MOB_UNDEAD)
 		M.adjustFireLoss(0.5*REM * efficiency)
@@ -215,6 +218,8 @@
 			var/upd = M.heal_wounds(1 * efficiency)
 			if (upd)
 				M.update_damage_overlays()
+	var/datum/antagonist/succubus_thrall/thrall_datum = M.mind?.has_antag_datum(/datum/antagonist/succubus_thrall)
+	thrall_datum?.absorb_blessed_water(volume_before - volume)
 
 /datum/reagent/water/blessed/reaction_mob(mob/living/M, method=TOUCH, reac_volume)
 	if (!istype(M))
@@ -315,16 +320,23 @@
 	return "SUBJECTPRONOUN is surrounded by an aura of gentle light."
 
 /datum/status_effect/light_buff/proc/add_light(mob/living/source)
-	var/obj/effect/dummy/lighting_obj/moblight/mob_light_obj = source.mob_light(_power = potency)
-	LAZYSET(mobs_affected, source, mob_light_obj)
+	var/obj/item/flashlight/flare/light/mob_light = new(source) // Создаем ВНУТРИ моба
+	mob_light.light_outer_range = potency
+	mob_light.light_power = 2
+	mob_light.light_color = outline_colour
+	mob_light.on = TRUE
+	mob_light.update_brightness()
+	mob_light.invisibility = INVISIBILITY_ABSTRACT
+	
+	LAZYSET(mobs_affected, source, mob_light)
 	RegisterSignal(source, COMSIG_PARENT_QDELETING, PROC_REF(on_living_holder_deletion))
 
 /datum/status_effect/light_buff/proc/remove_light(mob/living/source)
 	UnregisterSignal(source, COMSIG_PARENT_QDELETING)
-	var/obj/effect/dummy/lighting_obj/moblight/mob_light_obj = LAZYACCESS(mobs_affected, source)
+	var/obj/item/flashlight/flare/light/mob_light = LAZYACCESS(mobs_affected, source)
 	LAZYREMOVE(mobs_affected, source)
-	if(mob_light_obj)
-		qdel(mob_light_obj)
+	if(mob_light)
+		qdel(mob_light)
 
 /datum/status_effect/light_buff/proc/on_living_holder_deletion(mob/living/M)
 	remove_light(M)

@@ -1,13 +1,13 @@
 
 /obj/structure/fermentation_keg/blackgoat
-	desc = "A barrel marked with the Black Goat Kriek emblem. A fruit-sour beer brewed with jackberries for a tangy taste."
+	desc = "A barrel of Golden Sands Orange. A Calishite lager flavoured with oranges and currants, giving it a delicate sweetness and a pleasantly tart finish."
 
 /obj/structure/fermentation_keg/blackgoat/Initialize()
 	. = ..()
 	reagents.add_reagent(/datum/reagent/consumable/ethanol/blackgoat,900)
 
 /obj/structure/fermentation_keg/hagwoodbitter
-	desc = "A barrel marked with the Hagwood Bitters emblem."
+	desc = "A barrel of Bitter Black. A dark, full-bodied stout from Arabel in Cormyr. Its roasted bitterness lingers long after the last sip."
 
 /obj/structure/fermentation_keg/hagwoodbitter/Initialize()
 	. = ..()
@@ -16,28 +16,28 @@
 
 
 /obj/structure/fermentation_keg/jagt
-	desc = "A barrel with a Saigabuck mark. This dark liquid is the strongest alcohol coming out of Darkhold available. A herbal schnapps, sure to burn out any disease."
+	desc = "A barrel of Rashemi Hunter's Bitter. A dark herbal spirit traditionally carried by Rashemi hunters. Its fierce warmth and bitter roots make it a popular remedy in the tales of northern woodsmen."
 
 /obj/structure/fermentation_keg/jagt/Initialize()
 	. = ..()
 	reagents.add_reagent(/datum/reagent/consumable/ethanol/jagdtrunk,900)
 
 /obj/structure/fermentation_keg/sourwine
-	desc = "A barrel that contains a Darkholdian classic. An extremely sour wine that is watered down with mineral water."
+	desc = "A barrel of Westgate Sour. A harsh, unusually sour wine sold by the less reputable merchants of Westgate. Commonly diluted with mineral water before serving."
 
 /obj/structure/fermentation_keg/sourwine/Initialize()
 	. = ..()
 	reagents.add_reagent(/datum/reagent/consumable/ethanol/sourwine,900)
 
 /obj/structure/fermentation_keg/whitewine
-	desc = "A barrel that contains an Otavan luxury. A sweeter tasting wine that often serves to highlight and enhance savoury notes. The rarer the vintage, the harder the find. The names of the ingredients often grow more ostentatious the closer you get to the capital."
+	desc = "A barrel of Amnian Dessert Wine. A sweet wine from the vineyards of Amn, best enjoyed slowly after a generous meal."
 
 /obj/structure/fermentation_keg/whitewine/Initialize()
 	. = ..()
 	reagents.add_reagent(/datum/reagent/consumable/ethanol/whitewine,900)
 
 /obj/structure/fermentation_keg/redwine
-	desc = "A barrel that contains an Otavan luxury. It was originally served as part of Psydonic communion, eventually becoming wildly enjoyed within Otava to the point of being oft paired with EVERY meal."
+	desc = "A barrel of Farlindell Red. A red wine from the halfling vineyards of Tethyr's Purple Hills, carrying the pleasant character of the southern countryside."
 
 /obj/structure/fermentation_keg/redwine/Initialize()
 	. = ..()
@@ -45,21 +45,21 @@
 
 
 /obj/structure/fermentation_keg/onion
-	desc = "A barrel with surprisingly no maker's mark. On the wood is carved the word \"ONI-N\", the 'O' seems to have been scratched out completely. Dubious. On the barrel is a paper glued to it showing an illustration of rats guarding a cellar filled with bottles against a hoard of beggars."
+	desc = "A barrel of Ratkeeper's Brew. A suspiciously cloudy brew with a pungent scent of onions. Its label depicts a rat guarding a barrel as though it were a dragon's hoard."
 
 /obj/structure/fermentation_keg/onion/Initialize()
 	. = ..()
 	reagents.add_reagent(/datum/reagent/consumable/ethanol/onion,900)
 
 /obj/structure/fermentation_keg/saigamilk
-	desc = "A barrel with a Running Saiga mark. A form of alcohol brewed from the milk of a saiga and salt. Common drink of the nomads living in the steppe."
+	desc = "A barrel of Tuigan Saiga Kumiss. A sour, lightly salted drink made from fermented saiga milk. A regional variation of the kumiss favoured by nomadic Tuigan tribes."
 
 /obj/structure/fermentation_keg/saigamilk/Initialize()
 	. = ..()
 	reagents.add_reagent(/datum/reagent/consumable/ethanol/saigamilk,900)
 
 /obj/structure/fermentation_keg/kgsunsake
-	desc = "A barrel with a Golden Swan mark. A translucient, pale-blue liquid made from rice. A favourite drink of the warlords and nobles of Kazengun."
+	desc = "A barrel of Kozakuran Moon Sake. A refined rice wine with a faint bluish hue. Served on ceremonial occasions and at the tables of Kozakuran nobility."
 
 /obj/structure/fermentation_keg/kgsunsake/Initialize()
 	. = ..()
@@ -67,7 +67,7 @@
 
 
 /obj/structure/fermentation_keg/avarrice
-	desc = "A barrel with a simple mark. A murky, white wine made from rice grown in the steppes of Avar."
+	desc = "A barrel of Shou Frontier Rice Wine. A cloudy rice wine traded along the eastern caravan routes. Its rustic flavour reflects the meeting of settled eastern cultures and the nomadic steppes."
 
 /obj/structure/fermentation_keg/avarrice/Initialize()
 	. = ..()
@@ -75,7 +75,7 @@
 
 
 /obj/structure/fermentation_keg/gronmead
-	desc = "A barrel with a Shieldmaiden Brewery mark. A deep red honey-wine, refined with the red berries native to Gronns highlands."
+	desc = "A barrel of Rashemi Red Mead. A deep crimson honey-wine enriched with wild berries gathered in the northern highlands of Rashemen."
 
 /obj/structure/fermentation_keg/gronmead/Initialize()
 	. = ..()

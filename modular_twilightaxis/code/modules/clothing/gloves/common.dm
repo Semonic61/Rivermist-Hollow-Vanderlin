@@ -1,4 +1,5 @@
 /obj/item/clothing/gloves/bandages/pugilist/aria
+	allowed_sex = list(FEMALE)
 	name = "aria bondaged gloves"
 	desc = "A pair of golden black silks to cover hands"
 	icon = 'modular_twilightaxis/icons/clothing/aria.dmi'

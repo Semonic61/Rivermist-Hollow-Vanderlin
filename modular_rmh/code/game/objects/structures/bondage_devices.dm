@@ -20,6 +20,10 @@
 
 	// Latch support
 	var/latched = FALSE
+	/// Unlatched captive hold: the captive works free in self_escape_time, anyone else frees them in rescue_time.
+	var/lair_hold = FALSE
+	var/self_escape_time = 45 SECONDS
+	var/rescue_time = 5 SECONDS
 
 /obj/structure/bondage/Initialize(mapload)
 	. = ..()
@@ -97,6 +101,8 @@
 	playsound(src, "sound/foley/lock.ogg", 100)
 
 /obj/structure/bondage/user_unbuckle_mob(mob/living/buckled_mob, mob/living/user)
+	if(lair_hold && !latched)
+		return captive_hold_unbuckle(src, buckled_mob, user, self_escape_time, rescue_time)
 	if(latched)
 		if(isliving(user) && user.STASTR >= 18)
 			if(do_after(user, 2.5 SECONDS))
@@ -131,36 +137,34 @@
 	name = "rusted shackles"
 	desc = "Pitted iron shackles bolted into the stone, worn smooth by many wrists. A captive can work free of them, given time."
 	breakoutextra = 0
-	var/self_escape_time = 45 SECONDS
-	var/rescue_time = 5 SECONDS
+	lair_hold = TRUE
 
-/obj/structure/bondage/chains/lair/user_unbuckle_mob(mob/living/buckled_mob, mob/living/user)
-	if(latched)
-		return ..()
-	if(!buckled_mob || buckled_mob.buckled != src || !user || !user.Adjacent(src))
+/// A captive works free of a captive hold over time; anyone else frees them fast. TRUE when freed.
+/proc/captive_hold_unbuckle(obj/structure/hold, mob/living/buckled_mob, mob/living/user, self_time, rescue_time)
+	if(!buckled_mob || buckled_mob.buckled != hold || !user || !user.Adjacent(hold))
 		return FALSE
 	var/is_self = buckled_mob == user
 	if(is_self)
 		buckled_mob.visible_message(
-			span_warning("[buckled_mob] strains against [src], working at the worn iron!"),
-			span_notice("I begin working free of [src]. I must hold still."),
-			span_hear("I hear chains rattle."),
+			span_warning("[buckled_mob] strains against [hold], working to get free!"),
+			span_notice("I begin working free of [hold]. I must hold still."),
+			span_hear("I hear something creak and strain."),
 		)
 	else
 		buckled_mob.visible_message(
-			span_notice("[user] starts working [buckled_mob] free of [src]!"),
-			span_notice("[user] starts working me free of [src]!"),
-			span_hear("I hear chains rattle."),
+			span_notice("[user] starts working [buckled_mob] free of [hold]!"),
+			span_notice("[user] starts working me free of [hold]!"),
+			span_hear("I hear something creak and strain."),
 		)
-	if(!do_after(user, is_self ? self_escape_time : rescue_time, src, interaction_key = "lair_shackles_escape"))
+	if(!do_after(user, is_self ? self_time : rescue_time, hold, interaction_key = "lair_shackles_escape"))
 		return FALSE
-	if(QDELETED(src) || QDELETED(buckled_mob) || buckled_mob.buckled != src || !user.Adjacent(src))
+	if(QDELETED(hold) || QDELETED(buckled_mob) || buckled_mob.buckled != hold || !user.Adjacent(hold))
 		return FALSE
-	unbuckle_mob(buckled_mob, force = TRUE)
+	hold.unbuckle_mob(buckled_mob, force = TRUE)
 	buckled_mob.visible_message(
-		span_notice("[buckled_mob] slips free of [src]!"),
-		span_notice("I slip free of [src]!"),
-		span_hear("I hear chains fall slack."),
+		span_notice("[buckled_mob] slips free of [hold]!"),
+		span_notice("I slip free of [hold]!"),
+		span_hear("I hear something fall slack."),
 	)
 	return TRUE
 
@@ -172,6 +176,74 @@
 	layer = BELOW_MOB_LAYER
 
 /obj/structure/bondage/x_pillory/post_buckle_mob(mob/living/M)
+	. = ..()
+	M.set_mob_offsets("bed_buckle", _x = 0, _y = 2)
+
+/// Lair X-frame: holds captives like the rusted shackles.
+/obj/structure/bondage/x_pillory/lair
+	name = "lair x-frame"
+	desc = "A heavy X-frame of lashed timber, its straps dark with use. A captive can work free of it, given time."
+	breakoutextra = 0
+	lair_hold = TRUE
+
+/// Roadside X-frame lashed together by captors; it falls apart after a while.
+/obj/structure/bondage/x_pillory/roadside
+	name = "crude x-frame"
+	desc = "Two rough poles lashed into an X and staked into the ground. It will not stand for long. A captive can work free of it, given time."
+	breakoutextra = 0
+	lair_hold = TRUE
+	max_integrity = 80
+	var/crumble_timer
+
+/obj/structure/bondage/x_pillory/roadside/Initialize(mapload)
+	. = ..()
+	crumble_timer = addtimer(CALLBACK(src, PROC_REF(crumble)), KIDNAP_FRAME_CRUMBLE_TIME, TIMER_STOPPABLE)
+
+/obj/structure/bondage/x_pillory/roadside/Destroy()
+	deltimer(crumble_timer)
+	crumble_timer = null
+	return ..()
+
+/obj/structure/bondage/x_pillory/roadside/proc/crumble()
+	crumble_timer = null
+	visible_message(span_notice("[src] sags, its lashings give, and it falls apart."))
+	unbuckle_all_mobs(force = TRUE)
+	qdel(src)
+
+/// Lair stocks: holds captives like the rusted shackles, with no lock or latch.
+/obj/structure/pillory/lair
+	name = "lair stocks"
+	desc = "Battered wooden stocks bolted to the floor. A captive can work free of them, given time."
+	lock = null
+	breakoutextra = 0
+
+/obj/structure/pillory/lair/attack_hand_secondary(mob/living/user, list/modifiers)
+	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+/obj/structure/pillory/lair/user_unbuckle_mob(mob/living/buckled_mob, mob/living/user)
+	return captive_hold_unbuckle(src, buckled_mob, user, 45 SECONDS, 5 SECONDS)
+
+/obj/structure/pillory/lair/post_unbuckle_mob(mob/living/M)
+	. = ..()
+	density = TRUE
+
+/// Tentacle lair wall: knotted flesh that holds a captive like the rusted shackles.
+/obj/structure/bondage/flesh_wall
+	name = "flesh wall"
+	desc = "A warm, pulsing knot of flesh grown into the rock. Slick tendrils curl out of it to hold a captive fast. A captive can work free of them, given time."
+	icon = 'modular_rmh/icons/obj/structures/flesh_wall.dmi'
+	icon_state = "flesh_wall"
+	density = FALSE
+	layer = BELOW_MOB_LAYER
+	buckleverb = "bind"
+	breakoutextra = 0
+	lair_hold = TRUE
+	attacked_sound = list('sound/combat/hits/bladed/genstab (1).ogg')
+	destroy_sound = 'sound/combat/hits/bladed/genstab (1).ogg'
+	blade_dulling = DULLING_CUT
+	max_integrity = 250
+
+/obj/structure/bondage/flesh_wall/post_buckle_mob(mob/living/M)
 	. = ..()
 	M.set_mob_offsets("bed_buckle", _x = 0, _y = 2)
 

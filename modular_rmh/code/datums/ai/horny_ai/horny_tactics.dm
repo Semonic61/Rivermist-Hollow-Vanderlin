@@ -96,7 +96,7 @@
 
 /// Lash families reach two tiles: a pull that drags the target a step closer, resisted with the same roll. TRUE when it lashed.
 /proc/horny_lash(mob/living/hunter, mob/living/target, datum/ai_controller/controller, datum/horny_family_profile/profile)
-	if(!profile.lashes || get_dist(hunter, target) != HORNY_LASH_RANGE)
+	if(!profile.lashes || hunter.stat >= UNCONSCIOUS || get_dist(hunter, target) != HORNY_LASH_RANGE)
 		return FALSE
 	if(world.time < (controller.blackboard[BB_HORNY_LASH_COOLDOWN] || 0))
 		return FALSE
@@ -115,6 +115,23 @@
 	var/turf/closer = get_step(target, get_dir(target, hunter))
 	if(closer && !closer.density && step_towards(target, hunter))
 		target.felt_visible_message(span_danger(profile.get_lash_message(hunter, target)), null, span_hear("I hear a wet lash and a stumble."))
+	return TRUE
+
+/// Gazing families stare a target still from a few tiles out, then close in. TRUE when the gaze landed.
+/proc/horny_gaze(mob/living/hunter, mob/living/target, datum/ai_controller/controller, datum/horny_family_profile/profile)
+	if(!profile.gazes)
+		return FALSE
+	var/distance = get_dist(hunter, target)
+	if(distance < HORNY_GAZE_MIN_RANGE || distance > HORNY_GAZE_MAX_RANGE)
+		return FALSE
+	if(world.time < (controller.blackboard[BB_HORNY_GAZE_COOLDOWN] || 0))
+		return FALSE
+	if(target.buckled || !can_see(hunter, target, HORNY_GAZE_MAX_RANGE))
+		return FALSE
+	controller.set_blackboard_key(BB_HORNY_GAZE_COOLDOWN, world.time + HORNY_GAZE_COOLDOWN)
+	hunter.face_atom(target)
+	target.Immobilize(HORNY_GAZE_HOLD)
+	target.felt_visible_message(span_danger(profile.get_gaze_message(hunter, target)), span_userdanger(profile.get_gaze_message(hunter, target, TRUE)))
 	return TRUE
 
 /// TRUE when a packmate next to the target holds it or has it as its horny or combat target.

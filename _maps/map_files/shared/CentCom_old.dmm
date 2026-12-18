@@ -6293,9 +6293,7 @@
 /turf/open/floor/carpet,
 /area/indoors/vampire_manor)
 "MF" = (
-/obj/structure/giantfur{
-	pixel_y = -16
-	},
+/obj/structure/giantfur,
 /turf/open/floor/ruinedwood/turned/darker,
 /area/indoors/bandit_lair)
 "MH" = (

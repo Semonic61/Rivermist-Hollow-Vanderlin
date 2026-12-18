@@ -5,3 +5,4 @@
 
 /obj/item/clothing/shoes/heels/color/courtesan
 	color = "#9B8A0E"
+	misc_flags = CRAFTING_TEST_EXCLUDE

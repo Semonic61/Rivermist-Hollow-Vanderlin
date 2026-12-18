@@ -86,14 +86,9 @@
 
 	user.visible_message(span_notice("[user] starts to lay down [src]."), span_notice("You start to lay down [src]."))
 
-	if(!do_after(user, 1 SECONDS, T))
+	if(!do_after(user, 1 SECONDS, T) || QDELETED(src))
 		return ITEM_INTERACT_BLOCKING
 
-	// Place the carpet
-	new carpet_type(T)
-	to_chat(user, "<span class='notice'>You place down some carpet.</span>")
-
-	// Place the carpet
 	new carpet_type(T)
 	amount--
 	update_bundle()
@@ -218,13 +213,77 @@
 	icon_state = "fur"
 	density = FALSE
 	anchored = TRUE
+	layer = ABOVE_OPEN_TURF_LAYER
+	// Offsets centre each fur's drawn part, not its 96 px canvas, on the tile.
+	base_pixel_x = -29
+	base_pixel_y = -31
+	pixel_x = -29
+	pixel_y = -31
+
+/obj/structure/giantfur/Initialize()
+	. = ..()
+	AddElement(/datum/element/floor_rug)
 
 /obj/structure/giantfur/small // the irony
 	name = "fur pelt"
 	desc = "Pelt of a young animal, made into a mat."
 	icon_state = "fur_alt"
+	base_pixel_x = -31
+	base_pixel_y = -13
+	pixel_x = -31
+	pixel_y = -13
 
 /obj/structure/giantfur/smaller
 	name = "fur pelt"
 	desc = "Pelt of some foreign creachur."
 	icon_state = "fur_alt2"
+	base_pixel_x = -32
+	base_pixel_y = -33
+	pixel_x = -32
+	pixel_y = -33
+
+#define RUG_FASTEN_TIME (2 SECONDS)
+
+/// Rugs, mats and furs: fixed to the floor so chests cannot take them; a right click unfastens or fastens them.
+/datum/element/floor_rug
+	element_flags = ELEMENT_DETACH
+
+/datum/element/floor_rug/Attach(datum/target)
+	. = ..()
+	if(!isstructure(target))
+		return ELEMENT_INCOMPATIBLE
+	RegisterSignal(target, COMSIG_ATOM_ATTACK_HAND_SECONDARY, PROC_REF(on_hand_secondary))
+	RegisterSignal(target, COMSIG_PARENT_EXAMINE, PROC_REF(on_examine))
+
+/datum/element/floor_rug/Detach(datum/source, ...)
+	UnregisterSignal(source, list(COMSIG_ATOM_ATTACK_HAND_SECONDARY, COMSIG_PARENT_EXAMINE))
+	return ..()
+
+/datum/element/floor_rug/proc/on_examine(obj/structure/source, mob/user, list/examine_list)
+	SIGNAL_HANDLER
+	if(source.anchored)
+		examine_list += span_notice("It is fastened to the floor. Right click it to unfasten it.")
+	else
+		examine_list += span_notice("It lies loose and can be dragged. Right click it to fasten it to the floor.")
+
+/datum/element/floor_rug/proc/on_hand_secondary(obj/structure/source, mob/living/user, list/modifiers)
+	SIGNAL_HANDLER
+	if(!isliving(user) || !isturf(source.loc))
+		return
+	INVOKE_ASYNC(src, PROC_REF(toggle_fastened), source, user)
+	return COMPONENT_CANCEL_ATTACK_CHAIN
+
+/datum/element/floor_rug/proc/toggle_fastened(obj/structure/rug, mob/living/user)
+	var/fasten = !rug.anchored
+	user.visible_message(span_notice("[user] starts to [fasten ? "fasten" : "unfasten"] [rug]."), \
+		span_notice("I start to [fasten ? "fasten" : "unfasten"] [rug]."))
+	if(!do_after(user, RUG_FASTEN_TIME, rug))
+		return
+	if(QDELETED(rug) || rug.anchored == fasten || !isturf(rug.loc))
+		return
+	rug.set_anchored(fasten)
+	playsound(rug, 'sound/foley/cloth_wipe (1).ogg', 50, TRUE)
+	user.visible_message(span_notice("[user] [fasten ? "fastens [rug] to the floor" : "unfastens [rug] from the floor"]."), \
+		span_notice("I [fasten ? "fasten [rug] to the floor" : "unfasten [rug] from the floor"]."))
+
+#undef RUG_FASTEN_TIME

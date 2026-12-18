@@ -5,6 +5,7 @@
 	mob_overlay_icon = 'modular_twilightaxis/icons/clothing/onmob/stargazer_outfit.dmi'
 	sleeved = null
 	icon_state = "stargazerhood"
+	art_raised_first = TRUE
 	item_state = "stargazerhood"
 	color = null
 	ported_clothing = TRUE

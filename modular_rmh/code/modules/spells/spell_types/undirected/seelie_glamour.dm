@@ -2,7 +2,7 @@
 #define SEELIE_GLAMOUR_CHECK_INTERVAL 2 SECONDS
 
 /datum/action/cooldown/spell/undirected/seelie_grand_glamour
-	name = "Seelie Glamour"
+	name = "Pixie Glamour"
 	desc = "Wrap yourself in fae glamour and stand at mortal size until the spell is broken."
 	button_icon_state = "trollshape"
 	charge_required = FALSE
@@ -21,7 +21,7 @@
 		return TRUE
 
 	if(feedback)
-		owner.balloon_alert(owner, "only seelies can weave this glamour!")
+		owner.balloon_alert(owner, "only pixies can weave this glamour!")
 	return FALSE
 
 /datum/action/cooldown/spell/undirected/seelie_grand_glamour/cast(atom/cast_on)

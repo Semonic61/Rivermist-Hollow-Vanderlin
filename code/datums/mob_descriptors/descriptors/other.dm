@@ -52,7 +52,7 @@
 		return
 	var/adjective
 	var/arousal_modifier
-	switch(penis.organ_size)
+	switch(penis.get_shown_organ_size())
 		if(1)
 			adjective = "a small"
 		if(2)
@@ -74,7 +74,7 @@
 	if(penis.erect_state != ERECT_STATE_HARD && penis.sheath_type != SHEATH_TYPE_NONE)
 		switch(penis.sheath_type)
 			if(SHEATH_TYPE_NORMAL)
-				if(penis.organ_size == 3)
+				if(penis.get_shown_organ_size() == 3)
 					used_name = "a fat sheath"
 				else
 					used_name = "a sheath"

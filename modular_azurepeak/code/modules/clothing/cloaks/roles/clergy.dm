@@ -1,4 +1,5 @@
 /obj/item/clothing/cloak/magi1138
+	allowed_sex = list(FEMALE)
 	name = "reappropriated Tymoran Cloak"
 	desc = "A Tymoran Cloak, without all the bells and whistles."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
@@ -48,6 +49,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/cloak/templar/xylixian/faux
+	allowed_sex = list(FEMALE)
 	name = "Tymoran fasching leotard"
 	desc = "Look at you! Swing and Jingle your hips, maybe even crack some whips. Today is going to be a fun day!"
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
@@ -80,17 +82,6 @@
 	detail_color = null
 	detail_tag = "_detail"
 	dyeable = TRUE
-	ported_clothing = TRUE
-
-/obj/item/clothing/cloak/undividedcleric
-	name = "undivided devotee cloak"
-	desc = "The refuge of the gods upon my back. An Undivided Pantheon, to carry the light amongst the ever-present darkness that looms ahead."
-	icon = 'modular_azurepeak/icons/clothing/cloaks.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/cloaks.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/cloaks.dmi'
-	icon_state = "tenclericcloak"
-	alternate_worn_layer = CLOAK_BEHIND_LAYER
-	slot_flags = ITEM_SLOT_BACK_R|ITEM_SLOT_CLOAK
 	ported_clothing = TRUE
 
 /obj/item/clothing/cloak/stole/bishop
@@ -224,22 +215,9 @@
 	ported_clothing = TRUE
 	layer_toggle = FALSE
 
-/obj/item/clothing/cloak/templar/undivided_alt
-	name = "undivided templar tabard"
-	desc = "The refuge of the gods upon my back. An Undivided House, standing eternal against the encroaching darkness."
-	icon = 'modular_azurepeak/icons/clothing/cloaks.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/cloaks.dmi'
-	sleeved = null
-	icon_state = "seetabardalt"
-	alternate_worn_layer = TABARD_LAYER
-	boobed = TRUE
-	ported_clothing = TRUE
-	layer_toggle = FALSE
-	misc_flags = CRAFTING_TEST_EXCLUDE
-
 /obj/item/clothing/cloak/templar/undividedcleric
-	name = "undivided devotee tabard"
-	desc = "The refuge of the gods upon my back. An Undivided Pantheon, to carry the light amongst the ever-present darkness that looms ahead."
+	name = "pantheon devotee tabard"
+	desc = "The refuge of the gods upon my back. A united Pantheon, to carry the light amongst the ever-present darkness that looms ahead."
 	icon = 'modular_azurepeak/icons/clothing/cloaks.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/cloaks.dmi'
 	sleeved = null
@@ -361,7 +339,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/cloak/stabard/crusader/astrata
-	name = "surcoat of the golden order"
+	name = "Lathanderite surcoat of the golden order"
 	desc = "A regal surcoat, inlined with golden threading. The stitchwork tethers it to the Golden Orders; a catch-all term for the various faith-militances that ward Faerun from heathens, cultists, and the ever-looming threat of another Time of Troubles. This variant bears the duocruciformic sigil of the Lathanderite and Tempuran orders."
 	icon = 'modular_azurepeak/icons/clothing/special/crusader.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/special/onmob/crusader.dmi'
@@ -371,7 +349,7 @@
 
 /obj/item/clothing/cloak/stabard/crusader/bsteel
 	name = "surcoat of the blacksteel order"
-	desc = "A venerated surcoat, inlined with blacksteel threading. The stitchwork tethers it to the Blacksteel Order; an ancient faith-militance whose roots trace back to Faerun's first crusaders. Uniquely welcoming to both Aonic and Undivided faithful, and unyielding against the shadow-legions of Shar. </br>'Happiness must be fought for, lest all hope perish from the face of this world.'"
+	desc = "A venerated surcoat, inlined with blacksteel threading. The stitchwork tethers it to the Blacksteel Order; an ancient faith-militance whose roots trace back to Faerun's first crusaders. Uniquely welcoming to both Aonic and Pantheon faithful, and unyielding against the shadow-legions of Shar. </br>'Happiness must be fought for, lest all hope perish from the face of this world.'"
 	icon = 'modular_azurepeak/icons/clothing/special/crusader.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/special/onmob/crusader.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/special/onmob/crusader.dmi'
@@ -388,8 +366,8 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/cloak/stabard/crusader/undivided
-	name = "surcoat of the golden order"
-	desc = "A regal surcoat, inlined with golden threading. The stitchwork tethers it to the Golden Orders; a catch-all term for the various faith-militances that ward Faerun from heathens, cultists, and the ever-looming threat of another Time of Troubles. This variant bears the unicruciform sigil of the Undivided and Erranteer orders."
+	name = "pantheon surcoat of the golden order"
+	desc = "A regal surcoat, inlined with golden threading. The stitchwork tethers it to the Golden Orders; a catch-all term for the various faith-militances that ward Faerun from heathens, cultists, and the ever-looming threat of another Time of Troubles. This variant bears the unicruciform sigil of the Pantheon and Erranteer orders."
 	icon = 'modular_azurepeak/icons/clothing/special/crusader.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/special/onmob/crusader.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/special/onmob/crusader.dmi'
@@ -397,7 +375,7 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/cloak/stabard/crusader/t/astrata
-	name = "surcoat of the silver order"
+	name = "Lathanderite surcoat of the silver order"
 	desc = "A noble surcoat, inlined with silver threading. The stitchwork tethers it to the Silver Orders; a catch-all term for the various faith-militances that ward Faerun from monsters, deadites, and the ever-looming threat of another Time of Troubles. This variant bears the duocruciformic sigil of the Lathanderite and Tempuran orders."
 	icon = 'modular_azurepeak/icons/clothing/special/crusader.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/special/onmob/crusader.dmi'
@@ -406,8 +384,8 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/cloak/stabard/crusader/t/undivided
-	name = "surcoat of the silver order"
-	desc = "A noble surcoat, inlined with silver threading. The stitchwork tethers it to the Silver Orders; a catch-all term for the various faith-militances that ward Faerun from monsters, deadites, and the ever-looming threat of another Time of Troubles. This variant bears the unicruciform sigil of the Undivided and Erranteer orders."
+	name = "pantheon surcoat of the silver order"
+	desc = "A noble surcoat, inlined with silver threading. The stitchwork tethers it to the Silver Orders; a catch-all term for the various faith-militances that ward Faerun from monsters, deadites, and the ever-looming threat of another Time of Troubles. This variant bears the unicruciform sigil of the Pantheon and Erranteer orders."
 	icon = 'modular_azurepeak/icons/clothing/special/crusader.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/special/onmob/crusader.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/special/onmob/crusader.dmi'

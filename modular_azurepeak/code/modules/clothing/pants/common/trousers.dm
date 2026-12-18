@@ -48,17 +48,6 @@
 	altdetail_color = CLOTHING_WHITE
 	dyeable = TRUE
 
-/obj/item/clothing/pants/tights/explorerpants
-	name = "explorer's pants"
-	desc = "Practical and modest, you hope that it will survive the next cavedive."
-	icon = 'modular_azurepeak/icons/clothing/pants.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/pants.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_pants.dmi'
-	icon_state = "explorerpants"
-	item_state = "explorerpants"
-	ported_clothing = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
-
 /obj/item/clothing/pants/tights/hose
 	name = "cloth hosen"
 	desc = "A pair of cloth leggings, traditionally worn in conjunction with one's shortclothes. These can be combined with maille hosen for the perfect blend of function-and-fashion; just pray no one has the mind to aim below the belt."

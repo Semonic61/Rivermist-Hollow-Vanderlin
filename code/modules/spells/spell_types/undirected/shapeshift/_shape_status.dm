@@ -174,6 +174,10 @@
 	if(QDELETED(owner))
 		return
 
+	// The owner deletes its contents on Destroy; the caster is already being deleted and must not be qdel'd twice.
+	var/mob/living/deleted_caster = source
+	if(deleted_caster.loc == owner)
+		deleted_caster.moveToNullspace()
 	qdel(owner)
 
 // A subtype for a shapechange sourced from a shapeshift spell.

@@ -1,257 +1,337 @@
 //////////////////////////
-/// ALCOHOLIC BOTTLES ///	- add fancy var to retain custom descriptions when corking
+/// ALCOHOLIC BOTTLES ///
 //////////////////////////
 
 // BEER - Cheap, Plentiful, Saviours of Family Life
 /obj/item/reagent_containers/glass/bottle/beer
-	name = "bottle of beer"
-	desc = "A bottle that contains a generic housebrewed small-beer. It has an improvised cork-seal made of hardened clay."
+	name = "bottle of Rivermist Smallbeer"
+	desc = "A humble glass bottle with a wheat-ear mark and a hardened clay stopper. A humble, lightly fermented grain brew prepared by the local brewers of Rivermist Hollow. Cheap, mild and familiar to nearly every household."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "beer_2"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
 	list_reagents = list(/datum/reagent/consumable/ethanol/beer = 75)
 	fancy = TRUE
-	auto_label = TRUE
 
 /obj/item/reagent_containers/glass/bottle/beer/spottedhen
-	desc = "A bottle with the spotted-hen cork-seal."
+	name = "bottle of Golden Sands Basic"
+	desc = "A bottle with a golden sun stamped upon its seal. A light Calishite lager with a clean, refreshing taste. A modest southern brew commonly found in merchants' taverns."
+	icon_state = "beer_2"
 	list_reagents = list(/datum/reagent/consumable/ethanol/spottedhen = 75)
-	auto_label_name = "spotted hen"
-	auto_label_desc = "An extremely cheap lager hailing from a local brewery."
 
 /obj/item/reagent_containers/glass/bottle/beer/blackgoat
-	desc = "A bottle with the black goat kriek cork-seal."
+	name = "bottle of Golden Sands Orange"
+	desc = "A bottle with an orange stamped upon its seal. A Calishite lager flavoured with oranges and currants, giving it a delicate sweetness and a pleasantly tart finish."
+	icon_state = "beer"
 	list_reagents = list(/datum/reagent/consumable/ethanol/blackgoat = 75)
-	auto_label_name = "black goat"
-	auto_label_desc = "A fruit-sour beer brewed with jacksberries for a tangy taste."
 
 /obj/item/reagent_containers/glass/bottle/beer/ratkept
-	desc = "A bottle with surprisingly no cork-seal. On the glass is carved the word \"ONI-N\", the 'O' seems to have been scratched out completely. Dubious."
+	name = "bottle of Ratkeeper's Brew"
+	desc = "A cloudy glass bottle etched with the likeness of a rat guarding a barrel. A suspiciously cloudy brew with a pungent scent of onions. An etching depicts a rat guarding a barrel as though it were a dragon's hoard."
+	icon_state = "beer"
 	list_reagents = list(/datum/reagent/consumable/ethanol/onion = 75)
-	auto_label_name = "\"ONI-N\""
-	auto_label_desc = "The parchment depicts an illustration; rats guarding a cellar filled with bottles, against a hoard of beggars."
 
 /obj/item/reagent_containers/glass/bottle/beer/hagwoodbitter
-	desc = "A bottle with the hagwood bitters cork-seal."
+	name = "bottle of Bitter Black"
+	desc = "A dark bottle bearing the black dragon seal of an Arabel brewery. A dark, full-bodied stout from Arabel in Cormyr. Its roasted bitterness lingers long after the last sip."
+	icon_state = "beer"
 	list_reagents = list(/datum/reagent/consumable/ethanol/hagwoodbitter = 75)
-	auto_label_name = "hagwood bitters"
-	auto_label_desc = "The least bitter thing to be exported from the Darkhold occupied state of Zorn."
 
 /obj/item/reagent_containers/glass/bottle/beer/aurorian
-	desc = "A bottle with the aurorian brewhouse cork-seal."
+	name = "bottle of Evereskan Herbal Ale"
+	desc = "A slender bottle with a silver leaf upon its seal. A delicate elven ale brewed with fragrant woodland herbs. Light upon the tongue, with a subtle floral bitterness."
+	icon_state = "beer"
 	list_reagents = list(/datum/reagent/consumable/ethanol/aurorian = 75)
-	auto_label_name = "the aurorian"
-	auto_label_desc = "An Elvish beer brewed from an herbal gruit."
 
 /obj/item/reagent_containers/glass/bottle/beer/fireleaf
-	desc = "A bottle with a generic leaf cork-seal."
+	name = "bottle of Evermeet Fireleaf"
+	desc = "A green bottle bearing a flaming leaf upon its seal. An unusual elven spirit distilled from leafy vegetables. Beneath its fresh herbal aroma lies a surprisingly sharp warmth."
+	icon_state = "beer"
 	list_reagents = list(/datum/reagent/consumable/ethanol/fireleaf= 75)
-	auto_label_name = "fireleaf"
-	auto_label_desc = "An Elvish beer formed by distilling cabbages."
 
 /obj/item/reagent_containers/glass/bottle/beer/butterhairs
-	desc = "A bottle with the Dwarven Federation Trade Alliance cork-seal."
+	name = "bottle of Adbar Golden Ale"
+	desc = "A stout bottle bearing the hammer and anvil mark of Citadel Adbar. A rich golden ale crafted by the dwarven brewers of Citadel Adbar. Its thick foam and hearty malt flavour speak of generations of craftsmanship."
+	icon_state = "ale"
 	list_reagents = list(/datum/reagent/consumable/ethanol/butterhairs = 75)
-	auto_label_name = "butter hairs"
-	auto_label_desc = "This beer is widely considered one of the greatest exported by the Dwarves."
 
 /obj/item/reagent_containers/glass/bottle/beer/stonebeardreserve
-	desc = "A bottle with the House Stoutenson cork-seal."
+	name = "bottle of Mithral Hall Reserve"
+	desc = "A stout bottle with a silver crown over a mountain stamped upon its seal. A celebrated dwarven ale matured in deep mountain cellars. Only a handful of casks are released each year, making it a prized possession among collectors."
+	icon_state = "ale"
 	list_reagents = list(/datum/reagent/consumable/ethanol/stonebeards = 75)
-	auto_label_name = "stonebeard's reserve"
-	auto_label_desc = "Stonebeards Reserve is one of the most legendary beers in existence, with only a few hundred barrels made every year."
 
 /obj/item/reagent_containers/glass/bottle/beer/voddena
-	desc = "A bottle with the House Stoutenson cork-seal."
+	name = "bottle of Adbar Forgefire"
+	desc = "A heavy bottle bearing the burning forge mark of an Adbar distillery. A fiercely potent dwarven spirit infused with warming spices. Its makers claim that a single sip is enough to rekindle a dying forge."
+	icon_state = "beer_2"
 	list_reagents = list(/datum/reagent/consumable/ethanol/voddena = 45)
-	auto_label_name = "voddena"
-	auto_label_desc = "This strange liquid is considered as the most spicy and alcoholic drink in all the Mountainhomes. Bought by nobles of all ages, mostly those with a deathwish."
 
 // WINES - Expensive, Nobleblooded
 /obj/item/reagent_containers/glass/bottle/wine
-	name = "bottle of wine"
-	desc = "A bottle that contains a generic red-wine, likely from Zakharani. It has a red-clay cork-seal."
+	name = "bottle of Amnian Table Wine"
+	desc = "A glass bottle marked with a bunch of grapes and sealed with red clay. An ordinary red wine produced from the vineyards of Amn. A familiar companion to meals in both taverns and merchant households."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "red_wine"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
 	list_reagents = list(/datum/reagent/consumable/ethanol/wine = 75)
 	fancy = TRUE
-	auto_label = TRUE
 
 /obj/item/reagent_containers/glass/bottle/wine/sourwine
-	desc = "A bottle with a black ink cork-seal."
+	name = "bottle of Westgate Sour"
+	desc = "A bottle bearing a black ink seal from a Westgate wine merchant. A harsh, unusually sour wine sold by the less reputable merchants of Westgate. Commonly diluted with mineral water before serving."
+	icon_state = "red_wine"
 	list_reagents = list(/datum/reagent/consumable/ethanol/sourwine = 75)
-	auto_label_name = "black eagle sour"
-	auto_label_desc = "A Darkhold classic, extremely sour wine that is watered down with mineral water."
 
 /obj/item/reagent_containers/glass/bottle/redwine
-	desc = "A bottle with the Luskanian Merchant Guild cork-seal."
+	name = "bottle of Farlindell Red"
+	desc = "A bottle bearing a vine mark from the vineyards of Tethyr. A red wine from the halfling vineyards of Tethyr's Purple Hills, carrying the pleasant character of the southern countryside."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "otavan_red"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/redwine = 75)
-	auto_label_name = "young Luskanian red"
-	auto_label_desc = "This one appears to be labelled as a relatively young red-wine from the coinlord state."
 
 /obj/item/reagent_containers/glass/bottle/whitewine
-	desc = "A bottle with the Luskanian Merchant Guild cork-seal."
+	name = "bottle of Amnian Dessert Wine"
+	desc = "A green glass bottle bearing the seal of an Amnian wine merchant. A sweet wine from the vineyards of Amn, best enjoyed slowly after a generous meal."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "white_wine"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/whitewine = 75)
-	auto_label_name = "sweet Luskanian white"
-	auto_label_desc = "This one appears to be labelled as a sweet wine from the colder northern regions."
 
 /obj/item/reagent_containers/glass/bottle/elfred
-	desc = "A bottle gilded with a silver cork-seal."
+	name = "bottle of Elverquisst"
+	desc = "An elegant bottle with a silver seal bearing the likeness of the sun. A magnificent ruby-coloured elven vintage, said to capture the essence of sunlight and summer fruits. A delicacy worthy of the finest noble tables."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "elven_red"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/elfred = 75)
-	auto_label_name = "Luskanian red"
-	auto_label_desc = "An Elvish red wine from Silvermoon. Likely worth more than what an entire village makes!"
 
 /obj/item/reagent_containers/glass/bottle/elfblue
-	desc = "A bottle gilded with a golden cork-seal."
+	name = "bottle of Silverymoon Blue"
+	desc = "An elegant blue bottle bearing a silver crescent upon its seal. An exquisite wine with a distinctive azure tint, imported from the renowned city of Silverymoon. A bottle of this vintage would grace any noble banquet."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "valmora_blue"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/elfblue = 75)
-	auto_label_name = "valmora blue"
-	auto_label_desc = "This is the legendary Valmora Blue from the Vineyard of Valmora, headed by a sainted Dark-Elf swordsmaster. This bottle would swoon Gods over!"
 
 /obj/item/reagent_containers/glass/bottle/tiefling_wine
+	name = "bottle of Infernal Bloodwine"
+	desc = "A dark glass bottle bearing a pair of crimson horns upon its seal. A peculiar blood-red vintage with a faint inner glow. Its rich flavour is followed by an intense, almost infernal warmth. A controversial delicacy among wealthy collectors."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "red_wine"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/tiefling/aged = 45)
-	auto_label_name = "tiefling-blood wine"
-	auto_label_desc = "This plain looking wine is a noble delicacy. It glows faintly in the darkness and has a strong taste and a fiery kick, not for the faint of heart."
 
 /obj/item/reagent_containers/glass/bottle/jagdtrunk
-	desc = "A bottle with a Saigabuck cork-seal."
+	name = "bottle of Rashemi Hunter's Bitter"
+	desc = "A dark bottle bearing the mark of a Rashemi hunter. A dark herbal spirit traditionally carried by Rashemi hunters. Its fierce warmth and bitter roots make it a popular remedy in the tales of northern woodsmen."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "red_wine"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/jagdtrunk = 48)
-	auto_label_name = "jagdtrunk"
-	auto_label_desc = "This dark liquid is the strongest alcohol coming out of Darkhold available. A herbal schnapps, sure to burn out any disease."
 
 /obj/item/reagent_containers/glass/bottle/apfelweinheim
-	desc = "A bottle with an Apfelweinheim cork-seal."
+	name = "bottle of Vilhon Cider"
+	desc = "A stout bottle bearing an apple and pear upon its seal. A fragrant fruit cider from the lands surrounding the Vilhon Reach, blending the sweetness of pears with the crispness of apples and other orchard fruits."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "ale"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/apfelweinheim = 48)
-	auto_label_name = "apfelweinheim crush cider"
-	auto_label_desc = "A cider from the Darkholdian town of Apfelweinheim. Well received for its addition of pear, alongside crisp apples."
 
 /obj/item/reagent_containers/glass/bottle/rtoper
-	desc = "A bottle with the Lirvas-crest cork-seal."
+	name = "bottle of Trollbark Cider"
+	desc = "A stout bottle bearing the mark of a woodland cider press. An exceptionally tart cider produced near the Trollbark Forest. Local brewers claim that ageing their barrels in damp woodland cellars gives the drink its peculiar character."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "ale"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/rtoper = 48)
-	auto_label_name = "larvas cider"
-	auto_label_desc = "An especially tart cider from the petty kingdom of Lirvas. Rumor has it the brewers let the barrels age in the bog, which results in that especially strong flavour."
 
 /obj/item/reagent_containers/glass/bottle/nred
-	desc = "A bottle with the City of Norwandine cork-seal."
+	name = "bottle of Old One Eye"
+	desc = "A stout bottle marked with the likeness of a one-eyed giant. A reddish brew from the Vilhon region with a sharp, lingering finish. Its containers are marked with the likeness of a one-eyed giant."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "ale"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/nred = 48)
-	auto_label_name = "molten gold"
-	auto_label_desc = "A red ale brewed to perfection in the lands of Hammerhold."
 
 /obj/item/reagent_containers/glass/bottle/gronnmead
-	desc = "A bottle with a Shieldmaiden Brewery cork-seal."
+	name = "bottle of Rashemi Red Mead"
+	desc = "A bottle with a bear stamped upon its seal. A deep crimson honey-wine enriched with wild berries gathered in the northern highlands of Rashemen."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "red_wine"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/gronnmead = 48)
-	auto_label_name = "gronn mead"
-	auto_label_desc = "A deep red honey-wine, refined with the red berries native to Gronns highlands."
 
 /obj/item/reagent_containers/glass/bottle/avarmead
-	desc = "A bottle with a simple cork-seal."
+	name = "bottle of Tuigan Golden Mead"
+	desc = "A round bottle bearing a simple honeycomb mark. A strong golden honey-wine carried by merchants across the Endless Waste. Sweet upon the tongue, yet deceptively potent."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "plum_wine"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/avarmead = 48)
-	auto_label_name = "steppe mead"
-	auto_label_desc = "A golden honey-wine brewed in the steppes. Manages to keep a proper taste while staying strong."
 
 /obj/item/reagent_containers/glass/bottle/avarrice
-	desc = "A bottle with a simple cork-seal."
+	name = "bottle of Shou Frontier Rice Wine"
+	desc = "A bottle bearing a simple caravan mark upon its seal. A cloudy rice wine traded along the eastern caravan routes. Its rustic flavour reflects the meeting of settled eastern cultures and the nomadic steppes."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "white_wine"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/avarrice = 48)
-	auto_label_name = "steppe rice"
-	auto_label_desc = "A murky, white wine made from rice grown in the steppes."
 
 /obj/item/reagent_containers/glass/bottle/saigamilk
-	desc = "A bottle with a Running Saiga cork-seal."
+	name = "bottle of Tuigan Saiga Kumiss"
+	desc = "A round bottle bearing the mark of a running saiga. A sour, lightly salted drink made from fermented saiga milk. A regional variation of the kumiss favoured by nomadic Tuigan tribes."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "plum_wine"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/saigamilk = 48)
-	auto_label_name = "saiga kumis"
-	auto_label_desc = "A form of alcohol brewed from the milk of a saiga and salt. Common drink of the nomads living in the steppe."
 
 /obj/item/reagent_containers/glass/bottle/kgunlager
-	desc = "A bottle with a Yamaguchi Brewery cork-seal."
+	name = "bottle of Kozakuran Jade Lager"
+	desc = "A green bottle bearing a golden crane upon its seal. A pale eastern lager brewed in the islands of Kozakura and refined with green tea, leaving a gentle herbal finish."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "beer"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/kgunlager = 48)
-	auto_label_name = "kazengun lager"
-	auto_label_desc = "A pale lager brewed in the far-away lands of Kazengun, refined with green tea for an unique flavour-profile. Even lighter than elven-brew!"
 
 /obj/item/reagent_containers/glass/bottle/kgunsake
-	desc = "A bottle with a Golden Swan cork-seal."
+	name = "bottle of Kozakuran Moon Sake"
+	desc = "A bottle bearing a golden crane beneath a crescent moon upon its seal. A refined rice wine with a faint bluish hue. Served on ceremonial occasions and at the tables of Kozakuran nobility."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "white_wine"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/kgunsake = 48)
-	auto_label_name = "kazengun sake"
-	auto_label_desc = "A translucent, pale-blue liquid made from rice. A favourite drink of the warlords and nobles of Kazengun."
 
 /obj/item/reagent_containers/glass/bottle/kgunplum
+	name = "bottle of Kozakuran Plum Liqueur"
+	desc = "A round bottle bearing a golden crane and a plum upon its seal. A reddish-golden liqueur made from ripe eastern plums. Its pleasant sweetness makes it popular among commoners and merchants alike."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "plum_wine"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/kgunplum = 48)
-	desc = "A bottle with a Golden Swan cork-seal."
-	auto_label_name = "kazengun fruit brandy"
-	auto_label_desc = "A reddish-golden alcohol made from a fruit commonly found on the Kazengun-isles. A favourite of the commoners."
 
 /obj/item/reagent_containers/glass/bottle/kgunshochu
-	desc = "A bottle with a Golden Swan cork-seal."
+	name = "bottle of Kozakuran Shochu"
+	desc = "A bottle bearing a golden crane upon its seal. A clear distilled rice spirit from Kozakura, distinguished by its dry taste and lingering warmth."
+	icon = 'modular_rmh/icons/obj/alcohol.dmi'
+	icon_state = "rice_wine"
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/kgunshochu = 48)
-	auto_label_name = "kazengun shochu"
-	auto_label_desc = "A clean alcohol made by distilling rice. With a dry and clean finish. Popular amongst the warrior caste of Kazengun."
 
-// Zhongese Drinks
+// Shou Lung drinks
 /obj/item/reagent_containers/glass/bottle/black/huangjiu
-	desc = "A bottle with a red seal."
+	name = "pot of Shou Huangjiu"
+	desc = "A glazed wine pot bearing a red eastern dragon upon its seal. A golden rice wine from Shou Lung, valued for its rich sweetness and frequently used in traditional eastern cuisine."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/huangjiu = 48)
-	auto_label_name = "huangjiu"
-	auto_label_desc = "A strong, sweet yellow rice wine that is often used in cooking."
 
 /obj/item/reagent_containers/glass/bottle/black/baijiu
-	desc = "A bottle with a red seal."
+	name = "pot of Shou Baijiu"
+	desc = "A glazed wine pot bearing a red eastern dragon upon its seal. A powerful clear spirit distilled from fermented grain. A familiar companion to merchants, travellers and wandering swordsmen of Shou Lung."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/baijiu = 48)
-	auto_label_name = "baijiu"
-	auto_label_desc = "A strong, clear liquor made from fermented sorghum or rice. The favored drink of wandering warriors."
 
 /obj/item/reagent_containers/glass/bottle/black/yaojiu
-	desc = "A bottle with a red seal."
+	name = "pot of Shou Yaojiu"
+	desc = "A glazed wine pot bearing a red dragon and medicinal herb markings. A sweet rice wine infused with ginseng and aromatic medicinal herbs according to the traditions of eastern herbalists."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/yaojiu = 48)
-	auto_label_name = "yaojiu"
-	auto_label_desc = "A strong, sweet rice wine infused with medicinal herbs, including Ginseng. Often prescribed as a medicine on the Zhongese mainland."
 
 /obj/item/reagent_containers/glass/bottle/black/shejiu
-	desc = "A bottle with a red seal."
+	name = "pot of Shou Serpent Wine"
+	desc = "A glazed wine pot bearing a red dragon and serpent upon its seal. A potent rice wine containing a preserved serpent. Traditional Shou healers attribute restorative properties to this unusual preparation."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/shejiu = 48)
-	auto_label_name = "shejiu"
-	auto_label_desc = "A strong rice wine with a dead snake inside. In the land of Zhong, It is believed that drinking this will improve one's virility and blood circulation."
 
 /obj/item/reagent_containers/glass/bottle/black/murkwine
-	desc = "A bottle with a Possumtail Brewery mark."
+	name = "pot of Mere of Dead Men Marshwine"
+	desc = "A glazed wine pot bearing the mark of a marshland brewery. A murky brew made from marshwater and swamp herbs gathered in the Mere of Dead Men. Its pungent aroma offers little reassurance regarding its quality."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/murkwine = 48)
-	auto_label_name = "murk wine"
-	auto_label_desc = "A special brew made from murky water and swampweed. A Silvermoon special, and a rare find now."
 
 /obj/item/reagent_containers/glass/bottle/black/nocshine
-	desc = "A bottle with a blue, Crescent moon mark."
+	name = "pot of Nightsinger's Draught"
+	desc = "A glazed wine pot bearing a black disc edged in violet upon its seal. An unsettlingly potent spirit bearing a dark crescent upon its seal. It is said to invigorate the body, though its poisonous nature is no secret to those familiar with it."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/nocshine = 48)
-	auto_label_name = "noc shine"
-	auto_label_desc = "A special brew that is extremely potent and toxic, but strengthen the body. If you dare."
 
 /obj/item/reagent_containers/glass/bottle/black/whipwine
-	desc = "A strange bottle with a concerningly brown color."
+	name = "pot of Serpent's Blessing"
+	desc = "A brown glazed wine pot bearing a serpent entwined around a leaf. A brown herbal liquor bearing the likeness of a serpent entwined around a leaf. Its makers insist upon its restorative virtues, though few care to question the recipe."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/whipwine = 48)
-	auto_label_name = "whip wine"
-	auto_label_desc = "It bears the seal of a snake's head over a leaf. Markings indicate the contents are supposed to be good for health..."
 
 /obj/item/reagent_containers/glass/bottle/black/komuchisake
-	desc = "A dusty, ancient bottle with a red-ochre coloring."
+	name = "pot of Kozakuran Deathsake"
+	desc = "An ancient glazed wine pot bearing an ornate golden skull upon its seal. An aged eastern spirit sealed beneath an ornate golden skull. Strange medicinal herbs remain suspended within the liquid, hinting at an ancient and unusual recipe."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/ethanol/komuchisake = 48)
-	auto_label_name = "komuchisake"
-	auto_label_desc = "It bears an intricately detailed golden skull seal, and the markings on it are clearly of the Shogunate. It looks to be filled with herbs inside."
 
 		//////////////////////////
 		/// CLAY BOTTLES ///
 		//////////////////////////
 
 /obj/item/reagent_containers/glass/bottle/claybottle/wine
+	name = "clay bottle of Amnian Table Wine"
+	desc = "A clay bottle filled with common Amnian red wine, sealed with a red clay stopper."
 	list_reagents = list(/datum/reagent/consumable/ethanol/wine = 65)
-	desc = "A clay bottle that contains a generic red-wine, likely from Raneshen. It has a red-clay cork-seal."
 
 /obj/item/reagent_containers/glass/bottle/claybottle/water
-	list_reagents = list(/datum/reagent/water = 65)
 	desc = "A clay bottle with no markings."
+	list_reagents = list(/datum/reagent/water = 65)
 
 /obj/item/reagent_containers/glass/bottle/claybottle/beer
+	name = "clay bottle of Rivermist Smallbeer"
+	desc = "A humble clay bottle containing a locally brewed smallbeer from Rivermist Hollow."
 	list_reagents = list(/datum/reagent/consumable/ethanol = 65)
-	desc = "A clay bottle that contains a generic housebrewed small-beer. It has an improvised corkseal made of hardened clay."
 
 /obj/item/reagent_containers/glass/bottle/claybottle/nred
+	name = "clay bottle of Old One Eye"
+	desc = "A clay bottle of Old One Eye, marked with the likeness of a cyclops."
 	list_reagents = list(/datum/reagent/consumable/ethanol/nred = 65)
-	desc = "A clay bottle with the City of Norwandine cork-seal. A red ale brewed to perfection in the lands of Hammerhold."
 
 /obj/item/reagent_containers/glass/bottle/claybottle/gronnmead
+	name = "clay bottle of Rashemi Red Mead"
+	desc = "A clay bottle containing deep red Rashemi honey-wine, enriched with wild berries."
 	list_reagents = list(/datum/reagent/consumable/ethanol/gronnmead = 65)
-	desc = "A clay bottle with a Shieldmaiden Berewrey cork-seal. A deep red honey-wine, refined with the red berries native to Gronns highlands."
 
 /obj/item/reagent_containers/glass/bottle/claybottle/whitewine
+	name = "clay bottle of Amnian Dessert Wine"
+	desc = "A clay bottle of sweet Amnian dessert wine, sealed for transport."
 	list_reagents = list(/datum/reagent/consumable/ethanol/whitewine = 65)
-	desc = "A bottle with the Otavan Merchant Guild cork-seal. This one appears to be labelled as a sweet wine from the colder northern regions."

@@ -312,7 +312,7 @@
 	. = ..()
 	if((slot & ITEM_SLOT_NECK))
 		active_item = TRUE
-		to_chat(user, span_warning("As you don the holy symbol, the chains tighten like a vice around your neck!	</br>	</br>You're overcome with a sense of terrible anguish - all of humenity's suffering, thrust upon your very spirit!	</br>	</br>Your chest grows cold, yet your blood boils hotter than magma! Faerun's villains may be brutal and merciless, but you will be WORSE!	</br>	</br>You've gone BERSERK!"))
+		to_chat(user, span_warning("As you don the holy symbol, the chains tighten like a vice around your neck!	</br>	</br>You're overcome with a sense of terrible anguish - all of humanity's suffering, thrust upon your very spirit!	</br>	</br>Your chest grows cold, yet your blood boils hotter than magma! Faerun's villains may be brutal and merciless, but you will be WORSE!	</br>	</br>You've gone BERSERK!"))
 		user.set_stat_modifier("ported_equip_[REF(src)]", list((STATKEY_STR) = 3, (STATKEY_CON) = 3, (STATKEY_END) = 3, (STATKEY_INT) = -3))
 		ADD_TRAIT(user, TRAIT_NOCSHADES, REF(src)) //Roughly ~30% reduced vision with a sharp red overlay. Provides night vision in the visible tiles.
 	return
@@ -589,7 +589,7 @@
 	. = ..()
 	if((slot & ITEM_SLOT_NECK))
 		active_item = TRUE
-		to_chat(user, span_hypnophrase("..the warmth flows through my veins, yet I do not burn; in fact, my mind feels clearer than ever before.. </br>	</br>..glowing runes race past my eyes, gradually deciphering into the forge's greatest secrets..	</br>	</br>'BLACKSTEEL AND GOLD, SAFFIRA AND BLORTZ - BOUND WITH A HOLY SYMBOL O' SILVER, TO FOSTER THE DRAGON'S FURY.'	</br>	</br>'FOUR ENCHANTED RINGS, BOUND IN SILVER. A GEMERALD, ONYX, AMYTHORTZ, RONTZ - OMNIPOTENT, TOGETHER.'	</br>	</br>'A SILVER CATALYST, A BERSERKER'S GREATSWORD ANOINTED WITH GNOLL-BLOOD - MERGED WITH AN ANCIENT GREATSWORD OF GILBRANZE, THE REMAINS OF A DRACONIC RING AND WEEPING HOLY SYMBOL, AND WHAT LIES WITHIN THIS AMULET: TO SLAY THE ULTIMATE EVYLLE.'"))
+		to_chat(user, span_hypnophrase("..the warmth flows through my veins, yet I do not burn; in fact, my mind feels clearer than ever before.. </br>	</br>..glowing runes race past my eyes, gradually deciphering into the forge's greatest secrets..	</br>	</br>'BLACKSTEEL AND GOLD, SAFFIRA AND BLORTZ - BOUND WITH A HOLY SYMBOL O' SILVER, TO FOSTER THE DRAGON'S FURY.'	</br>	</br>'FOUR ENCHANTED RINGS, BOUND IN SILVER. A GEMERALD, ONYX, AMYTHORTZ, RONTZ - OMNIPOTENT, TOGETHER.'	</br>	</br>'A SILVER CATALYST, A BERSERKER'S GREATSWORD ANOINTED WITH GNOLL-BLOOD - MERGED WITH AN ANCIENT GREATSWORD OF GILT BRONZE, THE REMAINS OF A DRACONIC RING AND WEEPING HOLY SYMBOL, AND WHAT LIES WITHIN THIS AMULET: TO SLAY THE ULTIMATE EVYLLE.'"))
 		user.set_stat_modifier("ported_equip_[REF(src)]", list((STATKEY_INT) = 3, (STATKEY_LCK) = 3, (STATKEY_END) = 3, (STATKEY_STR) = -3))
 	return
 
@@ -779,7 +779,7 @@
 
 /obj/item/clothing/neck/psycross/silver/naledi
 	name = "golden holy symbol"
-	desc = "'Purity afloat, for paradise awaits!' </br>The surface is meticulously lined with Chultan glyphs, said to ward off the possessive allure of djinns."
+	desc = "'Purity afloat, for paradise awaits!' </br>The surface is meticulously lined with Zakharan glyphs, said to ward off the possessive allure of djinns."
 	icon = 'modular_azurepeak/icons/clothing/neck_2.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/neck.dmi'
 	sleeved = null
@@ -822,7 +822,7 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/clothing/neck/psycross/undivided/wood
-	name = "wooden amulet of Ten"
+	name = "wooden amulet of the pantheon"
 	desc = "A talisman of the faithful, hewn from sticks and fibers."
 	icon = 'modular_azurepeak/icons/clothing/neck_2.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/neck.dmi'

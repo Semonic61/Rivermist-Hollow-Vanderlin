@@ -42,6 +42,20 @@
 		animate(screen, alpha = alpha, time = time)
 		client.screen += screen
 
+/// Fades a fullscreen to strength (0 to 1) over change_time; zero fades it out and removes it.
+/mob/proc/fade_fullscreen(category, type, strength, change_time = 1 SECONDS, severity)
+	if(strength <= 0)
+		clear_fullscreen(category, change_time)
+		return null
+	var/atom/movable/screen/fullscreen/screen = overlay_fullscreen(category, type, severity)
+	animate(screen, alpha = round(255 * strength, 1), time = change_time)
+	return screen
+
+/// Fades a fullscreen up to strength over glow_time, then out over fade_time.
+/mob/proc/pulse_fullscreen(category, type, strength, glow_time, fade_time)
+	fade_fullscreen(category, type, strength, glow_time)
+	addtimer(CALLBACK(src, PROC_REF(clear_fullscreen), category, fade_time), glow_time, TIMER_UNIQUE|TIMER_OVERRIDE)
+
 /mob/proc/clear_fullscreen(category, animated = 10)
 	var/atom/movable/screen/fullscreen/screen = screens[category]
 	if(!screen)
@@ -124,16 +138,6 @@
 	layer = UI_DAMAGE_LAYER
 	plane = FULLSCREEN_PLANE
 
-/atom/movable/screen/fullscreen/love
-	icon_state = "lovehud"
-	layer = 20.509
-	plane = FULLSCREEN_PLANE
-	alpha = 0
-
-/atom/movable/screen/fullscreen/love/Initialize(mapload, datum/hud/hud_owner)
-	. = ..()
-	animate(src, alpha = 255, time = 30)
-
 /atom/movable/screen/fullscreen/crit
 	icon_state = "passage"
 	layer = 20.51
@@ -143,7 +147,7 @@
 	icon_state = "oxydamageoverlay" // becomes "oxydamageoverlay[severity]" - the dark closing-in vignette (same art crit/vision uses)
 	layer = 20.51
 	plane = FULLSCREEN_PLANE
-	alpha = 240 // darkness crowds in while you are down
+	alpha = 0 // fades in, see fade_fullscreen()
 
 /atom/movable/screen/fullscreen/crit/uncon
 	icon_state = "uncon"
@@ -228,6 +232,13 @@
 	screen_loc = "WEST,SOUTH to EAST,NORTH"
 	icon_state = "flash"
 
+/// Soft white glow, faded in and out with pulse_fullscreen().
+/atom/movable/screen/fullscreen/rune_glow
+	icon = 'icons/mob/screen_gen.dmi'
+	screen_loc = "WEST,SOUTH to EAST,NORTH"
+	icon_state = "flash"
+	alpha = 0
+
 /atom/movable/screen/fullscreen/flash/static
 	icon = 'icons/mob/screen_gen.dmi'
 	screen_loc = "WEST,SOUTH to EAST,NORTH"
@@ -304,8 +315,7 @@
 	. = ..()
 	add_filter("sunlight", 1, layering_filter(render_source = SUNLIGHTING_RENDER_TARGET))
 	SSoutdoor_effects.sunlighting_planes |= src
-	SSoutdoor_effects.transition_sunlight_color(src)
-	//color = SSoutdoor_effects.last_color
+	SSoutdoor_effects.sync_sunlight_color(src)
 
 /atom/movable/screen/fullscreen/lighting_backdrop/sunlight/Destroy()
 	. = ..()

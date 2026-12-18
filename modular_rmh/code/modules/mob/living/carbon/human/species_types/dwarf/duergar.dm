@@ -207,33 +207,22 @@
 /datum/species/dwarf/duergar/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	. = ..()
 
-	spawn(5)
-		if(!C || QDELETED(C))
-			return
-
-		if(!C.GetComponent(/datum/component/darkling))
-			C.AddComponent(/datum/component/darkling)
+	give_darkling(C)
 
 /datum/species/dwarf/duergar/on_species_loss(mob/living/carbon/human/C)
 	. = ..()
 
-	var/datum/component/darkling/D = C.GetComponent(/datum/component/darkling)
-	if(D)
-		qdel(D)
+	remove_darkling(C)
 
 /datum/attribute_holder/sheet/job/species/duergar/inherent
-	raw_attribute_list = list(
-		/datum/attribute/skill/combat/axesmaces = 40,
-		/datum/attribute/skill/combat/polearms = 30,
-
-		/datum/attribute/skill/misc/sneaking = 30,
-
-		/datum/attribute/skill/craft/blacksmithing = 30,
-		/datum/attribute/skill/craft/smelting = 30,
-
-		/datum/attribute/skill/labor/mining = 40,
-
-		/datum/attribute/skill/magic/arcane = 20,
+	clamped_adjustment = list(
+		/datum/attribute/skill/combat/axesmaces = list(30, 30),
+		/datum/attribute/skill/combat/polearms = list(30, 30),
+		/datum/attribute/skill/misc/sneaking = list(30, 30),
+		/datum/attribute/skill/craft/blacksmithing = list(10, 20),
+		/datum/attribute/skill/craft/smelting = list(10, 20),
+		/datum/attribute/skill/labor/mining = list(20, 40),
+		/datum/attribute/skill/magic/arcane = list(10, 10),
 	)
 
 

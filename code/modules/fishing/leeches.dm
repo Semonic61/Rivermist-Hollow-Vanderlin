@@ -13,6 +13,10 @@
 #define LEECH_EGG_INTERVAL (4 MINUTES)
 #define LEECH_SEX_DRAIN_AMOUNT 10
 #define LEECH_BLOOD_STOP_THRESHOLD (BLOOD_VOLUME_NORMAL * 0.5)
+#define LEECH_FLUID_SUCKING 5
+#define LEECH_INTIMATE_PLACE_TIME_MAX (3 SECONDS)
+#define LEECH_INTIMATE_PLACE_TIME_MIN (1 SECONDS)
+#define LEECH_INTIMATE_PLACE_TIME_PER_SKILL ((1 SECONDS) / 3)
 
 /proc/leech_body_storage_success(fit_result)
 	return fit_result in list(INSERT_FEEDBACK_OK, INSERT_FEEDBACK_OK_FORCE, INSERT_FEEDBACK_OK_OVERRIDE, INSERT_FEEDBACK_ALMOST_FULL)
@@ -83,9 +87,10 @@
 	has_body_storage_overlay = TRUE
 	storage_overlay_icon = 'modular_rmh/icons/obj/lewd/leeches_overlay.dmi'
 
-/obj/item/natural/worms/leech/Initialize()
+/obj/item/natural/worms/leech/Initialize(mapload, standard_lore = FALSE)
 	. = ..()
-	apply_leech_lore()
+	if(!standard_lore)
+		apply_leech_lore()
 	create_reagents(max_storage)
 	if(drainage)
 		START_PROCESSING(SSobj, src)
@@ -142,7 +147,7 @@
 	if(completely_silent)
 		used_time = 0
 	else
-		used_time = (7 SECONDS - (GET_MOB_SKILL_VALUE_OLD(H, /datum/attribute/skill/misc/medicine) * 1 SECONDS)) / 2
+		used_time = (7 SECONDS - (GET_MOB_SKILL_VALUE_OLD(user, /datum/attribute/skill/misc/medicine) * 1 SECONDS)) / 2
 
 	if(!do_after(user, used_time, H))
 		return ITEM_INTERACT_BLOCKING
@@ -426,7 +431,7 @@
 	max_storage = 500
 	var/list/valid_organ_slots = list(ORGAN_SLOT_PENIS, ORGAN_SLOT_VAGINA, ORGAN_SLOT_ANUS, ORGAN_SLOT_LEFT_NIP, ORGAN_SLOT_RIGHT_NIP)
 	var/behavior_interval = LEECH_BEHAVIOR_INTERVAL
-	var/fluid_sucking = 5
+	var/fluid_sucking = LEECH_FLUID_SUCKING
 	var/next_behavior_time = 0
 	var/next_feedback_time = 0
 	var/obj/item/organ/target_organ
@@ -453,36 +458,89 @@
 	do_behavior_tick(H, target_organ)
 
 /obj/item/natural/worms/leech/erotic/attack(mob/living/M, mob/user, list/modifiers)
-	if(!ishuman(M))
-		to_chat(user, span_warning("[src] curls away, unable to find a suitable host."))
-		return
-	var/mob/living/carbon/human/H = M
-	if(!is_erotic_organ_zone(user.zone_selected))
-		attach_to_bodypart_for_blood(H, user)
-		return
+	to_chat(user, span_warning("[src] curls away, unable to find a suitable host."))
+
+/obj/item/natural/worms/leech/erotic/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	if(!ishuman(interacting_with) || !is_erotic_organ_zone(user.zone_selected))
+		. = ..()
+		if(. == ITEM_INTERACT_SUCCESS)
+			target_organ = null
+			trying_to_attach = FALSE
+			source_migrates_to_erotic = FALSE
+		return .
+	return place_on_intimate_spot(interacting_with, user) ? ITEM_INTERACT_SUCCESS : ITEM_INTERACT_BLOCKING
+
+/// Chest or groin click: offers the free spots in that zone, then places the leech on the chosen one.
+/obj/item/natural/worms/leech/erotic/proc/place_on_intimate_spot(mob/living/carbon/human/H, mob/living/user)
 	if(!target_allows_pref(H, /datum/erp_preference/boolean/allow_horny_leeches))
 		to_chat(user, span_notice("[src] slips away without latching on."))
-		return
+		return FALSE
 	if(!get_location_accessible(H, check_zone(user.zone_selected)))
-		to_chat(user, "<span class='warning'>Something in the way.</span>")
+		to_chat(user, span_warning("Something in the way."))
+		return FALSE
+	var/list/spots = get_intimate_spot_options(H, user.zone_selected)
+	if(!length(spots))
+		to_chat(user, span_notice("There is no free spot here for [src]."))
+		return FALSE
+	var/choice = choose_intimate_spot(user, spots)
+	if(!choice)
+		return FALSE
+	return finish_intimate_placement(H, user, spots[choice])
+
+/// Label to organ list of the free, allowed spots in a zone.
+/obj/item/natural/worms/leech/erotic/proc/get_intimate_spot_options(mob/living/carbon/human/H, zone)
+	var/list/spots = list()
+	switch(zone)
+		if(BODY_ZONE_CHEST)
+			add_spot_option(H, spots, ORGAN_SLOT_LEFT_NIP, "Left nipple")
+			add_spot_option(H, spots, ORGAN_SLOT_RIGHT_NIP, "Right nipple")
+		if(BODY_ZONE_PRECISE_GROIN)
+			add_spot_option(H, spots, ORGAN_SLOT_PENIS, "Penis")
+			add_spot_option(H, spots, ORGAN_SLOT_VAGINA, "Vagina")
+			add_spot_option(H, spots, ORGAN_SLOT_ANUS, "Anus")
+	return spots
+
+/obj/item/natural/worms/leech/erotic/proc/add_spot_option(mob/living/carbon/human/H, list/spots, organ_slot, label)
+	var/obj/item/organ/organ = H.getorganslot(organ_slot)
+	if(!can_attach_to_organ(H, organ) || !is_spot_free(organ))
 		return
-	var/obj/item/organ/selected_organ = prompt_for_target_organ(H, user)
-	if(!selected_organ)
-		return
-	if(!can_attach_to_organ(H, selected_organ))
+	spots[label] = organ
+
+/obj/item/natural/worms/leech/erotic/proc/is_spot_free(obj/item/organ/organ)
+	return !SEND_SIGNAL(organ, COMSIG_BODYSTORAGE_SELECT_RAND_ITEM, STORAGE_LAYER_OUTER)
+
+/// Asks the placer which spot to use; returns a label from the spots list.
+/obj/item/natural/worms/leech/erotic/proc/choose_intimate_spot(mob/living/user, list/spots)
+	var/list/labels = list()
+	for(var/label in spots)
+		labels += label
+	return browser_input_list(user, "Where should [src] latch on?", "Leech", labels)
+
+/// Wait before latching: 3 seconds untrained, 1 second at high Medicine.
+/obj/item/natural/worms/leech/erotic/proc/get_intimate_placement_time(mob/living/user)
+	var/skill = GET_MOB_SKILL_VALUE_OLD(user, /datum/attribute/skill/misc/medicine)
+	return clamp(LEECH_INTIMATE_PLACE_TIME_MAX - skill * LEECH_INTIMATE_PLACE_TIME_PER_SKILL, LEECH_INTIMATE_PLACE_TIME_MIN, LEECH_INTIMATE_PLACE_TIME_MAX)
+
+/// Waits, then attaches the held leech to the chosen organ.
+/obj/item/natural/worms/leech/erotic/proc/finish_intimate_placement(mob/living/carbon/human/H, mob/living/user, obj/item/organ/organ)
+	if(QDELETED(H) || QDELETED(organ) || QDELETED(user) || loc != user)
+		return FALSE
+	if(!can_attach_to_organ(H, organ) || !is_spot_free(organ))
 		to_chat(user, span_notice("[src] cannot latch there."))
-		return
-	if(!do_after(user, 0, H))
-		return
-	user.dropItemToGround(src)
-	if(attach_to_organ(H, selected_organ, STORAGE_LAYER_OUTER, TRUE))
-		if(M == user)
-			user.visible_message("<span class='notice'>[user] places [src] on [user.p_their()] [selected_organ.name].</span>", "<span class='notice'>I place [src] on my [selected_organ.name].</span>")
-		else
-			user.visible_message("<span class='notice'>[user] places [src] on [M]'s [selected_organ.name].</span>", "<span class='notice'>I place [src] on [M]'s [selected_organ.name].</span>")
-	else
+		return FALSE
+	if(!do_after(user, get_intimate_placement_time(user), H))
+		return FALSE
+	if(QDELETED(H) || QDELETED(organ) || loc != user)
+		return FALSE
+	if(!attach_to_organ(H, organ, STORAGE_LAYER_OUTER, TRUE))
 		target_organ = null
-		to_chat(user, "<span class='notice'>There's already something in the desired location.</span>")
+		to_chat(user, span_notice("There's already something in the desired location."))
+		return FALSE
+	if(H == user)
+		user.visible_message(span_notice("[user] places [src] on [user.p_their()] [organ.name]."), span_notice("I place [src] on my [organ.name]."))
+	else
+		user.visible_message(span_notice("[user] places [src] on [H]'s [organ.name]."), span_notice("I place [src] on [H]'s [organ.name]."))
+	return TRUE
 
 /obj/item/natural/worms/leech/erotic/on_embed_life(mob/living/user, obj/item/bodypart/bodypart)
 	if(!ishuman(user))
@@ -520,31 +578,6 @@
 /obj/item/natural/worms/leech/erotic/proc/should_try_erotic_migration_from_bodypart(obj/item/bodypart/bodypart)
 	return source_migrates_to_erotic || (bodypart?.body_zone in list(BODY_ZONE_CHEST, BODY_ZONE_PRECISE_GROIN))
 
-/obj/item/natural/worms/leech/erotic/proc/attach_to_bodypart_for_blood(mob/living/carbon/human/H, mob/user)
-	if(!H || !user)
-		return FALSE
-	var/target_zone = check_zone(user.zone_selected)
-	var/obj/item/bodypart/affecting = H.get_bodypart(target_zone)
-	if(!affecting)
-		return FALSE
-	if(!get_location_accessible(H, target_zone))
-		to_chat(user, span_warning("Something in the way."))
-		return FALSE
-	if(!do_after(user, 0, H))
-		return FALSE
-
-	user.dropItemToGround(src)
-	forceMove(H)
-	affecting.add_embedded_object(src, silent = TRUE, crit_message = FALSE)
-	target_organ = null
-	trying_to_attach = FALSE
-	source_migrates_to_erotic = FALSE
-	if(H == user)
-		user.visible_message(span_notice("[user] places [src] on [user.p_their()] [affecting.name]."), span_notice("I place [src] on my [affecting.name]."))
-	else
-		user.visible_message(span_notice("[user] places [src] on [H]'s [affecting.name]."), span_notice("I place [src] on [H]'s [affecting.name]."))
-	return TRUE
-
 /obj/item/natural/worms/leech/erotic/proc/target_allows_pref(mob/living/carbon/human/H, pref_type)
 	if(!H || !pref_type)
 		return FALSE
@@ -571,33 +604,10 @@
 		var/obj/item/organ/organ = H.getorganslot(slot)
 		if(!can_attach_to_organ(H, organ))
 			continue
-		if(SEND_SIGNAL(organ, COMSIG_BODYSTORAGE_SELECT_RAND_ITEM, STORAGE_LAYER_OUTER))
+		if(!is_spot_free(organ))
 			continue
 		available_organs += organ
 	return available_organs
-
-/obj/item/natural/worms/leech/erotic/proc/prompt_for_target_organ(mob/living/carbon/human/H, mob/user)
-	var/list/options = list()
-	var/list/option_to_organ = list()
-	if(user.zone_selected == BODY_ZONE_CHEST)
-		add_organ_option(H, options, option_to_organ, ORGAN_SLOT_LEFT_NIP, "Left nipple")
-		add_organ_option(H, options, option_to_organ, ORGAN_SLOT_RIGHT_NIP, "Right nipple")
-	else if(user.zone_selected == BODY_ZONE_PRECISE_GROIN)
-		add_organ_option(H, options, option_to_organ, ORGAN_SLOT_PENIS, "Penis")
-		add_organ_option(H, options, option_to_organ, ORGAN_SLOT_VAGINA, "Vagina")
-		add_organ_option(H, options, option_to_organ, ORGAN_SLOT_ANUS, "Anus")
-	if(!length(options))
-		to_chat(user, span_notice("This spot will not offer much to [src]."))
-		return null
-	var/choice = browser_input_list(user, "Select the organ to which you will attach [src].", "Leech", options)
-	return option_to_organ[choice]
-
-/obj/item/natural/worms/leech/erotic/proc/add_organ_option(mob/living/carbon/human/H, list/options, list/option_to_organ, organ_slot, label)
-	var/obj/item/organ/organ = H.getorganslot(organ_slot)
-	if(!can_attach_to_organ(H, organ))
-		return
-	options += label
-	option_to_organ[label] = organ
 
 /obj/item/natural/worms/leech/erotic/proc/attach_to_organ(mob/living/carbon/human/H, obj/item/organ/organ, storage_layer, silent = FALSE)
 	if(!can_attach_to_organ(H, organ))
@@ -753,6 +763,37 @@
 	name = "rose leech"
 	desc = "A muted rose leech that latches onto intimate flesh and drinks what it can."
 	color = "#b86f86"
+
+/// Harmless pleasure leech: no blood, no reagents, no eggs; sips lightly and stays until pulled off.
+/obj/item/natural/worms/leech/erotic/velvet
+	name = "velvet leech"
+	desc = "A soft pink leech bred for pleasure. It is harmless: it never drinks blood, only latches onto a nipple or the groin and teases it until someone pulls it off."
+	icon = 'modular_rmh/icons/obj/lewd/velvet_leech.dmi'
+	icon_state = "velvet_leech"
+	storage_overlay_icon = 'modular_rmh/icons/obj/lewd/velvet_leech.dmi'
+	color = null
+	blood_sucking = 0
+	toxin_healing = 0
+	fluid_sucking = LEECH_FLUID_SUCKING / 4
+
+/obj/item/natural/worms/leech/erotic/velvet/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	if(ishuman(interacting_with) && !is_erotic_organ_zone(user.zone_selected))
+		to_chat(user, span_notice("[src] only wants a nipple or the groin."))
+		return ITEM_INTERACT_BLOCKING
+	return ..()
+
+/obj/item/natural/worms/leech/erotic/velvet/should_try_erotic_migration_from_bodypart(obj/item/bodypart/bodypart)
+	return TRUE
+
+/obj/item/natural/worms/leech/erotic/velvet/do_behavior_tick(mob/living/carbon/human/H, obj/item/organ/organ)
+	stimulate_owner(H)
+	drain_attached_fluids(H, organ)
+	feedback(H, span_love(pick(
+		"[src] nuzzles warmly against my [organ.name].",
+		"[src] gives my [organ.name] a slow, velvety squeeze.",
+		"A soft little suckle from [src] sends a shiver through me.",
+		"[src] ripples gently over my [organ.name].",
+	)))
 
 /obj/item/natural/worms/leech/erotic/aphrodisiac
 	name = "aphrodisiac leech"
@@ -975,6 +1016,10 @@
 		return 0
 	return leech.consume_climax_fluids(context, source_reagents, amount)
 
+#undef LEECH_INTIMATE_PLACE_TIME_PER_SKILL
+#undef LEECH_INTIMATE_PLACE_TIME_MIN
+#undef LEECH_INTIMATE_PLACE_TIME_MAX
+#undef LEECH_FLUID_SUCKING
 #undef LEECH_BLOOD_STOP_THRESHOLD
 #undef LEECH_SEX_DRAIN_AMOUNT
 #undef LEECH_EGG_INTERVAL

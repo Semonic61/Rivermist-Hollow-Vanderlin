@@ -13,12 +13,16 @@
 	var/wave_state = WAVE_ADVANCING
 	var/datum/callback/on_complete
 	var/datum/callback/on_failed
+	/// When TRUE the wave walks through every point but the last instead of occupying it.
+	var/pass_through_waypoints = FALSE
 
-/datum/wave_defense_coordinator/New(set_id, list/mob/living/wave_mobs, occupy_duration = 3 MINUTES, datum/callback/on_complete, datum/callback/on_failed)
+/// points, when given, replaces the mapped waypoints of set_id.
+/datum/wave_defense_coordinator/New(set_id, list/mob/living/wave_mobs, occupy_duration = 3 MINUTES, datum/callback/on_complete, datum/callback/on_failed, list/turf/points, pass_through_waypoints = FALSE)
 	src.occupy_duration = max(occupy_duration, 1 SECONDS)
 	src.on_complete = on_complete
 	src.on_failed = on_failed
-	wave_points = get_wave_defense_points(set_id)
+	src.pass_through_waypoints = pass_through_waypoints
+	wave_points = length(points) ? points.Copy() : get_wave_defense_points(set_id)
 
 	if(!length(wave_points))
 		stack_trace("wave_defense_coordinator: no waypoints found for set_id [set_id].")
@@ -86,6 +90,9 @@
 			controller.clear_blackboard_key(BB_WAVE_COORDINATOR)
 		controller.clear_blackboard_key(BB_WAVE_TARGET_POINT)
 		controller.clear_blackboard_key(BB_WAVE_ATTACK_TARGET)
+		controller.clear_blackboard_key(BB_WAVE_CHASE_TARGET)
+		for(var/atom/ignored as anything in controller.blackboard[BB_WAVE_IGNORED_TARGETS])
+			controller.remove_thing_from_blackboard_key(BB_WAVE_IGNORED_TARGETS, ignored)
 		controller.remove_subtree(/datum/ai_planning_subtree/wave_defense)
 
 		var/original_movement_type = original_movement_types[controller]
@@ -139,6 +146,9 @@
 
 /datum/wave_defense_coordinator/proc/begin_occupying()
 	if(wave_state != WAVE_ADVANCING)
+		return
+	if(pass_through_waypoints && current_point_index < length(wave_points))
+		advance_point()
 		return
 	wave_state = WAVE_OCCUPYING
 	occupy_started_at = world.time

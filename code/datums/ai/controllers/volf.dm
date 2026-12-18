@@ -41,3 +41,13 @@
 		///datum/ai_planning_subtree/find_dead_bodies,
 		///datum/ai_planning_subtree/eat_dead_body,
 	)
+
+/// Sharks, bobcats and oozes borrow the wolf's AI; these give each its own hunt.
+/datum/ai_controller/volf/shark
+	horny_profile_type = /datum/horny_family_profile/beasts/shark
+
+/datum/ai_controller/volf/bobcat
+	horny_profile_type = /datum/horny_family_profile/beasts/bobcat
+
+/datum/ai_controller/volf/agile/ooze
+	horny_profile_type = /datum/horny_family_profile/beasts/ooze

@@ -1,13 +1,14 @@
-// Moon calendar: phases from the dae of the week, full moon effects and the Read the Moon viewer.
+// Moon calendar: phases from the day of the tenday, full moon effects and the Read the Moon viewer.
 
-/// Tonight's moon phase; the night of the seventh dae is full, and the uncounted first daes read as waxing.
+/// Tonight's moon phase. The moon is full on the night of every tenth-day, the 10th, 20th and 30th of a month.
+/// A festival day follows a full moon and belongs to no tenday, so its night is waning.
 /proc/get_moon_phase()
-	switch(GLOB.dayspassed)
-		if(1)
+	switch(get_current_day_of_tenday())
+		if(0 to 2)
 			return WW_MOON_WANING
-		if(2 to 3)
+		if(3 to 4)
 			return WW_MOON_DARK
-		if(6)
+		if(8 to 9)
 			return WW_MOON_GIBBOUS
 		if(WW_MOON_CYCLE_NIGHTS)
 			return WW_MOON_FULL
@@ -15,7 +16,7 @@
 
 /// Nights until the full moon; zero when tonight's moon is full.
 /proc/nights_until_full_moon()
-	return WW_MOON_CYCLE_NIGHTS - clamp(GLOB.dayspassed, 0, WW_MOON_CYCLE_NIGHTS)
+	return WW_MOON_CYCLE_NIGHTS - get_current_day_of_tenday()
 
 /proc/is_full_moon_night()
 	return GLOB.tod == "night" && get_moon_phase() == WW_MOON_FULL
@@ -39,21 +40,14 @@
 /proc/get_moon_phase_omen(phase = get_moon_phase())
 	switch(phase)
 		if(WW_MOON_WANING)
-			return "Noc's eye closes, sated by the hunt."
+			return "Selune's eye closes, sated by the hunt."
 		if(WW_MOON_DARK)
-			return "Noc's eye is shut dark, and the beast sleeps light."
+			return "Selune's eye is shut dark, and the beast sleeps light."
 		if(WW_MOON_GIBBOUS)
 			return "The moon hangs fat and nearly whole. My blood stirs."
 		if(WW_MOON_FULL)
 			return "The moon is whole, and the beast will not be denied."
 	return "The moon swells a little more each night."
-
-/// Name of the given dae of the week, or null before the first dawn.
-/proc/get_week_dae_name(day = GLOB.dayspassed)
-	var/static/list/dae_names = list("Moon's dae", "Tiw's dae", "Wedding's dae", "Thule's dae", "Freyja's dae", "Saturn's dae", "Sun's dae")
-	if(!isnum(day) || day < 1 || day > length(dae_names))
-		return null
-	return dae_names[day]
 
 /datum/antagonist/werewolf
 	/// Read the Moon viewer, bound to the mind so it follows every body change.
@@ -97,8 +91,9 @@
 
 /datum/antagonist/werewolf/proc/get_moon_reading()
 	var/list/lines = list()
-	var/dae_name = get_week_dae_name()
-	lines += dae_name ? "It is [dae_name]." : "The daes have not yet turned; I have lost count of them."
+	// A festival day has no place in a tenday, and its date is already its name.
+	var/day_name = get_current_day_of_tenday() ? "[get_current_tenday_day_name()], " : ""
+	lines += "It is [day_name][get_ic_date_short_as_string()]."
 	var/phase = get_moon_phase()
 	lines += "Tonight's moon is the [get_moon_phase_name(phase)]. [get_moon_phase_omen(phase)]"
 	var/nights_left = nights_until_full_moon()

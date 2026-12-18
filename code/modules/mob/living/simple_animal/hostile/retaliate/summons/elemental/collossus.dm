@@ -53,9 +53,31 @@
 
 	del_on_death = TRUE
 
+	/// Most crawlers its thrown rocks can have alive at once.
+	var/max_crawler_minions = 6
+	/// Crawlers its thrown rocks shook loose that are still alive.
+	var/list/crawler_minions
+
 /mob/living/simple_animal/hostile/retaliate/elemental/collossus/Initialize()
 	. = ..()
 	AddComponent(/datum/component/ai_aggro_system)
+
+/mob/living/simple_animal/hostile/retaliate/elemental/collossus/Destroy()
+	for(var/mob/living/crawler as anything in crawler_minions)
+		UnregisterSignal(crawler, COMSIG_PARENT_QDELETING)
+	crawler_minions = null
+	return ..()
+
+/mob/living/simple_animal/hostile/retaliate/elemental/collossus/proc/get_free_crawler_slots()
+	return max(max_crawler_minions - LAZYLEN(crawler_minions), 0)
+
+/mob/living/simple_animal/hostile/retaliate/elemental/collossus/proc/add_crawler_minion(mob/living/crawler)
+	LAZYADD(crawler_minions, crawler)
+	RegisterSignal(crawler, COMSIG_PARENT_QDELETING, PROC_REF(on_crawler_qdeleting))
+
+/mob/living/simple_animal/hostile/retaliate/elemental/collossus/proc/on_crawler_qdeleting(datum/source)
+	SIGNAL_HANDLER
+	LAZYREMOVE(crawler_minions, source)
 
 /mob/living/simple_animal/hostile/retaliate/elemental/collossus/death(gibbed)
 	var/turf/deathspot = get_turf(src)
@@ -78,6 +100,10 @@
 	flag = "magic"
 	range = 10
 	speed = 16 //higher is slower
+	/// Percent chance per hit to shake crawlers loose.
+	var/crawler_chance = 20
+	/// Crawlers shaken loose per successful roll.
+	var/crawler_count = 3
 
 /obj/effect/temp_visual/stomp
 	icon = 'icons/effects/effects.dmi'
@@ -86,23 +112,31 @@
 	duration = 5
 	layer = ABOVE_ALL_MOB_LAYER //this doesnt render above mobs? it really should
 
-/obj/projectile/earthenchunk/on_hit(target)
+/obj/projectile/earthenchunk/on_hit(atom/target, blocked = FALSE, pierce_hit)
 	. = ..()
-	var/list/spawnLists = list(/mob/living/simple_animal/hostile/retaliate/elemental/crawler,/mob/living/simple_animal/hostile/retaliate/elemental/crawler, /mob/living/simple_animal/hostile/retaliate/elemental/crawler)
-	var/reinforcement_count = 3
-	if(prob(20))
-		src.visible_message(span_notice("[src] breaks apart, scattering minor elementals about!"))
-		while(reinforcement_count > 0)
-			var/list/turflist = list()
-			for(var/turf/t in RANGE_TURFS(1, src))
-				turflist += t
-
-			var/turf/picked = pick(turflist)
-
-
-			var/spawnTypes = pick_n_take(spawnLists)
-			new spawnTypes(picked)
-			reinforcement_count--
-			continue
-
+	if(prob(crawler_chance))
+		scatter_crawlers()
 	qdel(src)
+
+/// Drops crawlers on open tiles around the impact, within the thrower's minion cap.
+/obj/projectile/earthenchunk/proc/scatter_crawlers()
+	var/mob/living/simple_animal/hostile/retaliate/elemental/collossus/thrower = firer
+	if(!istype(thrower))
+		thrower = null
+	var/allowed = thrower ? min(crawler_count, thrower.get_free_crawler_slots()) : crawler_count
+	if(allowed <= 0)
+		return
+
+	// Crawlers placed in rock can never move, yet their AI keeps pathing.
+	var/list/open_turfs = list()
+	for(var/turf/open/candidate in RANGE_TURFS(1, src))
+		if(isgroundlessturf(candidate) || candidate.is_blocked_turf(TRUE))
+			continue
+		open_turfs += candidate
+	if(!length(open_turfs))
+		return
+
+	visible_message(span_notice("[src] breaks apart, scattering minor elementals about!"))
+	for(var/i in 1 to allowed)
+		var/mob/living/simple_animal/hostile/retaliate/elemental/crawler/crawler = new(pick(open_turfs))
+		thrower?.add_crawler_minion(crawler)

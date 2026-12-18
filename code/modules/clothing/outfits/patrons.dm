@@ -235,7 +235,7 @@
 	melt_amount = 150
 
 /obj/item/clothing/head/helmet/heavy/nochelm
-	name = "noc helmet"
+	name = "mystra helmet" //RMH EDITED
 	desc = "Headwear commonly worn by Templars in service to Mystra. Without mystery there can be no wonder, and without Mystra there can be no light in the dark hours."
 	icon_state = "nochelm"
 	item_state = "nochelm"

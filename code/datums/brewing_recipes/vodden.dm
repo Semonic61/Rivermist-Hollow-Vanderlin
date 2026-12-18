@@ -1,5 +1,5 @@
 /datum/brewing_recipe/vodden
-	name = "Vodden"
+	name = "Adbar Forgefire"
 	reagent_to_brew = /datum/reagent/consumable/ethanol/voddena
 	needed_reagents = list(/datum/reagent/water = 100)
 	needed_items = list(/obj/item/reagent_containers/food/snacks/veg/potato_sliced = 6)

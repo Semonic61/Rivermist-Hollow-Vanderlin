@@ -9,6 +9,12 @@
 	var/datum/identity_snapshot/base_form
 	/// Opaque key for the currently worn mortal identity (null = Demon form)
 	var/current_form_key
+	/// Changing faces waits on this cooldown, except while she prepares in her lair before deployment.
+	COOLDOWN_DECLARE(disguise_swap_cooldown)
+
+/// Before deployment the lair is a dressing room: changing faces and revealing are free and immediate.
+/datum/antagonist/succubus/proc/is_preparing_in_lair()
+	return !has_entered_mortal_world && istype(get_area(owner?.current), /area/indoors/succubus_lair)
 
 /// Captures the current character, derives a Demon on the same body, and stores both identities.
 /datum/antagonist/succubus/proc/initialize_demon_identity()
@@ -24,6 +30,7 @@
 	if(!starting_form.capture(body))
 		QDEL_NULL(starting_form)
 		return FALSE
+	starting_form.cover_title = get_mortal_role_title(body) || get_succubus_default_cover_title(starting_form.gender, starting_form.pronouns)
 	// ROLE_SUCCUBUS remains the persistent role ID; this instance name is presentation only.
 	name = starting_form.gender == MALE ? SUCCUBUS_MALE_TITLE : ROLE_SUCCUBUS
 
@@ -43,10 +50,12 @@
 	body.voice_color = starting_form.voice_color
 	body.honorary = starting_form.honorary
 	body.honorary_suffix = starting_form.honorary_suffix
-	body.set_hair_color(starting_form.hair_color, FALSE)
-	body.set_hair_style(starting_form.hair_style_type, FALSE)
-	body.set_facial_hair_color(starting_form.facial_hair_color, FALSE)
-	body.set_facial_hair_style(starting_form.facial_hair_style_type, FALSE)
+	// The species swap re-rolled hair, beard and other features; restore the character's own.
+	if(!starting_form.restore_appearance_features(body))
+		body.set_hair_color(starting_form.hair_color, FALSE)
+		body.set_hair_style(starting_form.hair_style_type, FALSE)
+		body.set_facial_hair_color(starting_form.facial_hair_color, FALSE)
+		body.set_facial_hair_style(starting_form.facial_hair_style_type, FALSE)
 	body.set_eye_color(starting_form.eye_color_right, starting_form.eye_color_left, FALSE)
 	body.dna.real_name = starting_form.dna.real_name
 	body.dna.unique_enzymes = starting_form.dna.unique_enzymes
@@ -88,6 +97,7 @@
 		else
 			body.dna.organ_dna -= current_slot
 
+	apply_true_form_profile(body)
 	body.updateappearance(mutcolor_update = TRUE)
 	body.update_body_parts(TRUE)
 	body.name = body.get_visible_name()
@@ -106,12 +116,61 @@
 	var/mob/living/carbon/human/body = owner?.current
 	if(!ishuman(body) || !starting_form)
 		return FALSE
-	if(body.disguise_title_override == name)
-		body.disguise_title_override = null
 	if(!starting_form.apply(body))
 		return FALSE
 	current_form_key = null
+	// A body still holding an antagonist job keeps its mortal cover; any other shows its own job again.
+	var/datum/job/body_job = SSjob.GetJob(body.job)
+	body.disguise_title_override = body_job?.antag_job ? starting_form.cover_title : null
 	return TRUE
+
+/// A human's visible occupation, or null when it would name an antagonist job.
+/datum/antagonist/succubus/proc/get_mortal_role_title(mob/living/carbon/human/target)
+	var/datum/job/target_job = SSjob.GetJob(target?.job)
+	if(!target_job)
+		return null
+	if(target_job.antag_job && !target.disguise_title_override)
+		return null
+	return target.get_role_title()
+
+/// Occupation titles a face may claim, gendered for that face. Keeps a harvested title outside the pool.
+/datum/antagonist/succubus/proc/get_cover_title_choices(datum/identity_snapshot/snap)
+	var/list/choices = list()
+	for(var/datum/job/cover_job as anything in get_succubus_cover_jobs())
+		var/cover_title = cover_job.get_gendered_title(snap.gender, snap.pronouns)
+		if(cover_title)
+			choices |= cover_title
+	if(snap.cover_title)
+		choices |= snap.cover_title
+	return sortList(choices)
+
+/// Stores a face's occupation. Before deployment the starting face also rewrites the lobby actor list.
+/datum/antagonist/succubus/proc/set_cover_title(form_key, cover_title)
+	var/datum/identity_snapshot/snap = get_disguise_snapshot(form_key)
+	if(!snap || !cover_title)
+		return FALSE
+	snap.cover_title = cover_title
+	var/mob/living/carbon/human/body = owner?.current
+	if(form_key == SUCCUBUS_FORM_KEY_STARTING && !has_entered_mortal_world && ishuman(body))
+		var/list/actor = GLOB.actors_list[body.mobid]
+		if(actor)
+			actor["title"] = cover_title
+	if(form_key == current_form_key)
+		refresh_worn_title()
+	return TRUE
+
+/// Examine title follows the worn face; the bare Demon form shows the infernal title.
+/datum/antagonist/succubus/proc/refresh_worn_title()
+	var/mob/living/carbon/human/body = owner?.current
+	if(!ishuman(body))
+		return
+	if(isnull(current_form_key))
+		body.disguise_title_override = name
+		return
+	var/datum/identity_snapshot/worn_form = get_disguise_snapshot(current_form_key, include_locked = TRUE)
+	if(worn_form && !worn_form.cover_title)
+		worn_form.cover_title = get_succubus_default_cover_title(worn_form.gender, worn_form.pronouns)
+	body.disguise_title_override = worn_form?.cover_title || name
 
 /datum/antagonist/succubus/proc/store_partner_form(mob/living/carbon/human/partner)
 	if(!istype(partner) || !partner.mind)
@@ -124,6 +183,7 @@
 		return
 	var/datum/identity_snapshot/snap = new
 	snap.capture(partner)
+	snap.cover_title = get_mortal_role_title(partner)
 	stolen_forms[partner.mind] = snap
 	if(owner?.current)
 		to_chat(owner.current, span_love("I memorize [partner.real_name]'s face for my own use."))
@@ -139,20 +199,23 @@
 	if(rift?.current_stage == SUCCUBUS_RIFT_STAGE_OPEN)
 		to_chat(body, span_userdanger("The open Rift has chained me to my unveiled flesh. No mortal mask will hold until its verdict is decided!"))
 		return FALSE
-	var/camouflage_cost = SUCCUBUS_COST_CAMOUFLAGE
-	if(!has_entered_mortal_world && istype(get_area(body), /area/indoors/succubus_lair))
-		camouflage_cost = 0
-	if(essence < camouflage_cost)
-		to_chat(body, span_warning("I lack the essence to reshape my flesh."))
+	// Below the break threshold the integrity check would tear a new mask away at once.
+	if(body.health < body.maxHealth * SUCCUBUS_FORM_BREAK_HEALTH_FRACTION)
+		to_chat(body, span_warning("My flesh is too torn to hold a mortal shape."))
+		return FALSE
+	var/preparing = is_preparing_in_lair()
+	if(!preparing && !COOLDOWN_FINISHED(src, disguise_swap_cooldown))
+		to_chat(body, span_warning("My flesh has not settled from its last change. I can reshape it again in [DisplayTimeText(COOLDOWN_TIMELEFT(src, disguise_swap_cooldown))]."))
 		return FALSE
 	if(!base_form)
 		base_form = new
 		base_form.capture(body)
 	if(!snap.apply(body))
 		return FALSE
-	if(camouflage_cost)
-		adjust_essence(-camouflage_cost)
+	if(!preparing)
+		COOLDOWN_START(src, disguise_swap_cooldown, SUCCUBUS_DISGUISE_SWAP_COOLDOWN)
 	current_form_key = form_key
+	refresh_worn_title()
 	refresh_succubus_form_actions()
 	body.visible_message(span_warning("[body]'s features ripple for a heartbeat."), span_love("My flesh flows into the borrowed shape."))
 	return TRUE
@@ -163,9 +226,19 @@
 		return FALSE
 	if(!forced && !can_voluntarily_reveal())
 		return FALSE
+	var/reveal_cost = (forced || is_preparing_in_lair()) ? 0 : SUCCUBUS_COST_REVEAL
 	if(!base_form.apply(body))
 		return FALSE
 	current_form_key = null
+	refresh_worn_title()
+	if(reveal_cost)
+		adjust_essence(-reveal_cost)
+	if(forced)
+		// A torn mask cannot be rewoven at once.
+		COOLDOWN_START(src, disguise_swap_cooldown, SUCCUBUS_DISGUISE_SWAP_COOLDOWN)
+	if(true_form_profile_pending && is_preparing_in_lair())
+		true_form_profile_pending = FALSE
+		rebuild_true_form_from_profile(body)
 	if(forced)
 		body.visible_message(span_boldwarning("[body]'s borrowed face TEARS away, exposing long horns, a lashing tail, and wide infernal wings!"), span_userdanger("My mask shatters, leaving my true flesh exposed!"))
 	else
@@ -231,92 +304,70 @@
 		return
 	revert_form(forced = TRUE)
 
-// --- Player-facing camouflage actions ----------------------------------------------------------
+// --- Player-facing camouflage controls ---------------------------------------------------------
+// The disguise controls live in the stat panel as verbs.
 
-/datum/action/cooldown/spell/undirected/succubus_weave_disguise
-	name = "Weave Disguise"
-	desc = "Wear a remembered mortal identity."
-	has_visual_effects = FALSE
-	antimagic_flags = NONE
-	spell_flags = SPELL_IGNORE_SPELLBLOCK
-	associated_skill = null
-	charge_required = FALSE
-	cooldown_time = 2 SECONDS
-	/// Opaque wardrobe key picked in before_cast(), consumed by cast().
-	var/chosen_form_key
+/mob/living/carbon/human/proc/succubus_weave_disguise_verb()
+	set name = "Weave Disguise"
+	set category = "RoleUnique.Succubus"
+	set desc = "Wear a remembered mortal identity."
 
-/datum/action/cooldown/spell/undirected/succubus_weave_disguise/before_cast(mob/living/cast_on)
-	. = ..()
-	if(. & SPELL_CANCEL_CAST)
+	var/datum/antagonist/succubus/succubus_antag = IS_SUCCUBUS(src)
+	if(!succubus_antag || stat != CONSCIOUS)
 		return
-
-	chosen_form_key = null
-	var/datum/antagonist/succubus/succubus_antag = IS_SUCCUBUS(owner)
-	var/list/disguise_choices = succubus_antag?.get_wearable_disguise_choices()
+	var/list/disguise_choices = succubus_antag.get_wearable_disguise_choices()
 	if(!length(disguise_choices))
-		to_chat(owner, span_warning("I have no mortal identities to wear."))
-		return . | SPELL_CANCEL_CAST
-
-	var/picked_name = tgui_input_list(owner, "Which identity shall I wear?", "Weave Disguise", disguise_choices)
-	if(QDELETED(src) || QDELETED(owner) || IS_SUCCUBUS(owner) != succubus_antag || !can_cast_spell())
-		return . | SPELL_CANCEL_CAST
-	if(!picked_name || !(picked_name in disguise_choices))
-		reset_spell_cooldown()
-		return . | SPELL_CANCEL_CAST
-	chosen_form_key = disguise_choices[picked_name]
-
-/datum/action/cooldown/spell/undirected/succubus_weave_disguise/cast(mob/living/cast_on)
-	. = ..()
-	var/form_key = chosen_form_key
-	chosen_form_key = null
-	var/datum/antagonist/succubus/succubus_antag = IS_SUCCUBUS(owner)
-	if(!succubus_antag || isnull(form_key))
+		to_chat(src, span_warning("I have no mortal identities to wear."))
 		return
+	var/picked_name = tgui_input_list(src, "Which identity shall I wear?", "Weave Disguise", disguise_choices)
+	if(!picked_name || !(picked_name in disguise_choices))
+		return
+	if(QDELETED(src) || IS_SUCCUBUS(src) != succubus_antag || stat != CONSCIOUS)
+		return
+	var/form_key = disguise_choices[picked_name]
 	var/datum/identity_snapshot/snap = succubus_antag.get_disguise_snapshot(form_key)
 	if(!snap)
 		return
+	var/list/cover_choices = succubus_antag.get_cover_title_choices(snap)
+	var/default_cover = snap.cover_title || get_succubus_default_cover_title(snap.gender, snap.pronouns)
+	var/picked_cover = tgui_input_list(src, "Whom shall they take me for?", "Weave Disguise", cover_choices, default_cover)
+	if(!picked_cover || !(picked_cover in cover_choices))
+		return
+	if(QDELETED(src) || IS_SUCCUBUS(src) != succubus_antag || stat != CONSCIOUS)
+		return
+	if(succubus_antag.get_disguise_snapshot(form_key) != snap)
+		return
+	succubus_antag.set_cover_title(form_key, picked_cover)
+	// Changing only the occupation of the worn face needs no reshaping.
+	if(form_key == succubus_antag.current_form_key)
+		to_chat(src, span_love("Those who know this face will take me for the [picked_cover]."))
+		return
 	succubus_antag.wear_form(snap, form_key)
 
-/datum/action/cooldown/spell/undirected/succubus_shed_disguise
-	name = "Shed Disguise"
-	desc = "Let a stolen face fall away, returning to my own."
-	has_visual_effects = FALSE
-	antimagic_flags = NONE
-	spell_flags = SPELL_IGNORE_SPELLBLOCK
-	associated_skill = null
-	charge_required = FALSE
-	cooldown_time = 2 SECONDS
+/mob/living/carbon/human/proc/succubus_shed_disguise_verb()
+	set name = "Shed Disguise"
+	set category = "RoleUnique.Succubus"
+	set desc = "Let a mortal face fall away and stand in my true flesh. Once I have entered the mortal world, this costs essence."
 
-/datum/action/cooldown/spell/undirected/succubus_shed_disguise/cast(mob/living/cast_on)
-	. = ..()
-	var/datum/antagonist/succubus/succubus_antag = IS_SUCCUBUS(owner)
-	if(!succubus_antag)
+	var/datum/antagonist/succubus/succubus_antag = IS_SUCCUBUS(src)
+	if(!succubus_antag || stat != CONSCIOUS)
 		return
 	if(isnull(succubus_antag.current_form_key))
-		to_chat(owner, span_warning("I already wear my own face."))
+		to_chat(src, span_warning("I already wear my own face."))
 		return
 	succubus_antag.revert_form(FALSE)
 
 // --- Grant / remove wiring ----------------------------------------------------------------------
-// Camouflage actions + integrity signals here; the ability kit composes in via
+// Camouflage integrity signals here; the ability kit composes in via
 // grant_succubus_abilities()/remove_succubus_abilities() (succubus_abilities.dm).
 
 /datum/antagonist/succubus/proc/grant_succubus_powers()
 	var/mob/living/current_mob = owner?.current
 	if(!current_mob)
 		return
-	current_mob.add_spell(/datum/action/cooldown/spell/undirected/succubus_weave_disguise, source = owner)
-	current_mob.add_spell(/datum/action/cooldown/spell/undirected/succubus_shed_disguise, source = owner)
-	current_mob.add_spell(/datum/action/cooldown/spell/undirected/succubus_create_disguise, source = owner)
 	register_camouflage_integrity_signals()
 	grant_succubus_abilities()
 
 /datum/antagonist/succubus/proc/remove_succubus_powers()
 	remove_succubus_abilities()
 	unregister_camouflage_integrity_signals()
-	var/mob/living/current_mob = owner?.current
-	if(!current_mob)
-		return
-	current_mob.remove_spell(/datum/action/cooldown/spell/undirected/succubus_weave_disguise)
-	current_mob.remove_spell(/datum/action/cooldown/spell/undirected/succubus_shed_disguise)
-	current_mob.remove_spell(/datum/action/cooldown/spell/undirected/succubus_create_disguise)

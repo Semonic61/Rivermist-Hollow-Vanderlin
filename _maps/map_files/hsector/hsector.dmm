@@ -3822,9 +3822,7 @@
 /turf/open/floor/cobblerock,
 /area/under/town/rmh/basement/tavern)
 "bjR" = (
-/obj/structure/giantfur/small{
-	pixel_x = -12
-	},
+/obj/structure/giantfur/small,
 /obj/machinery/light/fueled/wallfire/candle{
 	pixel_y = -32;
 	pixel_x = -32
@@ -12837,9 +12835,7 @@
 /turf/open/floor/churchrough,
 /area/under/rmh_dungeon/underdarkmaze)
 "dXN" = (
-/obj/structure/giantfur{
-	pixel_y = -26
-	},
+/obj/structure/giantfur,
 /obj/effect/decal/alizeria/decals/wooddecal4,
 /turf/open/floor/ruinedwood/alizeria/tiles/wood21,
 /area/indoors/town/rmh/town_hall)
@@ -18291,9 +18287,7 @@
 /turf/open/floor/churchmarble,
 /area/indoors/town/rmh/chapel)
 "fOV" = (
-/obj/structure/giantfur/small{
-	pixel_y = -16
-	},
+/obj/structure/giantfur/small,
 /turf/open/floor/wood,
 /area/indoors/town/rmh/tavern)
 "fOW" = (
@@ -38069,9 +38063,7 @@
 /area/indoors/town/rmh/chapel)
 "lQE" = (
 /obj/effect/decal/alizeria/decals/wooddecal1,
-/obj/structure/giantfur/small{
-	pixel_y = 5
-	},
+/obj/structure/giantfur/small,
 /turf/open/floor/woodturned,
 /area/indoors/town/rmh/living)
 "lQN" = (
@@ -39483,9 +39475,7 @@
 /area/outdoors/rmh_field/north_mountain)
 "mld" = (
 /obj/effect/decal/cleanable/dirt/dust,
-/obj/structure/giantfur/smaller{
-	pixel_x = -31
-	},
+/obj/structure/giantfur/smaller,
 /turf/open/floor/carpet/lord/center,
 /area/indoors/town/rmh/town_hall)
 "mli" = (
@@ -56835,9 +56825,7 @@
 /area/indoors/cave/rmh_cave/mine)
 "rwP" = (
 /obj/effect/decal/cleanable/dirt/dust,
-/obj/structure/giantfur/small{
-	pixel_y = -16
-	},
+/obj/structure/giantfur/small,
 /turf/open/floor/wood,
 /area/indoors/town/rmh/town_hall)
 "rwZ" = (
@@ -68297,9 +68285,7 @@
 /area/indoors/cave/rmh_cave/safezone)
 "vbr" = (
 /obj/structure/chair/stool/bar,
-/obj/structure/giantfur/small{
-	pixel_x = -12
-	},
+/obj/structure/giantfur/small,
 /obj/effect/decal/alizeria/decals/wooddecal1,
 /turf/open/floor/ruinedwood/chevron,
 /area/indoors/town/rmh/farm/house)

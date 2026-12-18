@@ -99,9 +99,9 @@
 	spider_silk_shred(silk)
 	return TRUE
 
-/// Holds worn silk in one slot: Resist struggles it off, a blade cuts it, bare hands tear it.
+/// Holds worn silk in its slots: Resist struggles it off, a blade cuts it, bare hands tear it.
 /datum/component/spider_silk_bond
-	/// The slot the silk binds in; anywhere else it is loose.
+	/// Slot flags the silk binds in; anywhere else it is loose.
 	var/bound_slot
 
 /datum/component/spider_silk_bond/Initialize(bound_slot)
@@ -119,7 +119,7 @@
 
 /datum/component/spider_silk_bond/proc/on_equipped(obj/item/source, mob/equipper, slot)
 	SIGNAL_HANDLER
-	if(slot != bound_slot)
+	if(!(slot & bound_slot))
 		unbind(equipper)
 		return
 	ADD_TRAIT(source, TRAIT_NODROP, SPIDER_SILK_TRAIT)
@@ -177,7 +177,7 @@
 
 /obj/item/clothing/face/bdsm_gag/silk/Initialize(mapload, ...)
 	. = ..()
-	AddComponent(/datum/component/spider_silk_bond, ITEM_SLOT_MASK)
+	AddComponent(/datum/component/spider_silk_bond, ITEM_SLOT_MASK|ITEM_SLOT_MOUTH)
 
 /obj/item/clothing/face/bdsm_gag/silk/update_overlays()
 	. = ..()
@@ -194,7 +194,7 @@
 
 /obj/item/clothing/face/bdsm_gag/silk/equipped(mob/user, slot)
 	. = ..()
-	if(!honeyed || slot != ITEM_SLOT_MASK)
+	if(!honeyed || !(slot & (ITEM_SLOT_MASK|ITEM_SLOT_MOUTH)))
 		stop_honey()
 		return
 	if(!honey_timer)
@@ -230,7 +230,7 @@
 /// One minute's seep of honey and a little aphrodisiac into the wearer's mouth.
 /obj/item/clothing/face/bdsm_gag/silk/proc/seep_honey()
 	var/mob/living/carbon/wearer = loc
-	if(!istype(wearer) || wearer.wear_mask != src || !wearer.reagents)
+	if(!istype(wearer) || (wearer.wear_mask != src && wearer.mouth != src) || !wearer.reagents)
 		return
 	wearer.reagents.add_reagent(/datum/reagent/consumable/honey, 0.5)
 	wearer.reagents.add_reagent(/datum/reagent/consumable/aphrodisiac, 0.2)

@@ -170,8 +170,8 @@
 	RETURN_TYPE(/obj/item/organ/genitals/filling_organ/breasts)
 	return getorganslot(ORGAN_SLOT_BREASTS)
 
-/// Gags over the mouth, grabs and mouth items stop it; cloth only with cloth_blocks; armor unless [actor] may reach under.
-/mob/living/proc/mouth_is_free(mob/living/actor, cloth_blocks = FALSE, ignore_armor = FALSE)
+/// Mouth gags, grabs, mouth items block; cloth, any gag with cloth_blocks, ring gags excepted by open_gags_pass; armor unless [actor] reaches.
+/mob/living/proc/mouth_is_free(mob/living/actor, cloth_blocks = FALSE, ignore_armor = FALSE, open_gags_pass = FALSE)
 	if(!has_mouth() || mouth_blocked)
 		return FALSE
 	if(iscarbon(src))
@@ -180,7 +180,7 @@
 			return FALSE
 	for(var/obj/item/clothing/worn in get_equipped_items())
 		// A gag that leaves the mouth open, like a ring gag, only muffles speech.
-		if((worn.clothing_flags & BLOCKS_SPEECH) && (cloth_blocks || (worn.flags_cover & (HEADCOVERSMOUTH|MASKCOVERSMOUTH))))
+		if((worn.clothing_flags & BLOCKS_SPEECH) && ((cloth_blocks && !open_gags_pass) || (worn.flags_cover & (HEADCOVERSMOUTH|MASKCOVERSMOUTH))))
 			return FALSE
 	var/obj/item/clothing/cover = is_mouth_covered()
 	if(!cover)
@@ -265,17 +265,7 @@
 
 	var/current_arousal = arousal_data["arousal"] || 0
 	var/current_orgasm_progress = arousal_data["orgasm_progress"] || 0
-	var/state_summary = "feel calm"
-
-	switch(current_arousal)
-		if(1 to 19)
-			state_summary = "feel a little worked up"
-		if(20 to 49)
-			state_summary = "feel lightly aroused"
-		if(50 to 79)
-			state_summary = "feel hot and needy"
-		if(80 to INFINITY)
-			state_summary = "feel desperately aroused"
+	var/state_summary = "feel [arousal_state_words(current_arousal)]"
 
 	if(arousal_component.is_spent())
 		state_summary += ", but spent from recent release"
@@ -286,6 +276,13 @@
 		state_summary += " and close to climax"
 
 	return "[state_summary]."
+
+/// The arousal line a mob reads about itself; null without arousal.
+/mob/living/proc/get_self_arousal_line()
+	var/summary = get_general_sex_state_summary()
+	if(!summary)
+		return null
+	return "I [summary]"
 
 /// Status lines for the panel; examine_rule FALSE uses the older coverage and underwear rule.
 /mob/living/proc/return_character_information(examine_rule = TRUE)
@@ -836,6 +833,15 @@
 	if(!anus)
 		anus = new /obj/item/organ/genitals/filling_organ/anus
 		anus.Insert(user, TRUE)
+	// Bodies built before their gender was set drop the other sex's organs; strapons and ovipositors stay.
+	var/static/list/male_only_slots = list(ORGAN_SLOT_PENIS, ORGAN_SLOT_TESTICLES)
+	var/static/list/female_only_slots = list(ORGAN_SLOT_WOMB, ORGAN_SLOT_VAGINA)
+	var/list/mismatched_slots = gender == MALE ? female_only_slots : (gender == FEMALE ? male_only_slots : null)
+	for(var/organ_slot in mismatched_slots)
+		for(var/obj/item/organ/genitals/organ as anything in getorganslotlist(organ_slot))
+			if(organ.is_false_organ() || istype(organ, /obj/item/organ/genitals/penis/ovipositor))
+				continue
+			remove_gender_potion_genital_organ(organ)
 	if(gender == MALE)
 		var/obj/item/organ/genitals/filling_organ/testicles/testicles = user.getorganslot(ORGAN_SLOT_TESTICLES)
 		if(!testicles)
@@ -876,22 +882,6 @@
 			else
 				vagina = new vagina_organ
 			vagina.Insert(user, TRUE)
-		if(prob(5)) //5 chance to be dickgirl.
-			var/obj/item/organ/genitals/filling_organ/testicles/testicles = user.getorganslot(ORGAN_SLOT_TESTICLES)
-			if(!testicles)
-				if(!show_genitals)
-					testicles = new /obj/item/organ/genitals/filling_organ/testicles/invisible
-				else
-					testicles = new ball_organ
-				testicles.organ_size = rand(ball_min, ball_max)
-				testicles.Insert(user, TRUE)
-			var/obj/item/organ/genitals/penis/penis = user.getorganslot(ORGAN_SLOT_PENIS)
-			if(!penis)
-				// The penis type shapes the body, so a hidden one keeps it; show_genitals only changes looks.
-				penis = new penis_organ
-				penis.length_cm = get_random_penis_length()
-				penis.organ_size = get_penis_visual_size(penis.length_cm)
-				penis.Insert(user, TRUE)
 	if(iscarbon(user))
 		var/mob/living/carbon/carbon_user = user
 		carbon_user.update_body_parts()

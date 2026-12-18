@@ -180,9 +180,14 @@
 
 /turf/proc/return_temperature()
 	var/ambient_temperature = SSParticleWeather.selected_forecast.current_ambient_temperature
-	if(SSParticleWeather.runningWeather)
-		ambient_temperature += SSParticleWeather.runningWeather?.temperature_modification
-	if(ambient_temperature < 15 && (outdoor_effect?.weatherproof || !outdoor_effect))
+	//RMH EDITED START - weather that warms the air stays outside; the cold is handled just below
+	var/sheltered = outdoor_effect?.weatherproof || !outdoor_effect
+	if(SSParticleWeather.runningWeather?.running)
+		var/weather_shift = SSParticleWeather.runningWeather.temperature_modification
+		if(weather_shift < 0 || !sheltered)
+			ambient_temperature += weather_shift
+	//RMH EDITED END
+	if(ambient_temperature < 15 && sheltered) //RMH EDITED
 		if(ambient_temperature < 0)
 			ambient_temperature = 0
 		ambient_temperature += 10

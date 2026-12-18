@@ -400,6 +400,7 @@
 /turf/open/floor/ruinedwood/spiral,
 /area/indoors)
 "bp" = (
+/obj/structure/resurrection_rune/antag,
 /turf/open/floor/hay,
 /area/indoors/cave/rmh_cave/gnolls)
 "bq" = (
@@ -12181,9 +12182,7 @@
 /turf/open/floor/ruinedwood/chevron,
 /area/indoors)
 "Uw" = (
-/obj/structure/giantfur{
-	pixel_x = -16
-	},
+/obj/structure/giantfur,
 /turf/open/floor/herringbone,
 /area/indoors/town/rmh/manor)
 "Uy" = (

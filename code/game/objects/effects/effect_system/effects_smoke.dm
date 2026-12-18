@@ -153,8 +153,8 @@
 	if(..())
 		if(!istype(M.wear_mask, /obj/item/clothing/face/phys/plaguebearer))
 			M.adjustToxLoss(5)
-			M.add_nausea(5)
-			M.reagents.add_reagent(/datum/reagent/miasmagas, 1)
+			M.adjust_stamina(20) //RMH EDITED - positive drains stamina
+			M.add_nausea(5) //RMH EDITED
 			M.emote("cough")
 			if(prob(5))
 				to_chat(M, span_warning("You feel numbness spreading through your body..."))

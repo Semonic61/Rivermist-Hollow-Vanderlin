@@ -88,6 +88,9 @@
 		/datum/action/cooldown/spell/sacred_flame,
 		/datum/action/cooldown/spell/undirected/divine_strike,
 		/datum/action/cooldown/spell/pointed/silence,
+		/datum/action/cooldown/spell/undirected/succubus_consecrate_refuge,
+		/datum/action/cooldown/spell/succubus_deliverance,
+		/datum/action/cooldown/spell/succubus_seal_rift,
 	)
 
 /datum/job/moon_priest/after_spawn(mob/living/carbon/human/spawned, client/player_client)

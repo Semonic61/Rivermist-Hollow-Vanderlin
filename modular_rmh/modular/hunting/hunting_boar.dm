@@ -142,6 +142,8 @@
 // Target-finding is simple_find_target rather than aggro_find_target: the latter only looks once
 // something has already provoked the mob, which left the boar waiting to be hit first.
 /datum/ai_controller/boar
+	horny_pref_family_flag = HORNY_MOB_TYPE_BEASTS
+	horny_profile_type = /datum/horny_family_profile/beasts/boar
 	movement_delay = 0.5 SECONDS
 	ai_movement = /datum/ai_movement/hybrid_pathing
 	idle_behavior = /datum/idle_behavior/idle_random_walk
@@ -151,6 +153,9 @@
 	)
 	planning_subtrees = list(
 		/datum/ai_planning_subtree/simple_find_target,
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
+		/datum/ai_planning_subtree/simple_find_horny,
+		/datum/ai_planning_subtree/horny,
 		// Charge is planned before melee, and on continue_planning so it does not starve it.
 		// basic_melee_attack_subtree returns SUBTREE_RETURN_FINISH_PLANNING the moment it has a
 		// target, so anything queued after it never gets reached at all.

@@ -100,8 +100,8 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/head/helmet/otavan
-	name = "Amnian helmet"
-	desc = "A helmet of Amnian make, similar in structure to an Aonic armet but fitted with an angular klappvisier."
+	name = "Darkholdian helmet"
+	desc = "A helmet of Darkholdian make, similar in structure to an Aonic armet but fitted with an angular klappvisier."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null
@@ -135,7 +135,7 @@
 
 /obj/item/clothing/head/helmet/bascinet/antler
 	name = "warden's helmet"
-	desc = "A beastly snouted armet with the large horns of an elder saiga protruding from it. Residents of Rivermist Hollow know not to fear such a sight in the wilds, for they are exclusively associated with the Duskmarian wardens."
+	desc = "A beastly snouted armet with the large horns of an elder antelope protruding from it. Residents of Rivermist Hollow know not to fear such a sight in the wilds, for they are exclusively associated with the Duskmarian wardens."
 	icon = 'modular_azurepeak/icons/clothing/special/warden.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/special/onmob/warden64.dmi'
 	sleeved = null
@@ -322,7 +322,7 @@
 
 /obj/item/clothing/head/helmet/kettle/paalloy
 	name = "ancient kettle helmet"
-	desc = "A polished gilbranze helmet which protects the top and sides of the head. Shar's glare musn't be interceded, when matters of unholy war are at hand. Undead ballistaemen practice a curious method of tying dyed cloth around its rim; can they, too, think and associate?"
+	desc = "A polished gilt-bronze helmet which protects the top and sides of the head. Shar's glare musn't be interceded, when matters of unholy war are at hand. Undead ballistaemen practice a curious method of tying dyed cloth around its rim; can they, too, think and associate?"
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null
@@ -367,6 +367,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/head/helmet/sallet/visored
+	abstract_type = /obj/item/clothing/head/helmet/sallet/visored
 	name = "visored sallet"
 	desc = "A steel 'sallet'-styled helmet with an adjustable visor. Away with you, vile beggar!"
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
@@ -399,7 +400,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/head/helmet/skullcap/steel
-	name = "skull cap"
+	name = "steel skull cap"
 	desc = "A steel helmet which covers the top of the head."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
@@ -556,18 +557,10 @@
 	icon_state = "skullmet_goat"
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
-/obj/item/clothing/head/helmet/sallet/warden/rat
-	name = "warden's rouskull helm"
-	desc = "The large, intimidating skull of the rare giant rous, plated with steel on its inner side and given padding - paired together with a steel maille mask and worn with a linen shroud. Such trophies are associated with life-long sewer dwellers and their descendants."
-	icon = 'modular_azurepeak/icons/clothing/special/warden.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/special/onmob/warden.dmi'
-	sleeved = null
-	icon_state = "skullmet_rat"
-	misc_flags = CRAFTING_TEST_EXCLUDE
-
 /obj/item/clothing/head/helmet/sallet/warden/wolf
-	name = "warden's volfskull helm"
-	desc = "The large, intimidating skull of an elusive white volf, plated with steel on its inner side and given padding - paired together with a steel maille mask and worn with a linen shroud. Such trophies are associated with life-long game wardens and their descendants."
+	abstract_type = /obj/item/clothing/head/helmet/sallet/warden/wolf
+	name = "warden's wolfskull helm"
+	desc = "The large, intimidating skull of an elusive white wolf, plated with steel on its inner side and given padding - paired together with a steel maille mask and worn with a linen shroud. Such trophies are associated with life-long game wardens and their descendants."
 	icon = 'modular_azurepeak/icons/clothing/special/warden.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/special/onmob/warden.dmi'
 	sleeved = null

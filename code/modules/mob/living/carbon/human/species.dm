@@ -401,7 +401,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 	var/message = speech_args[SPEECH_MESSAGE]
 	var/language = speech_args[SPEECH_LANGUAGE]
 
-	if(message)
+	if(message && GLOB.speech_autocorrect_enabled)
 		var/list/accent_words = strings("accents/spellcheck.json", "spellcheck")
 		var/mob/living/carbon/human/H
 		if(ismob(source))
@@ -437,7 +437,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		var/list/species_accent
 		var/special_accent = FALSE
 
-		if(ismob(source))
+		if(GLOB.speech_accents_enabled && ismob(source))
 			human = source
 			var/nativelang = human.dna.species.native_language
 			species_accent = human.dna.species.accent_language
@@ -1054,6 +1054,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			C.attributes?.subtract_sheet(female_sheet)
 
 /datum/species/proc/on_gender_update(mob/living/carbon/human/C, old_gender)
+	SEND_SIGNAL(C, COMSIG_HUMAN_GENDER_UPDATED, old_gender)
 	if(!applies_attribute_sheets(C))
 		return
 	var/datum/attribute_holder/sheet/male_sheet = get_gender_attribute_sheet(MALE)
@@ -1079,6 +1080,10 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 
 	if(applies_attribute_sheets(C))
 		remove_attribute_sheets(C)
+
+	if(!HAS_TRAIT(C, TRAIT_IDENTITY_SHIFTING))
+		for(var/stat_key in list(STATKEY_STR, STATKEY_PER, STATKEY_INT, STATKEY_CON, STATKEY_END, STATKEY_SPD, STATKEY_LCK))
+			C.remove_stat_modifier("species_permanent_[stat_key]")
 
 	if(inherent_factions)
 		for(var/i in inherent_factions)
@@ -1367,7 +1372,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 				return FALSE
 			return equip_delay_self_check(I, H, bypass_equip_delay_self)
 		if(ITEM_SLOT_RING)
-			if(H.wear_ring)
+			if(!H.get_free_ring_index())
 				return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_RING) )
 				return FALSE
@@ -2105,7 +2110,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 
 	var/armor_block = H.run_armor_check(selzone, I.damage_type, "", "", pen, damage = item_force, blade_dulling = user.used_intent.blade_class, used_weapon = I, attacker = user, used_intent = user.used_intent)
 	var/weakness = H.check_weakness(I, user)
-	var/actual_damage = apply_damage(item_force * weakness, I.damtype, def_zone, armor_block, H, skip_dtype = TRUE)
+	var/actual_damage = apply_damage(item_force * weakness, I.damtype, def_zone, armor_block, H, skip_dtype = TRUE, artifact_attacker = user)
 
 	if(!actual_damage)
 		nodmg = TRUE
@@ -2113,7 +2118,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		if(armor_block >= item_force)
 			armor_trauma = H.get_armor_trauma(I, user, item_force, affecting)
 		if(armor_trauma)
-			var/actual_trauma = apply_damage(armor_trauma, BRUTE, def_zone, 0, H, skip_dtype = TRUE)
+			var/actual_trauma = apply_damage(armor_trauma, BRUTE, def_zone, 0, H, skip_dtype = TRUE, artifact_attacker = user)
 			if(actual_trauma)
 				affecting.bodypart_attacked_by(BCLASS_BLUNT, actual_trauma, user, selzone, crit_message = TRUE, incoming_germ = I.germ_level, pre_applied = TRUE, allow_minor_injury = TRUE)
 				H.next_attack_msg += " <span class='warning'>Armor stops the weapon, but the impact bruises through.</span>"
@@ -2208,10 +2213,11 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			H.forcesay(GLOB.hit_appends)	//forcesay checks stat already.
 	return TRUE
 
-/datum/species/proc/apply_damage(damage, damagetype = BRUTE, def_zone = null, blocked, mob/living/carbon/human/H, forced = FALSE, spread_damage = FALSE, flashes = TRUE, damage_type, skip_dtype, can_crit = TRUE)
+/datum/species/proc/apply_damage(damage, damagetype = BRUTE, def_zone = null, blocked, mob/living/carbon/human/H, forced = FALSE, spread_damage = FALSE, flashes = TRUE, damage_type, skip_dtype, can_crit = TRUE, mob/living/artifact_attacker)
 	SEND_SIGNAL(H, COMSIG_MOB_APPLY_DAMAGE, damage, damagetype, def_zone)
 	var/hit_percent = 1
 	damage = max(damage - (blocked),0)
+	damage = H.artifact_adjust_incoming_damage(damage, damagetype, forced, artifact_attacker) // Rivermist artifact mitigation.
 	hit_percent = (hit_percent * (100-H.physiology.damage_resistance))/100
 	if(!damage || (!forced && hit_percent <= 0))
 		return 0
@@ -2324,6 +2330,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		return
 	var/turf/T = get_turf(H)
 	var/loc_temp = T ? T.return_temperature() : AMBIENT_COMFORT_MIN + 5 // Default to comfortable
+	loc_temp = H.get_felt_temperature(loc_temp, T) //RMH EDITED
 
 	// Only start affecting body temperature outside comfort zone
 	var/should_affect_body_temp = FALSE
@@ -2341,12 +2348,15 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			var/thermal_protection = calculate_thermal_protection(H, loc_temp)
 			var/temp_change = calculate_temperature_change(H, loc_temp, thermal_protection, natural_adjustment)
 			H.adjust_bodytemperature(temp_change)
+			H.bodytemperature_trend = temp_change //RMH EDITED
 		else
 			// Just natural regulation in comfort zone
 			H.adjust_bodytemperature(natural_adjustment)
+			H.bodytemperature_trend = natural_adjustment //RMH EDITED
 
 	// Apply temperature damage and effects
 	handle_temperature_effects(H)
+	H.handle_temperature_exposure() //RMH EDITED
 
 /datum/species/proc/calculate_thermal_protection(mob/living/carbon/human/H, loc_temp)
 	if(loc_temp < H.bodytemperature)
@@ -2395,6 +2405,10 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		H.remove_movespeed_modifier(MOVESPEED_ID_COLD)
 		var/burn_damage = calculate_heat_damage(H, heat_excess)
 		debuff_level = calculate_heat_debuff_level(heat_excess)
+		//RMH EDITED START
+		if(!H.on_fire && !H.can_take_environment_temperature_damage())
+			burn_damage = 0
+		//RMH EDITED END
 		// Apply damage
 		if(burn_damage > 0)
 			var/final_damage = CLAMP(burn_damage * H.physiology.heat_mod, 0, CONFIG_GET(number/per_tick/max_fire_damage))
@@ -2415,7 +2429,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		var/cold_damage = calculate_cold_damage(cold_deficit)
 		debuff_level = calculate_cold_debuff_level(cold_deficit)
 		// Apply damage
-		if(cold_damage > 0)
+		if(cold_damage > 0 && H.can_take_environment_temperature_damage()) //RMH EDITED
 			INVOKE_ASYNC(H, PROC_REF(apply_damage), cold_damage * H.physiology.cold_mod, BURN, flashes = FALSE)
 		// Apply building cold debuffs
 		apply_cold_debuffs(H, debuff_level, cold_deficit)

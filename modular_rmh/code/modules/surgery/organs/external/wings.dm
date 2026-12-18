@@ -6,7 +6,7 @@
 	flight_time = 20 SECONDS
 
 /obj/item/organ/wings/flight/seelie
-	name = "seelie wings"
+	name = "pixie wings"
 	desc = "A delicate set of shimmering faerie wings."
 	w_class = WEIGHT_CLASS_TINY
 	dropshrink = 0.35

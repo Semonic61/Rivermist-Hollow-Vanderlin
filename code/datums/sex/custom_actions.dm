@@ -151,6 +151,23 @@ GLOBAL_LIST_INIT(sex_custom_action_templates, build_sex_custom_action_templates(
 			continue
 		.[template.template_id] = template
 
+/// Sound choices for custom actions, saved value to editor label, in picker order.
+GLOBAL_LIST_INIT(sex_custom_sound_kinds, list(
+	"default" = "Default",
+	"none" = "None",
+	"suck" = "Suck",
+	"slurp" = "Slurp",
+	"kiss" = "Kiss",
+	"lick" = "Lick",
+	"gag" = "Gag",
+	"slap" = "Slap",
+	"clap" = "Clap",
+	"rub" = "Rub",
+	"grind" = "Grind",
+	"breasts" = "Breasts",
+	"insert" = "Insert",
+))
+
 /datum/sex_custom_action_data
 	var/id = null
 	var/template_id = null
@@ -178,6 +195,8 @@ GLOBAL_LIST_INIT(sex_custom_action_templates, build_sex_custom_action_templates(
 	var/message_climax_passive = null
 	var/active_climax_location = null
 	var/passive_climax_location = null
+	/// Key in GLOB.sex_custom_sound_kinds.
+	var/sound_kind = "default"
 	var/created = null
 	var/last_modified = null
 
@@ -209,6 +228,7 @@ GLOBAL_LIST_INIT(sex_custom_action_templates, build_sex_custom_action_templates(
 	copy.message_climax_passive = message_climax_passive
 	copy.active_climax_location = active_climax_location
 	copy.passive_climax_location = passive_climax_location
+	copy.sound_kind = sound_kind
 	copy.created = created
 	copy.last_modified = last_modified
 	return copy
@@ -244,6 +264,7 @@ GLOBAL_LIST_INIT(sex_custom_action_templates, build_sex_custom_action_templates(
 	message_climax_passive = normalize_custom_action_text(message_climax_passive)
 	active_climax_location = sanitize_custom_climax_location(active_climax_location)
 	passive_climax_location = sanitize_custom_climax_location(passive_climax_location)
+	sound_kind = sanitize_custom_sound_kind(sound_kind)
 
 /datum/sex_custom_action_data/proc/export_to_save()
 	normalize()
@@ -274,6 +295,7 @@ GLOBAL_LIST_INIT(sex_custom_action_templates, build_sex_custom_action_templates(
 		"message_climax_passive" = message_climax_passive,
 		"active_climax_location" = active_climax_location,
 		"passive_climax_location" = passive_climax_location,
+		"sound_kind" = sound_kind,
 		"created" = created,
 		"last_modified" = last_modified,
 	)
@@ -307,6 +329,7 @@ GLOBAL_LIST_INIT(sex_custom_action_templates, build_sex_custom_action_templates(
 	message_climax_passive = data["message_climax_passive"]
 	active_climax_location = data["active_climax_location"]
 	passive_climax_location = data["passive_climax_location"]
+	sound_kind = data["sound_kind"]
 	created = data["created"]
 	last_modified = data["last_modified"]
 	normalize()
@@ -344,6 +367,12 @@ GLOBAL_LIST_INIT(sex_custom_action_templates, build_sex_custom_action_templates(
 		if(ORGASM_LOCATION_INTO, ORGASM_LOCATION_ONTO, ORGASM_LOCATION_ORAL, ORGASM_LOCATION_SELF)
 			return "[location]"
 	return null
+
+/// The saved sound choice when it is a known one, "default" for anything else, missing included.
+/proc/sanitize_custom_sound_kind(kind)
+	if(istext(kind) && (kind in GLOB.sex_custom_sound_kinds))
+		return kind
+	return "default"
 
 /proc/get_custom_sex_scope_label(scope)
 	switch(scope)
@@ -470,6 +499,7 @@ GLOBAL_LIST_INIT(sex_custom_action_templates, build_sex_custom_action_templates(
 	var/message_climax_passive = null
 	var/active_climax_location = null
 	var/passive_climax_location = null
+	var/sound_kind = "default"
 
 /datum/sex_action/custom/New(datum/sex_custom_action_data/source_data)
 	. = ..()
@@ -506,6 +536,7 @@ GLOBAL_LIST_INIT(sex_custom_action_templates, build_sex_custom_action_templates(
 	message_climax_passive = custom_data.message_climax_passive
 	active_climax_location = custom_data.active_climax_location
 	passive_climax_location = custom_data.passive_climax_location
+	sound_kind = custom_data.sound_kind
 	user_menu_zone_mask = get_custom_sex_part_filter_mask(required_user_part)
 	target_menu_zone_mask = get_custom_sex_part_filter_mask(required_target_part)
 
@@ -612,9 +643,9 @@ GLOBAL_LIST_INIT(sex_custom_action_templates, build_sex_custom_action_templates(
 	var/message = must_flip ? message_climax_passive : message_climax_active
 	var/location = must_flip ? passive_climax_location : active_climax_location
 	if(message)
-		user.visible_message(span_love(get_custom_message(message, user, target, "[user] climaxes!")))
+		user.visible_message(span_love_climax(get_custom_message(message, user, target, "[user] climaxes!")))
 	else
-		user.visible_message(span_love(build_default_custom_climax_message(user, target, location)))
+		user.visible_message(span_love_climax(build_default_custom_climax_message(user, target, location)))
 	return location
 
 /datum/sex_action/custom/lock_sex_object(mob/living/user, mob/living/target)
@@ -776,11 +807,129 @@ GLOBAL_LIST_INIT(sex_custom_action_templates, build_sex_custom_action_templates(
 	return "[user] climaxes!"
 
 /datum/sex_action/custom/proc/play_custom_feedback(mob/living/user, mob/living/target)
-	if(required_user_part == SEX_CUSTOM_PART_MOUTH)
-		user.make_sucking_noise()
-		return
-	if(required_user_part == SEX_CUSTOM_PART_HANDS)
-		playsound(user, 'sound/misc/mat/fingering.ogg', 30, TRUE, -2, ignore_walls = FALSE)
+	play_custom_sound(user, target)
+	if(required_user_part == SEX_CUSTOM_PART_MOUTH || required_user_part == SEX_CUSTOM_PART_HANDS)
 		return
 	if((required_user_part in list(SEX_CUSTOM_PART_PENIS, SEX_CUSTOM_PART_THIGHS, SEX_CUSTOM_PART_BODY)) || (required_target_part in list(SEX_CUSTOM_PART_MOUTH, SEX_CUSTOM_PART_VAGINA, SEX_CUSTOM_PART_ANUS, SEX_CUSTOM_PART_ANY_GENITALS)))
 		do_thrust_animate(user, target)
+
+/// Plays one clip for this tick from the chosen set, or the acting part's default; returns the clip or null.
+/datum/sex_action/custom/proc/play_custom_sound(mob/living/user, mob/living/target)
+	if(!target)
+		target = user
+	var/kind = sound_kind
+	if(kind == "default")
+		kind = get_default_custom_sound_kind(target)
+	var/clip
+	var/vol = 30
+	switch(kind)
+		if("suck", "slurp", "kiss", "lick")
+			var/mob/living/mouth_owner = get_custom_mouth_owner(user, target)
+			return mouth_owner.make_mouth_noise(kind)
+		if("gag")
+			var/mob/living/mouth_owner = get_custom_mouth_owner(user, target)
+			return mouth_owner.make_mouth_noise(force >= SEX_FORCE_HIGH ? "gag" : "gluck")
+		if("slap")
+			clip = get_slap_sound("spank")
+			vol = 50
+		if("clap")
+			clip = get_force_sound()
+			vol = null
+		if("rub")
+			clip = get_custom_rub_sound(target, required_target_part)
+		if("grind")
+			clip = get_rub_sound("grind", target)
+		if("breasts")
+			var/mob/living/breasts_owner = (required_user_part == SEX_CUSTOM_PART_BREASTS && required_target_part != SEX_CUSTOM_PART_BREASTS) ? user : target
+			clip = get_rub_sound("boob", breasts_owner)
+			vol = 25
+		if("insert")
+			clip = get_custom_insert_sound(user, target)
+			vol = 40
+		if("skin")
+			clip = get_rub_sound("skin", target)
+			vol = 25
+		if("thigh")
+			clip = get_rub_sound("thigh", target)
+			vol = 25
+	if(!clip)
+		return null
+	playsound(target, clip, get_sound_volume(user, vol), TRUE, -2, ignore_walls = FALSE)
+	return clip
+
+/// Sound set picked by the acting part when the action keeps the default choice.
+/datum/sex_action/custom/proc/get_default_custom_sound_kind(mob/living/target)
+	switch(required_user_part)
+		if(SEX_CUSTOM_PART_MOUTH)
+			return "suck"
+		if(SEX_CUSTOM_PART_HANDS)
+			return "rub"
+		if(SEX_CUSTOM_PART_PENIS)
+			return "clap"
+		if(SEX_CUSTOM_PART_BREASTS)
+			return "breasts"
+		if(SEX_CUSTOM_PART_THIGHS)
+			return "thigh"
+		if(SEX_CUSTOM_PART_FEET)
+			return custom_part_is_wet(target, required_target_part) ? "thigh" : "skin"
+		if(SEX_CUSTOM_PART_VAGINA, SEX_CUSTOM_PART_ANUS, SEX_CUSTOM_PART_ANY_GENITALS)
+			return required_target_part == SEX_CUSTOM_PART_PENIS ? "clap" : "grind"
+		if(SEX_CUSTOM_PART_TESTICLES)
+			return "grind"
+		if(SEX_CUSTOM_PART_BODY)
+			return "skin"
+	return "none"
+
+/// The mouth that makes mouth sounds: the receiving one only when the acting part is not a mouth.
+/datum/sex_action/custom/proc/get_custom_mouth_owner(mob/living/user, mob/living/target)
+	if(required_user_part != SEX_CUSTOM_PART_MOUTH && required_target_part == SEX_CUSTOM_PART_MOUTH)
+		return target
+	return user
+
+/// TRUE when [owner]'s [part] is slick: holes by their lube, anything else by a fluid coat.
+/datum/sex_action/custom/proc/custom_part_is_wet(mob/living/owner, part)
+	switch(part)
+		if(SEX_CUSTOM_PART_VAGINA)
+			return is_hole_slick(owner, ORGAN_SLOT_VAGINA)
+		if(SEX_CUSTOM_PART_ANUS)
+			return is_hole_slick(owner, ORGAN_SLOT_ANUS)
+		if(SEX_CUSTOM_PART_ANY_GENITALS)
+			if(is_hole_slick(owner, ORGAN_SLOT_VAGINA) || is_hole_slick(owner, ORGAN_SLOT_ANUS))
+				return TRUE
+	return groin_is_coated(owner)
+
+/// A wet or dry rub on [owner]'s [part]: fingering for holes, stroking for a cock, skin otherwise.
+/datum/sex_action/custom/proc/get_custom_rub_sound(mob/living/owner, part)
+	if(part == SEX_CUSTOM_PART_ANY_GENITALS)
+		if(owner.has_vagina())
+			part = SEX_CUSTOM_PART_VAGINA
+		else if(owner.has_penis())
+			part = SEX_CUSTOM_PART_PENIS
+		else
+			part = SEX_CUSTOM_PART_ANUS
+	switch(part)
+		if(SEX_CUSTOM_PART_VAGINA)
+			return get_rub_sound("finger", owner, ORGAN_SLOT_VAGINA)
+		if(SEX_CUSTOM_PART_ANUS)
+			return get_rub_sound("finger", owner, ORGAN_SLOT_ANUS)
+		if(SEX_CUSTOM_PART_PENIS)
+			return get_rub_sound("fap", owner)
+	return get_rub_sound(groin_is_coated(owner) ? "handjob" : "skin", owner)
+
+/// The insert sound of the hole taking part, by its lube and stretch; the plain insert clip without one.
+/datum/sex_action/custom/proc/get_custom_insert_sound(mob/living/user, mob/living/target)
+	var/mob/living/owner = target
+	var/part = required_target_part
+	if(!(part in list(SEX_CUSTOM_PART_VAGINA, SEX_CUSTOM_PART_ANUS, SEX_CUSTOM_PART_ANY_GENITALS)) && (required_user_part in list(SEX_CUSTOM_PART_VAGINA, SEX_CUSTOM_PART_ANUS)))
+		owner = user
+		part = required_user_part
+	var/slot = ORGAN_SLOT_VAGINA
+	if(part == SEX_CUSTOM_PART_ANUS || (part != SEX_CUSTOM_PART_VAGINA && !owner.has_vagina()))
+		slot = ORGAN_SLOT_ANUS
+	var/obj/item/organ/genitals/filling_organ/hole = owner.getorganslot(slot)
+	if(istype(hole))
+		var/datum/orifice/opening = hole.get_orifice(FALSE)
+		var/clip = opening?.get_passage_sound("insert")
+		if(clip)
+			return clip
+	return pick('sound/misc/mat/insert (1).ogg', 'sound/misc/mat/insert (2).ogg')

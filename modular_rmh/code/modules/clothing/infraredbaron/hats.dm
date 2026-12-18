@@ -1,6 +1,10 @@
 //----------------- INFAREDBARON/HATS.DM ---------------------
+// Path-only bases for the items below, not items themselves.
 /obj/item/clothing/head/roguetown
-	misc_flags = CRAFTING_TEST_EXCLUDE
+	abstract_type = /obj/item/clothing/head/roguetown
+
+/obj/item/clothing/head/roguetown/helmet
+	abstract_type = /obj/item/clothing/head/roguetown/helmet
 
 /obj/item/clothing/head/roguetown/helmet/guildguard
 	name = "guild guard helm"
@@ -29,3 +33,18 @@
 	icon_state = "duchess_hood"
 	item_state = "duchess_hood"
 	flags_inv = HIDEEARS|HIDEFACE|HIDEHAIR|HIDEFACIALHAIR
+
+// Recipes
+
+/datum/anvil_recipe/armor/steel/guildguard_helm
+	name = "Guild Guard Helm"
+	recipe_name = "a guild guard helm"
+	created_item = /obj/item/clothing/head/roguetown/helmet/guildguard
+
+/datum/repeatable_crafting_recipe/sewing/weaving/duchess_hood
+	name = "duchess' veil"
+	output = /obj/item/clothing/head/roguetown/duchess_hood
+	requirements = list(/obj/item/natural/cloth = 1,
+				/obj/item/natural/silk = 2)
+	craftdiff = 4
+	category = "Hat"

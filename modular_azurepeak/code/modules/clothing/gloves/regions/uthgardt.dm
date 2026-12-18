@@ -19,7 +19,7 @@
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/gloves.dmi'
 	icon_state = "gronnfurgloves"
 	item_state = "gronnfurgloves"
-	unarmed_bonus = 6
+	unarmed_bonus = 1.2
 	max_integrity = ARMOR_INT_SIDE_HARDLEATHER
 	color = "#ffffff"
 	dyeable = TRUE

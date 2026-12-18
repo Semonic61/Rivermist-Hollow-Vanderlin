@@ -1,3 +1,8 @@
+/// How dark the knockout vignette gets (0 to 1), and how long it takes to fade in and out.
+#define DEFEAT_SCREEN_STRENGTH 0.6
+#define DEFEAT_SCREEN_FADE_IN (2 SECONDS)
+#define DEFEAT_SCREEN_FADE_OUT (3 SECONDS)
+
 /datum/status_effect/defeat_knockout
 	id = "defeat_knockout"
 	tick_interval = DEFEAT_FALLBACK_CHECK_INTERVAL
@@ -38,7 +43,7 @@
 	owner.cmode = FALSE
 	// Severity is required: overlay_fullscreen builds the icon_state as "[base][severity]", and only the
 	// numbered "oxydamageoverlay[4-10]" states exist. 8 = heavy tunnel vision, see only right around you.
-	owner.overlay_fullscreen("defeat", /atom/movable/screen/fullscreen/defeat, 8)
+	owner.fade_fullscreen("defeat", /atom/movable/screen/fullscreen/defeat, DEFEAT_SCREEN_STRENGTH, DEFEAT_SCREEN_FADE_IN, 8)
 	var/reason = owner.last_defeat_snapshot?.reason
 	var/horny_defeat = reason == DEFEAT_REASON_HORNY
 	// Every defeat track reads differently at the moment of collapse - players kept mistaking a
@@ -47,9 +52,8 @@
 	// can still tell the near-death sub-causes apart.
 	var/list/collapse_texts = defeat_collapse_texts(reason)
 	if(horny_defeat)
-		// A horny defeat reads differently: the dark vignette stays, but the pink arousal wash (the
-		// existing "lovehud" overlay) floods over it, so it never looks like a plain beatdown.
-		owner.overlay_fullscreen("defeat_horny", /atom/movable/screen/fullscreen/love, 10)
+		// A horny defeat reads differently: the soft pink edge at full strength sits over the dark vignette.
+		owner.set_lewd_edge(FULLSCREEN_DEFEAT_HORNY, /atom/movable/screen/fullscreen/lewd/climax_edge, 1, LEWD_HAZE_FADE_TIME)
 		// The light case: a horny knockout wears off on its own after a short while (unless kidnapped).
 		self_recover_at = world.time + DEFEAT_HORNY_SELF_RECOVER_TIME
 		self_recover_timer = addtimer(CALLBACK(owner, TYPE_PROC_REF(/mob/living, defeat_horny_self_recover)), DEFEAT_HORNY_SELF_RECOVER_TIME, TIMER_STOPPABLE)
@@ -153,8 +157,8 @@
 	if(!owner || QDELETED(owner))
 		return
 	owner.reset_horny_defeat_progress()
-	owner.clear_fullscreen("defeat", FALSE)
-	owner.clear_fullscreen("defeat_horny")
+	owner.clear_fullscreen("defeat", DEFEAT_SCREEN_FADE_OUT)
+	owner.clear_fullscreen(FULLSCREEN_DEFEAT_HORNY)
 	to_chat(owner, span_notice("You can move again, but the defeat still clings to you."))
 	REMOVE_TRAIT(owner, TRAIT_NODEATH, TRAIT_STATUS_EFFECT(id))
 	REMOVE_TRAIT(owner, TRAIT_NOSOFTCRIT, TRAIT_STATUS_EFFECT(id))
@@ -189,6 +193,7 @@
 /// while players remain. Deliberately does NOT add TRAIT_NODEATH: a downed mob can still be finished off.
 /datum/status_effect/mob_horny_knockout
 	id = "mob_horny_knockout"
+	alert_type = null
 	duration = STATUS_EFFECT_PERMANENT
 	remove_on_fullheal = FALSE
 	var/cleanup_timer
@@ -792,3 +797,222 @@
 	icon_state = "debuff"
 	overlay_icon = 'modular_rmh/icons/hud/defeat_alerts.dmi'
 	overlay_state = "exhaustion"
+
+/// Horny mobs hunt or use this mob. Offers the "Give in" alert, and holds a give-in made on the spot.
+/datum/status_effect/horny_hunted
+	id = "horny_hunted"
+	duration = STATUS_EFFECT_PERMANENT
+	tick_interval = GIVE_IN_CHECK_INTERVAL
+	alert_type = null
+	remove_on_fullheal = FALSE
+	/// Weak refs to the mobs hunting this one now.
+	var/list/datum/weakref/hunter_refs = list()
+	/// Weak refs to the mobs that had their turn since this mob gave in.
+	var/list/datum/weakref/done_refs = list()
+	/// TRUE once this mob gave in to them on the spot.
+	var/given_in = FALSE
+	var/given_in_at = 0
+	/// Last time any hunter still wanted this mob.
+	var/last_hunted_at = 0
+	/// What giving in turned on, so only that is turned off again.
+	var/started_yield = FALSE
+	var/started_compliance = FALSE
+	var/choice_open = FALSE
+
+/datum/status_effect/horny_hunted/on_apply()
+	. = ..()
+	last_hunted_at = world.time
+
+/datum/status_effect/horny_hunted/on_remove()
+	if(given_in)
+		release_give_in(FALSE)
+	hunter_refs = null
+	done_refs = null
+	return ..()
+
+/datum/status_effect/horny_hunted/tick()
+	prune_hunters()
+	if(length(hunter_refs))
+		last_hunted_at = world.time
+	if(given_in)
+		if(!owner.surrendering || owner.stat == DEAD || owner.has_status_effect(/datum/status_effect/defeat_knockout) || owner.GetComponent(/datum/component/kidnap_captivity))
+			qdel(src)
+			return
+		if(world.time - last_hunted_at >= GIVE_IN_SETTLE_TIME || world.time - given_in_at >= GIVE_IN_MAX_TIME)
+			release_give_in(TRUE)
+			qdel(src)
+		return
+	if(!length(hunter_refs))
+		qdel(src)
+		return
+	update_alert()
+
+/// TRUE while this hunter is on a hunt for the owner.
+/datum/status_effect/horny_hunted/proc/still_hunting(mob/living/hunter)
+	if(QDELETED(hunter) || hunter.stat == DEAD || !hunter.ai_controller)
+		return FALSE
+	var/datum/ai_controller/controller = hunter.ai_controller
+	return controller.blackboard[BB_BASIC_MOB_CURRENT_HORNY_TARGET] == owner && !isnull(controller.blackboard[BB_HORNY_TIME_START])
+
+/datum/status_effect/horny_hunted/proc/add_hunter(mob/living/hunter)
+	if(!istype(hunter) || hunter == owner)
+		return
+	hunter_refs |= WEAKREF(hunter)
+	last_hunted_at = world.time
+	update_alert()
+
+/// A hunt on the owner ended. With no hunters left and no give-in, the alert goes.
+/datum/status_effect/horny_hunted/proc/hunt_ended(mob/living/hunter)
+	var/datum/weakref/hunter_ref = WEAKREF(hunter)
+	hunter_refs -= hunter_ref
+	if(given_in)
+		done_refs |= hunter_ref
+		return
+	prune_hunters()
+	if(!length(hunter_refs))
+		qdel(src)
+		return
+	update_alert()
+
+/// Drops hunters that are gone or no longer after the owner.
+/datum/status_effect/horny_hunted/proc/prune_hunters()
+	for(var/datum/weakref/hunter_ref as anything in hunter_refs.Copy())
+		if(still_hunting(hunter_ref.resolve()))
+			continue
+		hunter_refs -= hunter_ref
+		if(given_in)
+			done_refs |= hunter_ref
+
+/datum/status_effect/horny_hunted/proc/had_turn(mob/living/hunter)
+	return hunter && (WEAKREF(hunter) in done_refs)
+
+/datum/status_effect/horny_hunted/proc/get_hunters()
+	var/list/hunters = list()
+	for(var/datum/weakref/hunter_ref as anything in hunter_refs)
+		var/mob/living/hunter = hunter_ref.resolve()
+		if(still_hunting(hunter))
+			hunters += hunter
+	return hunters
+
+/// The first hunter that would carry the owner off once spent.
+/datum/status_effect/horny_hunted/proc/find_taker()
+	for(var/mob/living/hunter as anything in get_hunters())
+		if(hunter.can_take_given_in_victim())
+			return hunter
+	return null
+
+/// The alert shows while someone hunts the owner, before any defeat, captivity or give-in.
+/datum/status_effect/horny_hunted/proc/should_offer()
+	if(given_in || !length(hunter_refs) || owner.stat >= UNCONSCIOUS)
+		return FALSE
+	if(owner.has_status_effect(/datum/status_effect/defeat_knockout) || owner.GetComponent(/datum/component/kidnap_captivity))
+		return FALSE
+	return TRUE
+
+/datum/status_effect/horny_hunted/proc/update_alert()
+	if(should_offer())
+		if(!linked_alert)
+			var/atom/movable/screen/alert/status_effect/give_in/alert = owner.throw_alert(id, /atom/movable/screen/alert/status_effect/give_in)
+			if(alert)
+				alert.attached_effect = src
+				linked_alert = alert
+		return
+	if(linked_alert)
+		linked_alert = null
+		owner.clear_alert(id)
+
+/// The plain-text choice behind the alert. Sleeps on the dialog.
+/datum/status_effect/horny_hunted/proc/offer_choice()
+	var/mob/living/victim = owner
+	if(choice_open || !victim?.client || !should_offer())
+		return FALSE
+	var/can_take = find_taker() && victim.horny_defeat_is_eligible()
+	var/list/choices = list()
+	var/list/lines = list()
+	if(can_take)
+		choices += GIVE_IN_CHOICE_TAKE
+		lines += "Let them take me away: you fall as if spent, and they carry you off to their lair or bind you close by. The usual captivity choices follow."
+	choices += GIVE_IN_CHOICE_HERE
+	lines += "Give in to them here: you yield and stop resisting. Each of them has you once, then they leave. No defeat, and no one carries you off."
+	choices += GIVE_IN_CHOICE_NOT_YET
+	lines += "Not yet: keep fighting. This choice stays open while they want you."
+	choice_open = TRUE
+	var/choice = tgui_alert(victim, "They want you, and you could stop fighting.\n\n[lines.Join("\n\n")]", "Give in", choices)
+	if(QDELETED(src))
+		if(!QDELETED(victim) && (choice == GIVE_IN_CHOICE_TAKE || choice == GIVE_IN_CHOICE_HERE))
+			to_chat(victim, span_notice("They have lost interest in you."))
+		return FALSE
+	choice_open = FALSE
+	if(QDELETED(victim) || owner != victim || !should_offer())
+		return FALSE
+	switch(choice)
+		if(GIVE_IN_CHOICE_TAKE)
+			var/mob/living/taker = find_taker()
+			if(!taker || !victim.horny_defeat_is_eligible())
+				to_chat(victim, span_warning("None of them would carry you off now."))
+				return FALSE
+			return victim.give_in_to_be_taken(taker)
+		if(GIVE_IN_CHOICE_HERE)
+			return give_in_here()
+	return FALSE
+
+/// Yields and turns compliant; each hunter has the owner once, with no defeat and no kidnap.
+/datum/status_effect/horny_hunted/proc/give_in_here()
+	var/mob/living/victim = owner
+	if(given_in || !victim)
+		return FALSE
+	var/list/hunters = get_hunters()
+	var/mob/living/hunter = length(hunters) ? hunters[1] : null
+	given_in = TRUE
+	given_in_at = world.time
+	last_hunted_at = world.time
+	update_alert()
+	if(!victim.surrendering)
+		started_yield = victim.surrender()
+	if(!victim.is_compliant())
+		started_compliance = victim.set_compliance(TRUE)
+	to_chat(victim, span_warning("You stop fighting and give in to them. Each of them has you once, then they leave you be."))
+	victim.show_surrender_line(get_defeat_surrender_line(hunter?.get_surrender_profile_type()))
+	return TRUE
+
+/// Undoes what giving in turned on. Hunters that left on their own grant a short grace.
+/datum/status_effect/horny_hunted/proc/release_give_in(they_left)
+	var/mob/living/victim = owner
+	given_in = FALSE
+	if(QDELETED(victim))
+		return
+	if(started_yield && victim.surrendering)
+		victim.rescind_surrender()
+	if(started_compliance && victim.is_compliant() && !victim.is_compliance_locked())
+		victim.set_compliance(FALSE)
+		to_chat(victim, span_notice("You will resist grabs, ties and strips again."))
+	started_yield = FALSE
+	started_compliance = FALSE
+	victim.reset_horny_defeat_progress()
+	if(they_left)
+		victim.grant_kidnap_release_grace()
+		to_chat(victim, span_notice("They have had their fill and leave you be."))
+
+/atom/movable/screen/alert/status_effect/give_in
+	name = "Give in"
+	desc = "They want you. Click to stop fighting: let them take you away, or give in to them here."
+	icon_state = "status"
+	overlay_icon = 'modular_rmh/icons/hud/give_in_alert.dmi'
+	overlay_state = "give_in"
+
+/atom/movable/screen/alert/status_effect/give_in/Click(location, control, params)
+	if(!usr?.client || usr != mob_viewer)
+		return FALSE
+	var/list/modifiers = params2list(params)
+	if(LAZYACCESS(modifiers, SHIFT_CLICKED))
+		examine_ui(usr)
+		return FALSE
+	var/datum/status_effect/horny_hunted/hunted = attached_effect
+	if(!istype(hunted))
+		return FALSE
+	INVOKE_ASYNC(hunted, TYPE_PROC_REF(/datum/status_effect/horny_hunted, offer_choice))
+	return TRUE
+
+#undef DEFEAT_SCREEN_STRENGTH
+#undef DEFEAT_SCREEN_FADE_IN
+#undef DEFEAT_SCREEN_FADE_OUT

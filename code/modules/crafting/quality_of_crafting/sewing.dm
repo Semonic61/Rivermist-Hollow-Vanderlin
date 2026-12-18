@@ -73,6 +73,28 @@
 	output = /obj/item/clothing/head/papakha
 	craftdiff = 1
 
+//RMH EDITED START
+/datum/repeatable_crafting_recipe/sewing/hide/hatfur
+	name = "fur hat"
+	requirements = list(
+		/obj/item/natural/hide = 1,
+		/obj/item/natural/fur = 1,
+		/obj/item/natural/fibers = 2,
+	)
+	output = /obj/item/clothing/head/hatfur
+	craftdiff = 1
+
+/datum/repeatable_crafting_recipe/sewing/hide/hatblu
+	name = "blue fur hat"
+	requirements = list(
+		/obj/item/natural/hide = 1,
+		/obj/item/natural/fur = 1,
+		/obj/item/natural/fibers = 2,
+	)
+	output = /obj/item/clothing/head/hatblu
+	craftdiff = 1
+//RMH EDITED END
+
 /// Cloth
 /datum/repeatable_crafting_recipe/sewing/rags
 	name = "rags"

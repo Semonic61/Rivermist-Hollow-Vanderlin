@@ -155,7 +155,7 @@
 
 /obj/item/clothing/head/helmet/visored/royalknight/grenzelhoft
 	name = "armet w/plume hat"
-	desc = "A Darkholdian plume hat placed atop a steel armet, staying fashionable while protecting the wearer's head to a better degree. Will you endure alongside Him, as a knight of humenity, or crumble before temptation?"
+	desc = "A Darkholdian plume hat placed atop a steel armet, staying fashionable while protecting the wearer's head to a better degree. Will you endure alongside Him, as a knight of humanity, or crumble before temptation?"
 	icon = 'modular_twilightaxis/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_twilightaxis/icons/clothing/onmob/head.dmi'
 	sleeved = null

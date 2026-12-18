@@ -8,19 +8,9 @@
 	ported_clothing = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
-/obj/item/clothing/neck/mercmedal/forlorn
-	name = "laughing volf medal"
-	desc = "A trinket bearing the snarling visage of a volf and bolt, a mark of distinction among the Forlorn Hope. Often taken from the dead and issued anew to the living, each bearing lyfetymes of nicks and scratches."
-	icon = 'modular_azurepeak/icons/clothing/mercmedals.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/mercmedals.dmi'
-	sleeved = null
-	icon_state = "forlorn_dogmedal"
-	ported_clothing = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
-
 /obj/item/clothing/neck/mercmedal/freifechter
 	name = "freifechter's obol"
-	desc = "A descendant of the oft-forgotten psilen, with a hole through one end for hanging on a string. With the advent of mammon as the Western Continent's currency of choice, they find new lyfe worn as marks of skill by freifechters."
+	desc = "An old coin, minted long before the fandar, with a hole through one end for hanging on a string. Now that the fandar passes for coin across Faerun, these old pieces find new lyfe worn as marks of skill by freifechters."
 	icon = 'modular_azurepeak/icons/clothing/mercmedals.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/mercmedals.dmi'
 	sleeved = null
@@ -45,16 +35,6 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/mercmedals.dmi'
 	sleeved = null
 	icon_state = "steppe_ungent"
-	ported_clothing = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/neck/mercmedal/underdweller_ap
-	name = "underdweller's broken compass"
-	desc = "The underdwellers claim this will always point you exactly where you need to go. If it doesn't work, that's just an issue of skill and mindset."
-	icon = 'modular_azurepeak/icons/clothing/mercmedals.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/mercmedals.dmi'
-	sleeved = null
-	icon_state = "under_compass"
 	ported_clothing = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE
 

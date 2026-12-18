@@ -10,8 +10,11 @@
 
 	raid_text = "The goblin horde approaches."
 
-/datum/round_event/worldsiege/goblin/start()
-	SSmapping.add_world_trait(/datum/world_trait/goblin_siege, rand(4 MINUTES, 8 MINUTES))
-	for(var/mob/dead/observer/O in GLOB.player_list)
-		addtimer(CALLBACK(O, TYPE_PROC_REF(/mob/dead/observer, horde_respawn)), 1)
-	return
+/datum/round_event/worldsiege/goblin
+	horde_name = "goblin horde"
+	siege_trait = /datum/world_trait/goblin_siege
+	horde_job = /datum/job/goblin
+	npc_types = list(
+		/mob/living/carbon/human/species/goblin/npc/ambush = 3,
+		/mob/living/carbon/human/species/goblin/npc/ambush/cave = 1,
+	)

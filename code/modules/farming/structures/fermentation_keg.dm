@@ -1,5 +1,8 @@
 GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 
+/// Liquid levels an open keg shows
+#define KEG_FILL_LEVELS 4
+
 /obj/structure/fermentation_keg
 	name = "fermentation keg"
 	desc = "A simple keg that is meant for making fermented goods and drinks."
@@ -82,15 +85,53 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 	if(icon_state != initial(icon_state))
 		return
 	var/used_alpha = mix_alpha_from_reagents(reagents.reagent_list)
+	var/fill_state = get_fill_state()
 	. += mutable_appearance(
 		icon,
-		"filling",
+		fill_state,
 		color = mix_color_from_reagents(reagents.reagent_list),
 		alpha = used_alpha,
 	)
 	var/datum/reagent/master = reagents.get_master_reagent()
 	if(master?.glows)
-		. += emissive_appearance(icon, "filling", alpha = used_alpha)
+		. += emissive_appearance(icon, fill_state, alpha = used_alpha)
+
+/// Liquid surface state for the current volume: "filling1" to "filling3", or "filling" above three quarters.
+/obj/structure/fermentation_keg/proc/get_fill_state()
+	var/level = clamp(CEILING(KEG_FILL_LEVELS * reagents.total_volume / reagents.maximum_volume, 1), 1, KEG_FILL_LEVELS)
+	return level == KEG_FILL_LEVELS ? "filling" : "filling[level]"
+
+/obj/structure/fermentation_keg/on_reagent_change(changetype)
+	. = ..()
+	update_appearance(UPDATE_OVERLAYS)
+
+/obj/structure/fermentation_keg/onbite(mob/living/user)
+	. = ..()
+	if(.)
+		return
+	if(!reagents?.total_volume)
+		to_chat(user, span_warning("[src] is empty."))
+		return TRUE
+	if(user.refuses_swallow(reagents, user))
+		return TRUE
+	user.visible_message(span_info("[user] starts drinking from [src]."))
+	if(!do_after(user, 2.5 SECONDS, src))
+		return TRUE
+	if(!reagents.total_volume)
+		to_chat(user, span_warning("[src] is empty."))
+		return TRUE
+	drink_gulp(user)
+	while(user.auto_consume_continues(TRUE, FALSE, reagents?.total_volume))
+		if(!user.auto_consume_wait(2.5 SECONDS, src) || !reagents?.total_volume)
+			break
+		drink_gulp(user)
+	return TRUE
+
+/// One gulp from this keg.
+/obj/structure/fermentation_keg/proc/drink_gulp(mob/living/user)
+	reagents.trans_to(user, min(5, reagents.total_volume), transfered_by = user, method = INGEST)
+	update_appearance(UPDATE_OVERLAYS)
+	playsound(user, pick('sound/items/drink_gen (1).ogg', 'sound/items/drink_gen (2).ogg', 'sound/items/drink_gen (3).ogg'), 100, TRUE)
 
 /obj/structure/fermentation_keg/attack_hand_secondary(mob/user, list/modifiers)
 	. = ..()
@@ -793,15 +834,17 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 	update_appearance(UPDATE_OVERLAYS)
 
 /obj/structure/fermentation_keg/whitewine
-	desc = "A barrel that contains a Darkholdian luxury. A sweeter tasting wine that often serves to highlight and enhance savoury notes. The rarer the vintage, the harder the find. The names of the ingredients often grow more ostentatious the closer you get to the capital."
+	desc = "A barrel of Amnian Dessert Wine. A sweet wine from the vineyards of Amn, best enjoyed slowly after a generous meal."
 
 /obj/structure/fermentation_keg/whitewine/Initialize()
 	. = ..()
 	reagents.add_reagent(/datum/reagent/consumable/ethanol/whitewine,900)
 
 /obj/structure/fermentation_keg/redwine
-	desc = "A barrel that contains a Darkholdian luxury. It was originally served as part of Psydonic communion, eventually becoming wildly enjoyed within Darkhold to the point of being oft paired with EVERY meal."
+	desc = "A barrel of Farlindell Red. A red wine from the halfling vineyards of Tethyr's Purple Hills, carrying the pleasant character of the southern countryside."
 
 /obj/structure/fermentation_keg/redwine/Initialize()
 	. = ..()
 	reagents.add_reagent(/datum/reagent/consumable/ethanol/redwine,900)
+
+#undef KEG_FILL_LEVELS

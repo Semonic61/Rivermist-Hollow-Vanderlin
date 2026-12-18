@@ -168,6 +168,7 @@ GLOBAL_LIST_INIT(fluid_swap_blacklist, list(
 /// Adds a fluid modifier for the duration, sourced by its own id.
 /datum/status_effect/buff/fluid_potion
 	id = "fluid_potion"
+	alert_type = null
 	duration = 20 MINUTES
 	tick_interval = STATUS_EFFECT_NO_TICK
 	var/datum/fluid_modifier/modifier_type
@@ -198,14 +199,20 @@ GLOBAL_LIST_INIT(fluid_swap_blacklist, list(
 /atom/movable/screen/alert/status_effect/buff/fluid_surge
 	name = "Brimming"
 	desc = "My body makes its fluids twice as fast, and I release more of them."
+	icon = 'modular_rmh/icons/mob/screen_alert.dmi'
+	icon_state = "virility"
 
 /atom/movable/screen/alert/status_effect/debuff/fluid_ebb
 	name = "Ebbing"
 	desc = "My body makes its fluids slowly, and I release less of them."
+	icon = 'modular_rmh/icons/mob/screen_alert.dmi'
+	icon_state = "fluid_ebb"
 
 /atom/movable/screen/alert/status_effect/debuff/fluid_drought
 	name = "Dried Up"
 	desc = "My body makes no fluids at all."
+	icon = 'modular_rmh/icons/mob/screen_alert.dmi'
+	icon_state = "fluid_drought"
 
 /// Makes one organ produce the paired reagent; a new swap on the same organ replaces it.
 /datum/status_effect/buff/fluid_swap
@@ -256,45 +263,64 @@ GLOBAL_LIST_INIT(fluid_swap_blacklist, list(
 /atom/movable/screen/alert/status_effect/buff/fluid_swap
 	name = "Swapped Fluid"
 	desc = "One of my organs makes a different fluid for a while."
+	icon = 'modular_rmh/icons/mob/screen_alert.dmi'
+	icon_state = "fluid_swap"
 
 /obj/item/reagent_containers/glass/bottle/vial/fluid_surge
-	desc = "A vial of thick, rosy liquid. The label promises a bountiful yield."
+	name = "Brimming Draught"
+	desc = "A vial of thick, rosy liquid. The label shows an overflowing jug and reads: one sip, and for twenty minutes the body makes its fluids twice as fast and releases more of them."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/fluid_potion/surge = 25)
 
 /obj/item/reagent_containers/glass/bottle/vial/fluid_ebb
-	desc = "A vial of pale blue liquid. The label promises a lighter load."
+	name = "Ebbing Draught"
+	desc = "A vial of pale blue liquid. The label shows a low tide and reads: one sip slows the body's fluids to a trickle for twenty minutes."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/fluid_potion/ebb = 25)
 
 /obj/item/reagent_containers/glass/bottle/vial/fluid_drought
-	desc = "A vial of dusty yellow liquid. The label promises a dry spell."
+	name = "Drying Draught"
+	desc = "A vial of dusty yellow liquid. The label shows a cracked riverbed and reads: one sip, and the body makes no fluids at all for twenty minutes."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/fluid_potion/drought = 25)
 
 /obj/item/reagent_containers/glass/bottle/vial/milk_swap
-	desc = "A vial of pearly liquid. The label says to drink it with something else."
+	name = "Milk Swap Draught"
+	desc = "A vial of pearly liquid. The label reads: drink one sip with a cup of food, drink or water, and for twenty minutes the breasts give that instead of milk."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/fluid_potion/swap/milk = 25)
 
 /obj/item/reagent_containers/glass/bottle/vial/seed_swap
-	desc = "A vial of cloudy liquid. The label says to drink it with something else."
+	name = "Seed Swap Draught"
+	desc = "A vial of cloudy liquid. The label reads: drink one sip with a cup of food, drink or water, and for twenty minutes the balls give that instead of seed."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/fluid_potion/swap/seed = 25)
 
 /obj/item/reagent_containers/glass/bottle/vial/nectar_swap
-	desc = "A vial of pink liquid. The label says to drink it with something else."
+	name = "Nectar Swap Draught"
+	desc = "A vial of pink liquid. The label reads: drink one sip with a cup of food, drink or water, and for twenty minutes the loins give that instead of their own slick."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/fluid_potion/swap/nectar = 25)
 
 /obj/item/reagent_containers/glass/bottle/vial/milk_swap/unbound
-	desc = "A vial of dark, shimmering liquid. There is no label."
+	name = "Unbound Milk Swap Draught"
+	desc = "A vial of dark, shimmering liquid with no label, only a note scratched into the cork: whatever is drunk with it, the breasts give for twenty minutes, even medicine or poison."
 	list_reagents = list(/datum/reagent/fluid_potion/swap/milk/unbound = 25)
 
 /obj/item/reagent_containers/glass/bottle/vial/seed_swap/unbound
-	desc = "A vial of dark, shimmering liquid. There is no label."
+	name = "Unbound Seed Swap Draught"
+	desc = "A vial of dark, shimmering liquid with no label, only a note scratched into the cork: whatever is drunk with it, the balls give for twenty minutes, even medicine or poison."
 	list_reagents = list(/datum/reagent/fluid_potion/swap/seed/unbound = 25)
 
 /obj/item/reagent_containers/glass/bottle/vial/nectar_swap/unbound
-	desc = "A vial of dark, shimmering liquid. There is no label."
+	name = "Unbound Nectar Swap Draught"
+	desc = "A vial of dark, shimmering liquid with no label, only a note scratched into the cork: whatever is drunk with it, the loins give for twenty minutes, even medicine or poison."
 	list_reagents = list(/datum/reagent/fluid_potion/swap/nectar/unbound = 25)
 
 /obj/item/reagent_containers/glass/bottle/vial/lactation_inducer
-	desc = "A vial of creamy liquid. The label promises milk."
+	name = "Lactation Inducer"
+	desc = "A vial of creamy liquid that smells of warm milk. The label shows a full pail and reads: while it lingers in the body, the breasts make milk, even in one who has never nursed."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/consumable/lactation_inducer = 25)
 
 /datum/alch_cauldron_recipe/fluid_surge

@@ -281,6 +281,10 @@
 /obj/structure/closet/attack_paw(mob/user)
 	return attack_hand(user)
 
+/obj/structure/closet/attack_self_tk(mob/user)
+	toggle(user)
+	return TRUE
+
 /obj/structure/closet/verb/verb_toggleopen()
 	set src in view(1)
 	set hidden = 1

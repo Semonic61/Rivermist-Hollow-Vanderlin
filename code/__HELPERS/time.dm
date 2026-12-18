@@ -25,8 +25,10 @@
 GLOBAL_VAR_INIT(tod, FALSE)
 GLOBAL_VAR_INIT(forecast, FALSE)
 GLOBAL_VAR_INIT(todoverride, FALSE)
-/// The current day of the week, range from 1-7 (Moon's Dae - Sun's Dae)
+//RMH EDITED START
+/// Dawns counted this session, 1 to 10. Starts over after the tenth.
 GLOBAL_VAR_INIT(dayspassed, FALSE)
+//RMH EDITED END
 /// Monotonically increasing in-game day number used for payroll idempotency.
 GLOBAL_VAR_INIT(payroll_day_number, 0)
 
@@ -48,19 +50,20 @@ GLOBAL_VAR_INIT(payroll_day_number, 0)
 	// Only process genuine TOD transitions during active gameplay.
 	if(GLOB.tod != oldtod && !GLOB.todoverride && SSticker.current_state == GAME_STATE_PLAYING)
 
-		// Weather has its own first-day restriction.
-		// It must not block calendar or economic progression.
-		if(GLOB.dayspassed > 1)
-			SSParticleWeather.check_forecast(GLOB.tod)
+		//RMH EDITED START
+		// Weather may start on any time-of-day change.
+		SSParticleWeather.check_forecast(GLOB.tod)
+		//RMH EDITED END
 
 		// Daily events execute exactly once, on dawn.
 		if(GLOB.tod == "dawn")
 			GLOB.dayspassed++
-			if(GLOB.dayspassed == 8)
+			if(GLOB.dayspassed > CALENDAR_DAYS_IN_TENDAY) //RMH EDITED
 				GLOB.dayspassed = 1
 			SStreasury.distribute_estate_incomes()
 			GLOB.payroll_day_number++
 			SStreasury.pay_daily_salaries(GLOB.payroll_day_number)
+			calendar_announce_dawn() //RMH EDITED
 
 		SEND_GLOBAL_SIGNAL(COMSIG_GLOB_TIME_OF_DAY_CHANGED, GLOB.tod, oldtod)
 
@@ -83,19 +86,34 @@ GLOBAL_VAR_INIT(payroll_day_number, 0)
 		var/text_to_show
 		switch(GLOB.dayspassed)
 			if(1)
-				text_to_show = "DAWN OF THE FIRST DAE\nMOON'S DAE"
+				text_to_show = "DAWN OF THE FIRST DAY" //RMH EDITED
 			if(2)
-				text_to_show = "DAWN OF THE SECOND DAE\nTIW'S DAE"
+				text_to_show = "DAWN OF THE SECOND DAY" //RMH EDITED
 			if(3)
-				text_to_show = "DAWN OF THE THIRD DAE\nWEDDING'S DAE"
+				text_to_show = "DAWN OF THE THIRD DAY" //RMH EDITED
 			if(4)
-				text_to_show = "DAWN OF THE FOURTH DAE\nTHULE'S DAE"
+				text_to_show = "DAWN OF THE FOURTH DAY" //RMH EDITED
 			if(5)
-				text_to_show = "DAWN OF THE FIFTH DAE\nFREYJA'S DAE"
+				text_to_show = "DAWN OF THE FIFTH DAY" //RMH EDITED
 			if(6)
-				text_to_show = "DAWN OF THE SIXTH DAE\nSATURN'S DAE"
+				text_to_show = "DAWN OF THE SIXTH DAY" //RMH EDITED
 			if(7)
-				text_to_show = "DAWN OF THE SEVENTH DAE\nSUN'S DAE"
+				text_to_show = "DAWN OF THE SEVENTH DAY" //RMH EDITED
+			//RMH EDITED START
+			if(8)
+				text_to_show = "DAWN OF THE EIGHTH DAY"
+			if(9)
+				text_to_show = "DAWN OF THE NINTH DAY"
+			if(10)
+				text_to_show = "DAWN OF THE TENTH DAY"
+			//RMH EDITED END
+		//RMH EDITED START
+		if(text_to_show)
+			text_to_show += "\n[uppertext(get_ic_date_short_as_string())]"
+			var/list/festival_titles = get_active_calendar_event_titles()
+			if(length(festival_titles))
+				text_to_show += "\n[uppertext(english_list(festival_titles))]"
+		//RMH EDITED END
 
 		// Show the dawn announcement and play its sound only once per weekday per mind.
 		if(text_to_show && !(text_to_show in mind.areas_entered))
@@ -142,7 +160,7 @@ GLOBAL_VAR_INIT(payroll_day_number, 0)
 
 	var/next_delta = 864000
 
-	for(var/boundary_time as anything in tod_boundaries)
+	for(var/boundary_time in tod_boundaries)
 		var/delta = boundary_time - current_station_time
 
 		// Select the next occurrence, not the previous one.
@@ -212,6 +230,17 @@ GLOBAL_VAR_INIT(rollovercheck_last_timeofday, 0)
 			return 5
 		else
 			return 1
+
+/// Time left as a short countdown: "45s", "2:05", or with [compact] whole minutes ("27m") from three
+/// minutes up. Seconds round up, so the last second reads "1s" until the time runs out.
+/proc/format_countdown(deciseconds, compact = FALSE)
+	if(compact && deciseconds >= 3 MINUTES)
+		return "[max(round(deciseconds / (1 MINUTES), 1), 1)]m"
+	var/total_seconds = CEILING(deciseconds / (1 SECONDS), 1)
+	if(total_seconds < 60)
+		return "[total_seconds]s"
+	var/seconds = total_seconds % 60
+	return "[round(total_seconds / 60)]:[seconds < 10 ? "0[seconds]" : seconds]"
 
 //Takes a value of time in deciseconds.
 //Returns a text value of that number in hours, minutes, or seconds.

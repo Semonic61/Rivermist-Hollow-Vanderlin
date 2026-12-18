@@ -1,3 +1,11 @@
+/// Extra water slowdown for the heaviest worn armour class.
+#define WATER_SLOWDOWN_HEAVY_ARMOR 1.5
+#define WATER_SLOWDOWN_MEDIUM_ARMOR 1
+/// Water slowdown removed per Swimming level.
+#define WATER_SLOWDOWN_PER_SWIM_LEVEL 0.5
+/// Water that slows at all never slows below this.
+#define WATER_SLOWDOWN_MINIMUM 0.5
+
 ///////////// OVERLAY EFFECTS /////////////
 /obj/effect/overlay/water
 	icon = 'icons/turf/newwater.dmi'
@@ -31,7 +39,7 @@
 	icon = 'icons/turf/newwater.dmi'
 	icon_state = "together"
 	baseturfs = /turf/open/water
-	slowdown = 20
+	slowdown = 5
 	var/obj/effect/overlay/water/water_overlay
 	var/obj/effect/overlay/water/top/water_top_overlay
 	/// Appearance used while a dynamic water tile is dry.
@@ -351,19 +359,23 @@
 	if(istype(C, /obj/item/reagent_containers/glass/bucket/wooden) && user.used_intent.type == /datum/intent/splash)
 		try_modify_water(user, C)
 		return TRUE
-	if(istype(C, /obj/item/weapon/shovel))
-		if((user.used_intent.type == /datum/intent/shovelscoop))
-			var/obj/item/weapon/shovel/shovel = C
-			if(!shovel.heldclod)
-				return
-			user.visible_message("[user] starts filling in [src].", "I start filling in [src].")
-			if(!do_after(user, 10 SECONDS * shovel.time_multiplier, src))
-				return
-			QDEL_NULL(shovel.heldclod)
-			shovel.update_appearance(UPDATE_ICON_STATE)
-			ScrapeAway()
-			return TRUE
 	. = ..()
+
+/// Fill this dug-out water back in with the clod held on a shovel, returning the ground it was dug from.
+/turf/open/water/river/creatable/proc/try_fill_in(mob/living/user, obj/item/weapon/shovel/shovel)
+	if(!shovel.heldclod)
+		return FALSE
+	user.visible_message("[user] starts filling in [src].", "I start filling in [src].")
+	if(!do_after(user, 10 SECONDS * shovel.time_multiplier, src))
+		return FALSE
+	// Someone else may have filled it in or emptied the shovel during the wait.
+	if(!istype(src, /turf/open/water/river/creatable) || !shovel.heldclod)
+		return FALSE
+	QDEL_NULL(shovel.heldclod)
+	shovel.update_appearance(UPDATE_ICON_STATE)
+	playsound(src, 'sound/items/empty_shovel.ogg', 100, TRUE)
+	ScrapeAway(flags = CHANGETURF_INHERIT_AIR)
+	return TRUE
 
 /turf/open/water/river/creatable/proc/try_modify_water(mob/user, obj/item/reagent_containers/glass/bucket/wooden/bucket)
 	if(user.used_intent.type == /datum/intent/splash)
@@ -546,10 +558,7 @@
 	if(istype(arrived, /obj/item/reagent_containers/food/snacks/fish))
 		var/obj/item/reagent_containers/food/snacks/fish/F = arrived
 		SEND_GLOBAL_SIGNAL(COMSIG_GLOBAL_FISH_RELEASED, F)
-		if(!F.status != FISH_DEAD)
-			F.visible_message("<span class='warning'>[F] dives into \the [src] and disappears!</span>")
-		else
-			F.visible_message("<span class='warning'>[F] slowly sinks motionlessly into \the [src] and disappears...</span>")
+		F.visible_message(fish_release_text(F))
 		qdel(F)
 	if(isliving(arrived) && !arrived.throwing)
 		if(water_overlay)
@@ -562,6 +571,12 @@
 				water_overlay.plane = GAME_PLANE
 			else
 				addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(update_delayed_water_overlay), src, arrived, ABOVE_MOB_LAYER, GAME_PLANE, FALSE), 6)
+
+/// Message shown when a fish drops into this water: a live fish swims off, a dead one sinks.
+/turf/open/water/proc/fish_release_text(obj/item/reagent_containers/food/snacks/fish/fish)
+	if(fish.status != FISH_DEAD)
+		return span_warning("[fish] dives into \the [src] and disappears!")
+	return span_warning("[fish] slowly sinks motionlessly into \the [src] and disappears...")
 
 /turf/open/water/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(!tool.reagents)
@@ -694,20 +709,31 @@
 		return
 	if(water_volume < 10)
 		return TRUE
+	if(user.refuses_reagent(water_reagent))
+		return TRUE
 	playsound(user, pick('sound/foley/waterwash (1).ogg','sound/foley/waterwash (2).ogg'), 100, FALSE)
 	user.visible_message(span_info("[user] starts to drink from [src]."))
 	if(!do_after(user, 2.5 SECONDS, src))
 		return TRUE
+	drink_gulp(user)
+	while(user.auto_consume_continues(TRUE, FALSE, water_volume >= 10))
+		if(!user.auto_consume_wait(2.5 SECONDS, src) || water_volume < 10)
+			break
+		drink_gulp(user)
+	return TRUE
+
+/// One gulp of this water.
+/turf/open/water/proc/drink_gulp(mob/living/user)
 	var/datum/reagents/reagents = new()
 	reagents.add_reagent(water_reagent, 2)
 	reagents.trans_to(user, reagents.total_volume, transfered_by = user, method = INGEST)
 	if(!mapped)
 		adjust_originate_watervolume(-2)
 	playsound(user,pick('sound/items/drink_gen (1).ogg','sound/items/drink_gen (2).ogg','sound/items/drink_gen (3).ogg'), 100, TRUE)
-	return TRUE
 
 /turf/open/water/Destroy()
 	STOP_PROCESSING(SSobj, src)
+	detach_from_flow()
 	clear_water_elements()
 	if(water_transparency_active)
 		RemoveElement(/datum/element/turf_z_transparency, TRUE)
@@ -719,12 +745,22 @@
 
 /turf/open/water/get_slowdown(mob/user)
 	. = ..()
-	if(. <= 0)
-		return 0
+	if(. <= 0 || !user)
+		return max(., 0)
 	if(water_volume < 10 || HAS_TRAIT(user, TRAIT_GOOD_SWIM))
 		return 0
-	if(swim_skill)
-		return max(0, . - (GET_MOB_SKILL_VALUE_OLD(user, /datum/attribute/skill/misc/swimming)))
+	for(var/obj/support in src)
+		if(support.obj_flags & BLOCK_Z_OUT_DOWN)
+			return
+	if(ishuman(user))
+		var/mob/living/carbon/human/human_user = user
+		switch(human_user.highest_ac_worn())
+			if(AC_HEAVY)
+				. += WATER_SLOWDOWN_HEAVY_ARMOR
+			if(AC_MEDIUM)
+				. += WATER_SLOWDOWN_MEDIUM_ARMOR
+	. -= (GET_MOB_SKILL_VALUE_OLD(user, /datum/attribute/skill/misc/swimming)) * WATER_SLOWDOWN_PER_SWIM_LEVEL
+	return max(., WATER_SLOWDOWN_MINIMUM)
 
 /// Attempt voluntary vertical movement through connected water turfs.
 /turf/open/water/proc/try_z_swim(mob/living/swimming_mob, going_up)
@@ -756,6 +792,9 @@
 	if(QDELETED(swimming_mob) || get_turf(swimming_mob) != src || !HAS_TRAIT(swimming_mob, TRAIT_MOVE_SWIMMING))
 		return FALSE
 
+	// A dragged body dives or surfaces with the swimmer instead of breaking the pull.
+	if(isliving(swimming_mob.pulling) && !swimming_mob.pulling.anchored && swimming_mob.pulling.z == swimming_mob.z && get_dist(swimming_mob, swimming_mob.pulling) <= 1)
+		z_move_flags |= ZMOVE_INCLUDE_PULLED
 	if(!swimming_mob.zMove(direction, z_move_flags = z_move_flags))
 		return FALSE
 	if(QDELETED(swimming_mob))
@@ -808,7 +847,7 @@
 	icon = 'icons/turf/natural/liquids.dmi'
 	icon_state = MAP_SWITCH("bathtile", "bathtileW")
 	water_height = WATER_HEIGHT_SHALLOW
-	slowdown = 15
+	slowdown = 3
 	cleanliness_factor = 5
 	water_reagent = /datum/reagent/water
 
@@ -878,7 +917,7 @@
 	icon_state = MAP_SWITCH("dirt", "dirtW2")
 	base_icon_state = "dirt"
 	water_height = WATER_HEIGHT_SHALLOW
-	slowdown = 20
+	slowdown = 3
 	wash_in = FALSE
 	water_reagent = /datum/reagent/water/gross/sewer
 	cleanliness_factor = -5
@@ -921,7 +960,7 @@
 	desc = "Deep water with several weeds and algae on the surface."
 	icon_state = MAP_SWITCH("dirt", "dirtW")
 	water_height = WATER_HEIGHT_DEEP
-	slowdown = 20
+	slowdown = 5
 	swim_skill = TRUE
 	fishing_datum = /datum/fish_source/swamp/deep
 
@@ -959,7 +998,7 @@
 	icon = 'icons/turf/natural/liquids.dmi'
 	icon_state = MAP_SWITCH("dirt", "dirtW3")
 	water_height = WATER_HEIGHT_SHALLOW
-	slowdown = 15
+	slowdown = 3
 	wash_in = FALSE
 	water_reagent = /datum/reagent/water/gross/marshy
 	cleanliness_factor = -3
@@ -975,7 +1014,7 @@
 	icon_state = MAP_SWITCH("dirt", "dirtW4")
 	base_icon_state = "dirt"
 	water_height = WATER_HEIGHT_DEEP
-	slowdown = 20
+	slowdown = 5
 	swim_skill = TRUE
 	fishing_datum = /datum/fish_source/swamp/deep
 
@@ -986,7 +1025,7 @@
 	icon_state = MAP_SWITCH("rock", "rockw2")
 	base_icon_state = "rock"
 	water_height = WATER_HEIGHT_SHALLOW
-	slowdown = 15
+	slowdown = 3
 	water_reagent = /datum/reagent/water
 	fishing_datum = /datum/fish_source/cleanshallow
 
@@ -997,6 +1036,7 @@
 /turf/open/water/clean/under
 	icon_state = MAP_SWITCH("rock", "rockcwf")
 	water_height = WATER_HEIGHT_FULL
+	slowdown = 5
 	swim_skill = TRUE
 	shine = SHINE_MATTE
 
@@ -1017,6 +1057,7 @@
 /turf/open/water/clean/dirt/under
 	icon_state = MAP_SWITCH("dirt", "dirtcwf")
 	water_height = WATER_HEIGHT_FULL
+	slowdown = 5
 	swim_skill = TRUE
 	shine = SHINE_MATTE
 
@@ -1034,7 +1075,7 @@
 	icon_state = MAP_SWITCH("rock", "rockb")
 	base_icon_state = "rock"
 	water_height = WATER_HEIGHT_SHALLOW
-	slowdown = 15
+	slowdown = 3
 	cleanliness_factor = -5
 	water_reagent = /datum/reagent/blood
 
@@ -1048,7 +1089,7 @@
 	icon_state = MAP_SWITCH("rock", "rivermove-dir")
 	base_icon_state = "rock"
 	water_height = WATER_HEIGHT_DEEP
-	slowdown = 20
+	slowdown = 5
 	swim_skill = TRUE
 	swimdir = TRUE
 	set_relationships_on_init = FALSE
@@ -1084,14 +1125,24 @@
 		if(!river_processing)
 			river_processing = addtimer(CALLBACK(src, PROC_REF(process_river)), flow_speed, TIMER_STOPPABLE)
 
+/turf/open/water/river/Destroy()
+	if(river_processing)
+		deltimer(river_processing)
+		river_processing = null
+	return ..()
+
 /turf/open/water/river/proc/process_river()
 	river_processing = null
 	if(water_volume < 10)
 		return
+	var/held_back = FALSE
 	for(var/atom/movable/A in contents)
 		for(var/obj/structure/S in src)
 			if(S.obj_flags & BLOCK_Z_OUT_DOWN)
 				return
+		if(river_holds_back(A))
+			held_back ||= !isnull(A.pulledby)
+			continue
 		if((A.loc == src))
 			if(!istype(get_step(src, dir), /turf/open/water))
 				var/list/viable_cardinals = list()
@@ -1107,6 +1158,21 @@
 					A.ConveyorMove(pick(viable_cardinals))
 			else
 				A.ConveyorMove(dir)
+	// Check again soon so the current takes a pulled thing once it is let go.
+	if(held_back && river_processes)
+		river_processing = addtimer(CALLBACK(src, PROC_REF(process_river)), flow_speed, TIMER_STOPPABLE)
+
+/// Pulled and carried things move with whoever holds them, not with the current. Tamed animals swim against it.
+/turf/open/water/river/proc/river_holds_back(atom/movable/floating)
+	if(floating.pulledby)
+		return TRUE
+	var/mob/living/carried = floating
+	if(!istype(carried))
+		return FALSE
+	if(!isnull(carried.buckled))
+		return TRUE
+	var/mob/living/simple_animal/animal = carried
+	return istype(animal) && animal.tame //RMH EDITED
 
 /turf/open/water/river/under
 	icon_state = MAP_SWITCH("rock", "rivermoveF-dir")
@@ -1155,7 +1221,7 @@
 	neighborlay_self = "edgesalt"
 	base_icon_state = "gravel"
 	water_height = WATER_HEIGHT_SHALLOW
-	slowdown = 2
+	slowdown = 4
 	swim_skill = TRUE
 	wash_in = TRUE
 	water_reagent = /datum/reagent/water/salty
@@ -1165,6 +1231,7 @@
 	desc = "Deceptively deep, be careful not to find yourself this far out."
 	icon_state = MAP_SWITCH("gravel", "gravelswf")
 	water_height = WATER_HEIGHT_FULL
+	slowdown = 8
 	swim_skill = TRUE
 	shine = SHINE_MATTE
 
@@ -1174,7 +1241,7 @@
 	icon = 'icons/turf/natural/liquids.dmi'
 	icon_state = MAP_SWITCH("ash", "ashW")
 	water_height = WATER_HEIGHT_DEEP
-	slowdown = 4
+	slowdown = 8
 	swim_skill = TRUE
 	wash_in = TRUE
 	fake_bottomless = TRUE
@@ -1201,3 +1268,8 @@
 		M.adjustToxLoss(0.25 * efficiency) // Slightly toxic
 		M.add_nausea(2 * efficiency)
 	..()
+
+#undef WATER_SLOWDOWN_HEAVY_ARMOR
+#undef WATER_SLOWDOWN_MEDIUM_ARMOR
+#undef WATER_SLOWDOWN_PER_SWIM_LEVEL
+#undef WATER_SLOWDOWN_MINIMUM

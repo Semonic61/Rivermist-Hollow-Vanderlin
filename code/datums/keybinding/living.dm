@@ -147,11 +147,26 @@
 
 /datum/keybinding/living/submit/down(client/user, turf/target, mousepos_x, mousepos_y)
 	. = ..()
-	if(!isliving(user))
-		return
 	var/mob/living/L = user.mob
+	if(!istype(L))
+		return
 	L.stop_all_doing()
-	L.toggle_submit()
+	// The yield dialog waits for an answer; keep it out of the key handler.
+	INVOKE_ASYNC(L, TYPE_VERB_REF(/mob/living, toggle_submit))
+	return TRUE
+
+/datum/keybinding/living/toggle_compliance
+	hotkey_keys = list()
+	name = "toggle_compliance"
+	full_name = "Toggle Compliance"
+	description = "Stop or start resisting grabs, ties and strips."
+
+/datum/keybinding/living/toggle_compliance/down(client/user, turf/target, mousepos_x, mousepos_y)
+	. = ..()
+	var/mob/living/L = user.mob
+	if(!istype(L))
+		return
+	L.toggle_compliance()
 	return TRUE
 
 
@@ -382,6 +397,34 @@
 /datum/keybinding/living/pixelshift/up(client/user, turf/target)
 	. = ..()
 	SEND_SIGNAL(user.mob, COMSIG_KB_LIVING_ITEM_PIXEL_SHIFT_UP)
+
+/datum/keybinding/living/layer_shift_up
+	hotkey_keys = list("CtrlShiftNortheast") // Ctrl+Shift+PageUp
+	name = "layer_shift_up"
+	full_name = "Layer up"
+	description = "Draw your character one step above others on the same tile, up to 5 steps. Resets when you move, stand up or lie down."
+
+/datum/keybinding/living/layer_shift_up/down(client/user, turf/target, mousepos_x, mousepos_y)
+	. = ..()
+	var/mob/living/shifter = user.mob
+	if(shifter.stat >= UNCONSCIOUS)
+		return FALSE
+	shifter.shift_layer(1)
+	return TRUE
+
+/datum/keybinding/living/layer_shift_down
+	hotkey_keys = list("CtrlShiftSoutheast") // Ctrl+Shift+PageDown
+	name = "layer_shift_down"
+	full_name = "Layer down"
+	description = "Draw your character one step below others on the same tile, down to 5 steps. Resets when you move, stand up or lie down."
+
+/datum/keybinding/living/layer_shift_down/down(client/user, turf/target, mousepos_x, mousepos_y)
+	. = ..()
+	var/mob/living/shifter = user.mob
+	if(shifter.stat >= UNCONSCIOUS)
+		return FALSE
+	shifter.shift_layer(-1)
+	return TRUE
 
 /datum/keybinding/living/view_pet_data
 	hotkey_keys = list("Shift")

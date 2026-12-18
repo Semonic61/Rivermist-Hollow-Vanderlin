@@ -159,20 +159,12 @@
 	if(mailer)
 		return
 	if(ignore_distance || in_range(user, src) || isobserver(user))
-		show_paper_hud(user)
+		show_paper_hud(user, (ignore_distance && !in_range(user, src)) ? get_turf(user) : null) //RMH EDITED - read from afar while I stay where I stand
 	else
 		return span_warning("I'm too far away to read it.")
 
-/obj/item/paper/proc/show_paper_hud(mob/user)
-	var/dat = {"<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">
-		<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><style type=\"text/css\">
-		body { background-image:url('book.png');background-repeat: repeat; }</style></head><body scroll=yes>"}
-	dat += info
-	dat += "<br>"
-	dat += "<a href='byond://?src=[REF(src)];close=1' style='position:absolute;right:50px'>Close</a>"
-	dat += "</body></html>"
-	user << browse(dat, "window=reading;size=500x400;can_close=1;can_minimize=0;can_maximize=0;can_resize=1;titlebar=0;border=0")
-	onclose(user, "reading", src)
+/obj/item/paper/proc/show_paper_hud(mob/user, atom/reach_anchor) //RMH EDITED - reach_anchor
+	rmh_open_reader(user, reach_anchor) //RMH EDITED - page reader of fixed page size, always centred (modular_rmh/modular/books)
 
 /*
 	if(in_range(user, src) || isobserver(user))
@@ -186,17 +178,7 @@
 		return "<span class='warning'>You're too far away to read it.</span>"
 */
 
-/obj/item/paper/proc/format_browse(t, mob/user)
-	user << browse_rsc('html/book.png')
-	var/dat = {"<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">
-			<html><head>
-			<meta charset=\"UTF-8\">
-			<style type=\"text/css\">
-			body { background-image:url('book.png');background-repeat: repeat; }</style></head><body scroll=yes>"}
-	dat += "[t]<br>"
-	dat += "<a href='byond://?src=[REF(src)];close=1' style='position:absolute;right:50px'>Close</a>"
-	dat += "</body></html>"
-	user << browse(dat, "window=reading;size=500x400;can_close=1;can_minimize=0;can_maximize=0;can_resize=1;titlebar=1;border=0")
+//RMH EDITED - format_browse removed, the page writer (modular_rmh/modular/books) shows the page
 
 /obj/item/paper/verb/rename()
 	set name = "Rename paper"
@@ -317,6 +299,14 @@
 
 	return t
 
+/// Letters a reader sees in paper HTML: tags removed, entities decoded.
+/obj/item/paper/proc/visible_length(html)
+	if(!html)
+		return 0
+	return length_char(html_decode(GLOB.html_tags.Replace(html, "")))
+
+//RMH EDITED - write_text removed, the page writer (modular_rmh/modular/books) writes the page
+
 /obj/item/paper/proc/reload_fields() // Useful if you made the paper programicly and want to include fields. Also runs updateinfolinks() for you.
 	fields = 0
 	var/laststart = 1
@@ -381,34 +371,14 @@
 		openhelp(usr)
 		return
 
+	//RMH EDITED - old write links open the page writer, which checks that the text fits
 	if(href_list["write"])
-		var/id = href_list["write"]
-		var/t =  browser_input_text(usr, "Enter what you want to write:", "Write", multiline = TRUE)
-		if(!t || !usr.can_perform_action(src, NEED_DEXTERITY|NEED_LITERACY|FORBID_TELEKINESIS_REACH))
+		if(visible_length(info) >= maxlen && rmh_edit_block(usr))
+			to_chat(usr, span_warning("[src] is full."))
 			return
-		var/obj/item/i = usr.get_active_held_item()	//Check to see if he still got that darn pen, also check if he's using a crayon or pen.
-		if(!istype(i, /obj/item/natural/thorn))
-			if(!istype(i, /obj/item/natural/feather))
-				return
-
-		if(!in_range(src, usr) && loc != usr && loc.loc != usr && usr.get_active_held_item() != i)	//Some check to see if he's allowed to write
+		if(!rmh_writer_tool(usr) || !usr.can_perform_action(src, NEED_DEXTERITY|NEED_LITERACY|FORBID_TELEKINESIS_REACH))
 			return
-
-		log_paper("[key_name(usr)] writing to paper [t]")
-		t = parsepencode(t, i, usr, FALSE) // Encode everything from pencode to html
-
-		if(t != null)	//No input from the user means nothing needs to be added
-			if((length(info) + length(t)) > maxlen)
-				to_chat(usr, "<span class='warning'>Too long. Try again.</span>")
-				return
-			if(id!="end")
-				addtofield(text2num(id), t) // He wants to edit a field, let him.
-			else
-				info += t // Oh, he wants to edit to the end of the file, let him.
-				updateinfolinks()
-			playsound(src, 'sound/items/write.ogg', 100, FALSE)
-			format_browse(info_links, usr)
-			update_appearance(UPDATE_ICON_STATE | UPDATE_NAME)
+		rmh_open_writer(usr, href_list["write"])
 
 /obj/item/paper/attackby(obj/item/P, mob/living/user, list/modifiers)
 	if(resistance_flags & ON_FIRE)
@@ -455,12 +425,11 @@
 			to_chat(user, span_warning("I want to write on [src], but I cannot."))
 			return
 
-		if(length(info) > maxlen)
+		if(visible_length(info) >= maxlen && rmh_edit_block(user)) //RMH EDITED - a full page can still be corrected
 			to_chat(user, "<span class='warning'>[src] is full of verba.</span>")
 			return
 		if(user.can_read(src))
-			format_browse(info_links, user)
-			update_appearance(UPDATE_ICON_STATE | UPDATE_NAME)
+			rmh_open_writer(user) //RMH EDITED - page writer with the fit check (modular_rmh/modular/books)
 			return
 		else
 			to_chat(user, "<span class='warning'>I can't write.</span>")

@@ -8,6 +8,7 @@
 	obj_flags = NONE
 	layer = SIGIL_LAYER
 	color = null
+	rain_washable = FALSE
 	var/magictype = "arcyne"//"arcyne", "divine", "druid", "blood"
 	var/runesize = 0	//Used to determine range of 'range' of the rune when counting for invokers. Should correspond to rune size. EX: 32x32 and 96x96 should be size 1. Increase each size by one for every tile radius increase after.
 	var/invoker_name = "basic rune"
@@ -242,6 +243,11 @@ GLOBAL_LIST(teleport_runes)
 	return invokers
 
 /obj/effect/decal/cleanable/roguerune/proc/invoke(list/invokers, datum/runerituals/runeritual)		//Generic invoke proc. This will be defined on every rune, along with effects.If you want to make an object, or provide a buff, do so through this proc., have both here.
+	if(!runeritual)
+		runeritual = associated_ritual
+	if(!ispath(runeritual, /datum/runerituals))
+		fail_invoke()
+		return FALSE
 	rune_in_use = FALSE
 	var/list/atom/movable/atoms_in_range = list()
 	for(var/atom/close_atom in range(runesize, src))
@@ -829,8 +835,8 @@ GLOBAL_LIST(teleport_runes)
 	can_be_scribed = TRUE
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning/max	//224x224 rune t3(7x7 tile)
-	name = "noc's eye warded sealate confinement matrix"
-	desc = "A thoroughly-warded confinement matrix improved with a Noc's eye sealing measure and the addition of a sealate matrix; used to hold the largest, most dangerous things summonable."
+	name = "mystra's eye warded sealate confinement matrix" //RMH EDITED
+	desc = "A thoroughly-warded confinement matrix improved with a Mystra's eye sealing measure and the addition of a sealate matrix; used to hold the largest, most dangerous things summonable." //RMH EDITED
 	icon = 'icons/effects/224x224.dmi'
 	icon_state = "huge_runeblued"
 	runesize = 3

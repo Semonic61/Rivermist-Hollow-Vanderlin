@@ -1,4 +1,20 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/structure/bondage/x_pillory/lair,
+/turf/open/floor/cobblerock,
+/area/pocket_dimension)
+"ab" = (
+/obj/structure/bondage/x_pillory/lair,
+/turf/open/floor/ruinedwood/darker,
+/area/pocket_dimension)
+"ac" = (
+/obj/structure/chair/stool,
+/turf/open/floor/ruinedwood/darker,
+/area/pocket_dimension)
+"ad" = (
+/obj/structure/chair/stool,
+/turf/open/floor/twig,
+/area/pocket_dimension)
 "ag" = (
 /obj/effect/decal/cleanable/blood/tracks,
 /turf/open/floor/cobble/alt,
@@ -187,13 +203,6 @@
 "jk" = (
 /obj/structure/hotspring,
 /turf/closed/mineral/bedrock,
-/area/pocket_dimension)
-"ju" = (
-/obj/structure/chair/stool,
-/obj/effect/landmark/start/bandit{
-	dir = 8
-	},
-/turf/open/floor/twig,
 /area/pocket_dimension)
 "jP" = (
 /obj/structure/flora/grass/crawlvines,
@@ -626,13 +635,6 @@
 	},
 /turf/open/floor/naturalstone,
 /area/pocket_dimension)
-"AN" = (
-/obj/structure/chair/stool,
-/obj/effect/landmark/start/bandit{
-	dir = 8
-	},
-/turf/open/floor/ruinedwood/darker,
-/area/pocket_dimension)
 "Bg" = (
 /obj/machinery/light/fueled/firebowl/stump,
 /turf/open/floor/naturalstone,
@@ -931,13 +933,6 @@
 	},
 /turf/open/floor/ruinedwood/turned/darker,
 /area/pocket_dimension)
-"Op" = (
-/obj/structure/chair/stool,
-/obj/effect/landmark/start/bandit{
-	dir = 4
-	},
-/turf/open/floor/twig,
-/area/pocket_dimension)
 "Ph" = (
 /turf/open/floor/ruinedwood/darker,
 /area/pocket_dimension)
@@ -1051,13 +1046,6 @@
 "Vr" = (
 /obj/structure/hotspring/border/five,
 /turf/closed/mineral/bedrock,
-/area/pocket_dimension)
-"VB" = (
-/obj/structure/chair/stool,
-/obj/effect/landmark/start/bandit{
-	dir = 4
-	},
-/turf/open/floor/ruinedwood/darker,
 /area/pocket_dimension)
 "VC" = (
 /obj/structure/flora/new_shroom/purple,
@@ -1248,9 +1236,9 @@ mC
 mC
 Tv
 mN
-VB
-VB
-Op
+ac
+ac
+ad
 SV
 dE
 SJ
@@ -1260,7 +1248,7 @@ pE
 fS
 UG
 pE
-pE
+aa
 CO
 gs
 XN
@@ -1338,9 +1326,9 @@ mC
 mC
 xG
 SV
-ju
-ju
-AN
+ad
+ad
+ac
 Ph
 Ph
 SJ
@@ -1381,7 +1369,7 @@ ai
 hs
 Hf
 Fr
-Ph
+ab
 Fr
 Fr
 Fr
@@ -1687,7 +1675,7 @@ nZ
 gs
 gs
 Ph
-Ph
+ab
 Ph
 Se
 pE
@@ -1728,7 +1716,7 @@ mC
 mC
 Tv
 Zb
-tA
+wh
 YQ
 tA
 YU

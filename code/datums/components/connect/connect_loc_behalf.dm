@@ -65,4 +65,7 @@
 
 /datum/component/connect_loc_behalf/proc/on_moved(sigtype, atom/movable/tracked, atom/old_loc)
 	SIGNAL_HANDLER
+	// A send calls every listener it queued, so a component deleted earlier in this send still gets the move.
+	if(QDELETED(src))
+		return
 	update_signals()

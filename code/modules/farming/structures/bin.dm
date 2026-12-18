@@ -75,6 +75,20 @@
 			user.visible_message("<span class='warning'>[user] kicks [src]!</span>", \
 				"<span class='warning'>I kick [src]!</span>")
 
+// An empty hand opens or closes a standing bin on the floor; it is too heavy to pick up.
+/obj/item/bin/attack_hand(mob/living/user, list/modifiers)
+	. = ..()
+	if(. || kover || !isturf(loc))
+		return
+	var/datum/component/storage/STR = GetComponent(/datum/component/storage)
+	if(!STR)
+		return
+	if(user.active_storage == STR)
+		STR.close(user)
+		return TRUE
+	STR.open_storage(user)
+	return TRUE
+
 /obj/item/bin/attack_hand_secondary(mob/user, list/modifiers)
 	. = SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 	if(kover)
@@ -212,10 +226,13 @@
 	. = ..()
 
 /obj/item/proc/remove_quench(source)
+	var/anvil_finishing = (isnull(source) || source == "anvil") && HAS_TRAIT_FROM(src, TRAIT_NEEDS_QUENCH, "anvil")
 	// Source is null when removing all TRAIT_NEEDS_QUENCH.
 	if(isnull(source) || !HAS_TRAIT_NOT_FROM(src, TRAIT_NEEDS_QUENCH, source))
 		remove_filter("heated")
 	REMOVE_TRAIT(src, TRAIT_NEEDS_QUENCH, source)
+	if(anvil_finishing)
+		finish_city_forging()
 
 /obj/item/proc/add_quench_requirement(source, duration)
 	if(!HAS_TRAIT(src, TRAIT_NEEDS_QUENCH))

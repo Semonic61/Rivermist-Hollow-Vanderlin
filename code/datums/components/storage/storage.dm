@@ -177,11 +177,12 @@
 	for(var/mob/living/L in can_see_contents())
 		if(!L.CanReach(A))
 			hide_from(L)
-	if(!no_spill)
+	// Nothing spills in nullspace, such as inside a preview dummy.
+	var/turf/spill_turf = get_turf(A)
+	if(!no_spill && spill_turf)
 		for(var/obj/item/reagent_containers/I in A.contents)
 			if(I.reagents && I.spillable)
-				var/turf/I_loc = get_turf(A)
-				I_loc.add_liquid_from_reagents(I.reagents, amount = 3)
+				spill_turf.add_liquid_from_reagents(I.reagents, amount = 3)
 				I.reagents.remove_all(3)
 
 /datum/component/storage/proc/attack_self(datum/source, mob/M)
@@ -644,13 +645,19 @@
 /datum/component/storage/proc/attackby(datum/source, obj/item/attacking_item, mob/user, modifiers, storage_click = FALSE)
 	if(user?.cmode && !insert_in_combat_mode && !isitem(parent))
 		return FALSE
+	var/fire_source = isitem(parent) && attacking_item.is_storage_fire_source()
+	// Returning FALSE lets the item's afterattack set the bag alight.
+	if(fire_source && !storage_click && attacking_item.ignites_storage_on_purpose(user))
+		return FALSE
 	. = TRUE //no afterattack
 	if(!can_be_inserted(attacking_item, FALSE, user, modifiers = modifiers, storage_click = storage_click))
+		if(fire_source) // A fire source that does not fit neither hits nor burns the bag.
+			return TRUE
 		var/atom/real_location = real_location()
 		if(LAZYLEN(real_location.contents) >= max_items) //don't use items on the backpack if they don't fit
 			return TRUE
 		return FALSE
-	return handle_item_insertion(attacking_item, FALSE, user, modifiers = modifiers, storage_click = storage_click)
+	return handle_item_insertion(attacking_item, FALSE, user, modifiers = modifiers, storage_click = storage_click) || fire_source
 
 /datum/component/storage/proc/return_inv(recursive)
 	var/list/ret = list()
@@ -751,6 +758,14 @@
 					handle_item_insertion(I, FALSE, L)
 
 /obj/item/proc/StorageBlock(obj/item/I, mob/user)
+	return FALSE
+
+/// TRUE for a burning or fire-making item: clicked on a bag it goes in or does nothing.
+/obj/item/proc/is_storage_fire_source()
+	return get_temperature() > 0
+
+/// TRUE when this fire source is meant to set the bag it is clicked on alight.
+/obj/item/proc/ignites_storage_on_purpose(mob/user)
 	return FALSE
 
 /datum/component/storage/proc/get_carry_weight(atom/carrier)

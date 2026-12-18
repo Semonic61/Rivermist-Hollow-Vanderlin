@@ -1,4 +1,5 @@
 /datum/ai_controller/mole
+	horny_profile_type = /datum/horny_family_profile/beasts/mole
 	movement_delay = 0.6 SECONDS
 
 	ai_movement = /datum/ai_movement/hybrid_pathing
@@ -16,6 +17,7 @@
 		/datum/ai_planning_subtree/find_food/mole,
 		/datum/ai_planning_subtree/basic_melee_attack_subtree,
 
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
 		/datum/ai_planning_subtree/simple_find_horny,
 		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/find_dead_bodies/mole,

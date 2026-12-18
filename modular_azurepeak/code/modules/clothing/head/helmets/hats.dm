@@ -63,7 +63,7 @@
 
 /obj/item/clothing/head/helmet/heavy/undivided
 	name = "templar silver sallet"
-	desc = "A silver-plated jousting helm, and symbol of hope worn by the Duskmarian Sect of The Undivided. Those who don it have sworn to lay down their lyves for the greater good, for no cost is too great to preserve Their will."
+	desc = "A silver-plated jousting helm, and symbol of hope worn by the Duskmarian Sect of the Pantheon. Those who don it have sworn to lay down their lyves for the greater good, for no cost is too great to preserve Their will."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null

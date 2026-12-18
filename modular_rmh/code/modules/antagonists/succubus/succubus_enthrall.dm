@@ -28,6 +28,61 @@
 			count++
 	return count
 
+// --- Harem Whisper: mind-to-mind speech within the harem -----------------------------------------
+
+/mob/living/carbon/human
+	/// Shared by the summoner and thrall versions of Harem Whisper.
+	COOLDOWN_DECLARE(harem_whisper_cooldown)
+
+/mob/living/carbon/human/proc/succubus_harem_whisper()
+	set name = "Harem Whisper"
+	set category = "RoleUnique.Succubus"
+
+	var/datum/antagonist/succubus/succubus_antag = IS_SUCCUBUS(src)
+	if(!succubus_antag)
+		return
+	if(!succubus_antag.harem)
+		to_chat(src, span_warning("No thrall is bound to me yet."))
+		return
+	succubus_antag.harem.prompt_harem_whisper(src)
+
+/mob/living/carbon/human/proc/thrall_harem_whisper()
+	set name = "Harem Whisper"
+	set category = "RoleUnique.Thrall"
+
+	var/datum/antagonist/succubus_thrall/thrall_datum = mind?.has_antag_datum(/datum/antagonist/succubus_thrall)
+	thrall_datum?.harem?.prompt_harem_whisper(src)
+
+/// Living harem members other than the speaker who can hear the bond.
+/datum/team/succubus_harem/proc/get_whisper_listeners(mob/living/speaker)
+	. = list()
+	for(var/datum/mind/member as anything in members)
+		var/mob/living/listener = member.current
+		if(!istype(listener) || listener == speaker || listener.stat == DEAD)
+			continue
+		if(member != mistress && !member.has_antag_datum(/datum/antagonist/succubus_thrall))
+			continue
+		. += listener
+
+/datum/team/succubus_harem/proc/prompt_harem_whisper(mob/living/carbon/human/speaker)
+	if(speaker.stat != CONSCIOUS)
+		return
+	if(!COOLDOWN_FINISHED(speaker, harem_whisper_cooldown))
+		to_chat(speaker, span_warning("The bond still hums with my last words."))
+		return
+	if(!length(get_whisper_listeners(speaker)))
+		to_chat(speaker, span_warning("No one bound to me is left to hear."))
+		return
+	var/message = tgui_input_text(speaker, "What shall I whisper through the bond?", "Harem Whisper", max_length = 200)
+	if(!message || QDELETED(src) || QDELETED(speaker) || speaker.stat != CONSCIOUS || !COOLDOWN_FINISHED(speaker, harem_whisper_cooldown))
+		return
+	COOLDOWN_START(speaker, harem_whisper_cooldown, SUCCUBUS_HAREM_WHISPER_COOLDOWN)
+	var/speaker_label = speaker.mind == mistress ? "My summoner" : speaker.real_name
+	for(var/mob/living/listener as anything in get_whisper_listeners(speaker))
+		to_chat(listener, span_love("<b>[speaker_label]</b> whispers through the bond: \"[message]\""))
+	to_chat(speaker, span_love("I whisper through the bond: \"[message]\""))
+	log_game("HAREM WHISPER: [key_name(speaker)]: [message]")
+
 // --- Thrall antag datum ---------------------------------------------------------------------------
 
 /datum/antagonist/succubus_thrall
@@ -40,9 +95,49 @@
 	antag_hud_name = "vamp"
 	var/datum/mind/mistress_mind
 	var/datum/team/succubus_harem/harem
+	/// Blessed water metabolized while bound. A full SUCCUBUS_THRALL_BLESSED_WATER_DOSE breaks the bond.
+	var/blessed_water_absorbed = 0
 
 /datum/antagonist/succubus_thrall/get_team()
 	return harem
+
+/datum/antagonist/succubus_thrall/apply_innate_effects(mob/living/mob_override)
+	. = ..()
+	var/mob/living/body = mob_override || owner?.current
+	if(istype(body))
+		add_verb(body, /mob/living/carbon/human/proc/thrall_harem_whisper)
+
+/datum/antagonist/succubus_thrall/remove_innate_effects(mob/living/mob_override)
+	var/mob/living/body = mob_override || owner?.current
+	if(istype(body))
+		remove_verb(body, /mob/living/carbon/human/proc/thrall_harem_whisper)
+	return ..()
+
+/// Blessed water in a thrall's blood burns at the bond. A full dose breaks it, and the freed thrall keeps their memories.
+/datum/antagonist/succubus_thrall/proc/absorb_blessed_water(amount)
+	var/mob/living/body = owner?.current
+	if(amount <= 0 || !istype(body))
+		return
+	blessed_water_absorbed += amount
+	if(blessed_water_absorbed < SUCCUBUS_THRALL_BLESSED_WATER_DOSE)
+		if(prob(25))
+			to_chat(body, span_warning("Something in my blood burns at the sweet bond coiled around my heart."))
+		return
+	var/datum/mind/thrall_mind = owner
+	var/datum/mind/summoner_mind = mistress_mind
+	var/datum/antagonist/succubus/summoner = summoner_mind?.has_antag_datum(/datum/antagonist/succubus)
+	body.visible_message(
+		span_boldwarning("Rose-violet steam pours from [body]'s skin as [body.p_they()] shudder[body.p_s()] violently!"),
+		span_userdanger("The blessed water burns the bond out of my heart!"),
+	)
+	// Removing the datum deletes src, so only locals are used past this point.
+	if(summoner)
+		summoner.unenthrall(thrall_mind, keep_memories = TRUE)
+	else
+		thrall_mind.remove_antag_datum(/datum/antagonist/succubus_thrall)
+	var/mob/living/summoner_body = summoner_mind?.current
+	if(summoner_body)
+		to_chat(summoner_body, span_userdanger("A bond snaps inside me — [body.real_name] was torn from me!"))
 
 /datum/antagonist/succubus_thrall/on_gain()
 	var/datum/objective/serve = new
@@ -77,7 +172,7 @@
 		return FALSE // warded will
 	if(IS_SUCCUBUS(target) || target.mind.has_antag_datum(/datum/antagonist/succubus_thrall))
 		return FALSE
-	if((partner_harvests[target.mind] || 0) < SUCCUBUS_ENTHRALL_MIN_HARVESTS)
+	if((partner_harvests[get_succubus_partner_id(target.mind)] || 0) < SUCCUBUS_ENTHRALL_MIN_HARVESTS)
 		return FALSE // not yet steeped enough
 	if(essence < SUCCUBUS_COST_ENTHRALL)
 		return FALSE
@@ -187,7 +282,7 @@
 	// Succubus-only failure whispers; the target hears nothing
 	if(!target.has_erp_pref(/datum/erp_preference/boolean/enthrallable))
 		to_chat(owner, span_notice("Their will is anchored beyond my reach."))
-	else if((succubus_antag.partner_harvests[target.mind] || 0) < SUCCUBUS_ENTHRALL_MIN_HARVESTS)
+	else if((succubus_antag.partner_harvests[get_succubus_partner_id(target.mind)] || 0) < SUCCUBUS_ENTHRALL_MIN_HARVESTS)
 		to_chat(owner, span_notice("They are not yet steeped enough in me."))
 	else if(succubus_antag.count_thralls() >= SUCCUBUS_THRALL_CAP)
 		to_chat(owner, span_warning("I cannot hold another will; my harem is full."))

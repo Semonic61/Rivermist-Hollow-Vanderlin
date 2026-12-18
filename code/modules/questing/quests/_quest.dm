@@ -186,6 +186,18 @@
 /datum/quest/proc/get_landmark_contract_types()
 	return quest_type
 
+/// Picks the atom this contract is generated at for a tier; null means use a quest landmark.
+/datum/quest/proc/pick_contract_anchor(contract_tier)
+	return null
+
+/// TRUE when this contract picks its own anchor instead of a quest landmark.
+/datum/quest/proc/picks_own_anchor()
+	return FALSE
+
+/// Whether someone who is neither receiver nor giver may turn in this contract's scroll.
+/datum/quest/proc/accepts_bearer_turn_in(mob/user, obj/item/paper/scroll/quest/scroll, turf/input_point)
+	return FALSE
+
 /// Lets a contract tailor itself to the player taking it at the ledger, before generation.
 /datum/quest/proc/prepare_for_issuer(mob/living/carbon/human/issuer)
 	return
@@ -427,7 +439,7 @@
 		"desert.dmm" = "Desert",
 		"frozen_mountains.dmm" = "Frozen Mountains",
 		"hsector.dmm" = "Rivermist City",
-		"hsector_snow.dmm" = "Rivermist City (Winter)",
+		"hsector_new.dmm" = "Rivermist City (Winter)",
 		"underdark.dmm" = "Underdark",
 	)
 

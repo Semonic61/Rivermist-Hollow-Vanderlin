@@ -56,10 +56,10 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null
 	icon_state = "studhood"
+	art_raised_first = TRUE
 	item_state = "studhood"
-	body_parts_covered = NECK | HEAD | HAIR
+	body_parts_covered = NECK
 	slot_flags = ITEM_SLOT_HEAD
-	flags_inv = HIDEEARS|HIDEHAIR
 	blocksound = SOFTHIT
 	armor_type = /datum/armor/ported/leather
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
@@ -72,23 +72,20 @@
 	salvage_amount = 1
 	color = CLOTHING_BROWN
 	dyeable = TRUE
-	ported_adjust = TRUE
-	adj_open_coverage = NECK
-	adj_sound = 'modular_azurepeak/sound/foley/equip/cloak (3).ogg'
 	ported_clothing = TRUE
 
 /obj/item/clothing/head/roguehood/undivided
-	name = "undivided hood"
+	name = "pantheon hood"
 	desc = "A hood of those devoted to upholding the deca-divinity in their dae to dae duties."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null
 	icon_state = "undividedhood"
+	art_raised_first = TRUE
 	item_state = "undividedhood"
 	color = null
 	body_parts_covered = NECK
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
-	flags_inv = HIDEEARS|HIDEHAIR|HIDEFACIALHAIR
 	block2add = null
 	dynamic_hair_suffix = ""
 	edelay_type = 1

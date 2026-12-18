@@ -13,6 +13,7 @@
 		BB_ENERGY_REGEN_RATE = 0.5,
 	)
 	planning_subtrees = list(
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
 		/datum/ai_planning_subtree/simple_find_horny,
 		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/aggro_find_target,
@@ -71,7 +72,7 @@
 		var/mob/living/L = the_target
 		if(is_protected_by_active_mob_sex(living_mob, L))
 			return FALSE
-		if(ishuman(L) && should_use_nonlethal_mob_erp_handling(living_mob, L))
+		if(ishuman(L) && should_use_nonlethal_mob_erp_handling(living_mob, L) && !grudge_ends_mercy(living_mob, L))
 			return FALSE
 		if(faction_check(living_mob, L) || L.stat >= DEAD) //basic targetting doesn't target dead people
 			return FALSE

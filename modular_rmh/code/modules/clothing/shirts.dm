@@ -6,7 +6,6 @@
 	desc = "A billowing tunic made of the finest silks and softest fabrics. Inlaid with golden thread, this is the height of fashion for the wealthiest of wearers."
 	icon_state = "stewardtunic"
 	item_state = "stewardtunic"
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/shirt/tunic/silktunicdress
 	icon = 'modular_rmh/icons/clothing/shirts.dmi'
@@ -16,7 +15,6 @@
 	desc = "A billowing dress made of the finest silks and softest fabrics. Inlaid with golden thread, this is the height of fashion for the wealthiest of wearers."
 	icon_state = "stewarddress"
 	item_state = "stewarddress"
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 //WEDDING CLOTHES
 /obj/item/clothing/shirt/dress/silkdress/weddingdress
@@ -33,7 +31,6 @@
 	name = "exotic silk bra"
 	icon_state = "exoticsilkbra"
 	icon_state = "exoticsilkbra"
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 //kazengite content
 /obj/item/clothing/shirt/undershirt/eastshirt1
@@ -51,3 +48,26 @@
 	mob_overlay_icon = 'modular_rmh/icons/clothing/onmob/shirts.dmi'
 	sleeved = 'modular_rmh/icons/clothing/onmob/helpers/sleeves_shirts.dmi'
 	misc_flags = CRAFTING_TEST_EXCLUDE
+
+// Recipes
+
+/datum/repeatable_crafting_recipe/sewing/weaving/ornate_silk_tunic
+	name = "ornate silk tunic"
+	output = /obj/item/clothing/shirt/tunic/silktunic
+	requirements = list(/obj/item/natural/cloth = 2,
+				/obj/item/natural/silk = 3)
+	craftdiff = 5
+
+/datum/repeatable_crafting_recipe/sewing/weaving/ornate_silk_dress
+	name = "ornate silk dress"
+	output = /obj/item/clothing/shirt/tunic/silktunicdress
+	requirements = list(/obj/item/natural/cloth = 2,
+				/obj/item/natural/silk = 3)
+	craftdiff = 5
+	category = "Dress"
+
+/datum/repeatable_crafting_recipe/sewing/weaving/exotic_silk_bra
+	name = "exotic silk bra"
+	output = /obj/item/clothing/bra/exoticsilkbra
+	requirements = list(/obj/item/natural/silk = 2)
+	craftdiff = 3

@@ -94,7 +94,7 @@
 				icon_state = "priestunder"
 			if("royal gown")
 				name = "royal gown"
-				desc = "An elaborate ball gown, a favoured fashion of queens and elevated nobility in Enigma."
+				desc = "An elaborate ball gown, a favoured fashion of queens and elevated nobility in Waterdeep."
 				icon_state = "royaldress"
 			if("white foreign shirt")
 				name = "white foreign shirt"

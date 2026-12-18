@@ -79,12 +79,25 @@
 /obj/effect/skill_tracker/proc/reveal_to_trait_holder(mob/living/user)
 	add_knower(user, ANALYSIS_PERFECT)
 
+///TRUE when this mob always finds and fully reads this track.
+/obj/effect/skill_tracker/proc/has_reveal_trait(mob/living/user)
+	return always_revealed_trait && HAS_TRAIT(user, always_revealed_trait)
+
+///One spotting roll for a mob that just finished looking around.
+/obj/effect/skill_tracker/proc/on_look_around(mob/living/user)
+	if(!can_see(user, src, 10))
+		return
+	if(!check_reveal(user))
+		return
+	found_ping(get_turf(src), user.client, "hidden")
+	handle_revealing(user)
+
 ///Handles checks for if a mob can reveal this. Also returns FALSE if already known to mob.
 /obj/effect/skill_tracker/proc/check_reveal(mob/living/user)
 	if(user in known_by)
 		return FALSE
 	var/success = FALSE
-	if(!HAS_TRAIT(user, always_revealed_trait))
+	if(!has_reveal_trait(user))
 		var/diff = 11 //Base Tracking Difficulty
 		diff += tracking_modifier
 		//diff += round((world.time - creation_time) / (60 SECONDS), 1) //Gets more difficult to spot the older.
@@ -108,7 +121,7 @@
 /obj/effect/skill_tracker/proc/handle_revealing(mob/living/user)
 	//Second layer of skill check: How much knowledge you get.
 	var/analysis_result = 0
-	if(!HAS_TRAIT(user, always_revealed_trait))
+	if(!has_reveal_trait(user))
 		var/diff = 11
 		diff += tracking_modifier
 		//diff += round((world.time - creation_time) / (60 SECONDS), 1)

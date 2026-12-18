@@ -7,6 +7,9 @@
 	blade_dulling = DULLING_CUT
 	max_integrity = 20
 	integrity_failure = 0.1
+	w_class = WEIGHT_CLASS_TINY
+	grid_width = 32
+	grid_height = 32
 	var/datum/bodypart_feature/piercing/piercings_feature
 	var/sprite_acc = /datum/sprite_accessory/piercing/rings
 	dropshrink = 0.4

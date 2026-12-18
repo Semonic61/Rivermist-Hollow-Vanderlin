@@ -25,7 +25,7 @@
 	if(!logged && H.name)
 		log_hunted("[H.ckey] playing as [H.name] has the hunted quirk.")
 		logged = TRUE
-		GLOB.outlawed_players += H.real_name
+		GLOB.outlawed_players |= H.real_name
 
 /datum/quirk/negative/wanted/on_examined(mob/user, list/P, list/examine_contents)
 	if(HAS_TRAIT(user, TRAIT_RECOGNIZE_ADDICTS))
@@ -123,82 +123,6 @@
 	if(!ishuman(owner))
 		return
 	REMOVE_TRAIT(owner, TRAIT_PARTIAL_DEAF, "[type]")
-
-/datum/quirk/negative/traumatized
-	name = "Traumatized"
-	desc = "You were an adventurer once, till you took something to the knee. Choose something to be afraid of."
-	point_value = 3
-	customization_label = "Choose Fear"
-	customization_options = list(
-		/datum/species/goblin,
-		/datum/species/werewolf,
-		/datum/species/orc,
-		/datum/species/halforc,
-		/datum/species/halfling,
-		/datum/species/demihuman,
-		/datum/species/dwarf,
-		/datum/species/elf,
-		/datum/species/triton,
-		/datum/species/rakshari,
-		/datum/species/kobold,
-		///datum/oratorium,
-		"Nobles",
-	)
-
-	var/fear_type
-	var/next_scream_time = 0
-
-/datum/quirk/negative/traumatized/on_examined(mob/user, list/P, list/examine_contents)
-	if(HAS_TRAIT(user, TRAIT_RECOGNIZE_ADDICTS))
-		LAZYADDASSOCLIST(examine_contents, EXAMINE_SECT_PREGEAR, span_info("Traumatized..."))
-
-/datum/quirk/negative/traumatized/on_spawn()
-	if(!ishuman(owner))
-		return
-	if(!customization_value)
-		customization_value = /datum/species/goblin
-	fear_type = customization_value
-
-/datum/quirk/negative/traumatized/on_life(mob/living/user)
-	if(world.time < next_scream_time)
-		return
-	if(ispath(fear_type, /datum/species))
-		for(var/mob/living/carbon/human/human in view(5, user))
-			if(human == user)
-				continue
-			if(is_species(human, fear_type))
-				var/mob/living/carbon/human/H = user
-				H.emote("scream")
-				H.Immobilize(1.5 SECONDS)
-				H.add_stress(/datum/stress_event/traumatized)
-				to_chat(H, span_userdanger("You see [human] and freeze in terror!"))
-				next_scream_time = world.time + 25 SECONDS
-				return
-	else if(fear_type == "Nobles")
-		for(var/mob/living/carbon/human/human in view(5, user))
-			if(human == user)
-				continue
-			if(human.is_noble())
-				var/mob/living/carbon/human/H = user
-				H.emote("scream")
-				H.Immobilize(1.5 SECONDS)
-				H.add_stress(/datum/stress_event/traumatized)
-				to_chat(H, span_userdanger("You see [human] and freeze in terror!"))
-				next_scream_time = world.time + 25 SECONDS
-				return
-	else
-		for(var/mob/living/carbon/human/human in view(5, user))
-			if(human == user)
-				continue
-			if(HAS_TRAIT(human, TRAIT_INQUISITION))
-				var/mob/living/carbon/human/H = user
-				H.emote("scream")
-				H.Immobilize(1.5 SECONDS)
-				H.add_stress(/datum/stress_event/traumatized)
-				to_chat(H, span_userdanger("You see [human] and freeze in terror!"))
-				next_scream_time = world.time + 25 SECONDS
-				return
-
 
 /datum/stress_event/traumatized
 	desc = "<span class='danger'>I saw one of THOSE things again!</span>\n"

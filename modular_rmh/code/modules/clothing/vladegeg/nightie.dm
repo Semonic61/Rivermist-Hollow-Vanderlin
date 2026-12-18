@@ -15,11 +15,27 @@
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
 	nodismemsleeves = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/shirt/nightgown/colored
 	color = "#FFFFFF"
 
+/obj/item/clothing/shirt/nightgown/colored/random
+	misc_flags = CRAFTING_TEST_EXCLUDE
+
 /obj/item/clothing/shirt/nightgown/colored/random/Initialize()
 	color = pick_assoc(GLOB.common_dyes)
 	return ..()
+
+// Recipes
+
+/datum/repeatable_crafting_recipe/sewing/weaving/nightgown
+	name = "nightgown"
+	output = /obj/item/clothing/shirt/nightgown
+	requirements = list(/obj/item/natural/cloth = 1,
+				/obj/item/natural/silk = 2)
+	craftdiff = 3
+	category = "Dress"
+
+/datum/repeatable_crafting_recipe/sewing/weaving/nightgown/white
+	name = "nightgown (white)"
+	output = /obj/item/clothing/shirt/nightgown/colored

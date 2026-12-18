@@ -5,6 +5,7 @@
 	mob_overlay_icon = 'modular_twilightaxis/icons/clothing/onmob/head.dmi'
 	sleeved = null
 	icon_state = "bishop_hood"
+	art_raised_first = TRUE
 	item_state = "bishop_hood"
 	color = null
 	body_parts_covered = NECK

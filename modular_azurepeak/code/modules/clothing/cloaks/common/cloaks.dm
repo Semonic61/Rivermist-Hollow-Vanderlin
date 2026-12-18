@@ -59,6 +59,7 @@
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 /obj/item/clothing/cloak/poncho/donator_thisle
+	allowed_race = list(SPEC_ID_DWARF)
 	name = "underdwelling artificer's poncho"
 	desc = "A loose garment that is usually draped across ones upper body. It's still smattered with patches of soot and mushroom-drool, though the darker silks fortunately keep those stains unnoticeable to passing eyes."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
@@ -117,7 +118,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/cloak/darkcloak
-	name = "dark cloak"
+	name = "dark mantle"
 	desc = "It'll warm up your flesh, but not your cold, dead heart."
 	icon = 'modular_azurepeak/icons/clothing/cloaks.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/cloaks.dmi'

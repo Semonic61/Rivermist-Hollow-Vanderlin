@@ -147,7 +147,7 @@
 		/datum/erp_preference/bitflag/horny_mob_types = HORNY_MOB_TYPE_UNDEAD,
 	))
 	var/mob/living/carbon/human/species/skeleton/npc/warrior/skilled/skeleton = allocate(/mob/living/carbon/human/species/skeleton/npc/warrior/skilled)
-	sleep(15) // the warrior dresses one second after spawning
+	TEST_ASSERT(unit_test_wait_for_npc_dressing(skeleton), "Test setup: the warrior should dress after spawning.")
 	var/datum/ai_controller/controller = skeleton.ai_controller
 	controller.set_blackboard_key(BB_TARGETTING_DATUM, allocate(/datum/targetting_datum/basic/unit_test_allow_clientless_horny))
 	controller.set_blackboard_key(BB_BASIC_MOB_CURRENT_HORNY_TARGET, partner)

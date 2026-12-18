@@ -510,10 +510,22 @@
 	bounds_by_key[key] = bounds || FALSE
 	return bounds
 
+/// Cuts glow overlays from a preview copy; the preview has no lighting, so glow would draw over clothes.
+/proc/character_setup_strip_emissive(atom/movable/target)
+	var/list/emissive_overlays = list()
+	for(var/image/overlay as anything in target.overlays)
+		if(overlay.plane == EMISSIVE_PLANE)
+			emissive_overlays += overlay
+	if(length(emissive_overlays))
+		target.cut_overlay(emissive_overlays)
+	return length(emissive_overlays)
+
 /datum/preferences/proc/character_setup_apply_to_view(atom/movable/screen/map_view/view, mob/living/carbon/human/dummy/body, view_dir)
 	if(!view)
 		return
 	view.appearance = body.appearance
+	// Glowing markings and accessories keep their plain coloured layer under the clothes.
+	character_setup_strip_emissive(view)
 	view.setDir(view_dir)
 	view.plane = GAME_PLANE
 	view.layer = GAME_PLANE

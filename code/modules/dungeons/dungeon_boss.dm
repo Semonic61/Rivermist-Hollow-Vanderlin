@@ -46,6 +46,10 @@ GLOBAL_LIST_INIT(dungeon_boss_titles, list("the Alpha", "the Devourer", "the War
 	// Healthbar for the whole room.
 	boss.AddComponent(/datum/component/dungeon_boss_healthbar, boss.name)
 
+	// A boss fights first; its horny AI only claims the fallen.
+	if(boss.ai_controller)
+		boss.ai_controller.horny_claims_fallen = TRUE
+
 	// Abilities: keep ATB for real bosses, else attach the lightweight kit.
 	if(istype(boss, /mob/living/simple_animal/hostile/boss))
 		if(istype(boss, /mob/living/simple_animal/hostile/boss/dungeon))

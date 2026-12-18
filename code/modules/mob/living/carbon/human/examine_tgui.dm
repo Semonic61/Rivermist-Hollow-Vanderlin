@@ -168,18 +168,19 @@ GLOBAL_LIST_EMPTY(examine_item_icon_cache)
 /proc/examine_item_icon_b64(obj/item/item)
 	// Use the item's ground/world sprite (icon + icon_state), NOT any worn
 	// mob_overlay or in-hand icon. These vars already hold the on-floor sprite.
-	var/ground_icon = item.icon
-	var/ground_state = item.icon_state
+	return examine_item_sprite_b64(item.icon, item.icon_state, item.color)
+
+/proc/examine_item_sprite_b64(ground_icon, ground_state, ground_color)
 	if(!ground_icon || !ground_state)
 		return ""
-	var/cache_key = "[ground_icon]-[ground_state]-[item.color]"
+	var/cache_key = "[ground_icon]-[ground_state]-[ground_color]"
 	if(GLOB.examine_item_icon_cache[cache_key])
 		return GLOB.examine_item_icon_cache[cache_key]
 	var/icon/item_icon = icon(ground_icon, ground_state, SOUTH, 1)
 	if(!item_icon)
 		return ""
-	if(istext(item.color))
-		item_icon.Blend(item.color, ICON_MULTIPLY)
+	if(istext(ground_color))
+		item_icon.Blend(ground_color, ICON_MULTIPLY)
 	var/encoded = icon2base64(item_icon)
 	if(!encoded)
 		return ""
@@ -202,7 +203,10 @@ GLOBAL_LIST_INIT(examine_panel_slot_layout, list(
 	"armor"    = list("flag" = ITEM_SLOT_ARMOR,  "label" = "Armor"),
 	"neck"     = list("flag" = ITEM_SLOT_NECK,   "label" = "Neck"),
 	"cloak"    = list("flag" = ITEM_SLOT_CLOAK,  "label" = "Cape"),
-	"ring"     = list("flag" = ITEM_SLOT_RING,   "label" = "Finger"),
+	"ring1"    = list("flag" = ITEM_SLOT_RING,   "label" = "Finger", "ring_index" = 1),
+	"ring2"    = list("flag" = ITEM_SLOT_RING,   "label" = "Finger", "ring_index" = 2),
+	"ring3"    = list("flag" = ITEM_SLOT_RING,   "label" = "Finger", "ring_index" = 3),
+	"ring4"    = list("flag" = ITEM_SLOT_RING,   "label" = "Finger", "ring_index" = 4),
 	"wrists"   = list("flag" = ITEM_SLOT_WRISTS, "label" = "Wrists"),
 	// bottom corners
 	"backr"    = list("flag" = ITEM_SLOT_BACK_R, "label" = "Right shoulder"),
@@ -217,7 +221,7 @@ GLOBAL_LIST_INIT(examine_panel_slot_layout, list(
  * Null tier (item never crafted through the quality system) returns -1 = no
  * special frame, so spawned/admin items just get the neutral default border.
  */
-/datum/examine_panel/proc/quality_frame_index(obj/item/item)
+/proc/examine_item_quality_frame(obj/item/item)
 	var/tier = item.examine_quality_tier
 	if(isnull(tier))
 		return -1
@@ -240,7 +244,7 @@ GLOBAL_LIST_INIT(examine_panel_slot_layout, list(
 /// Strips real HTML tags (not just the < > chars) and collapses the runs of
 /// newlines that span macros like span_info() leave behind, so dynamic descs
 /// (keyrings, anything using update_desc with markup) render as clean text.
-/datum/examine_panel/proc/sanitize_examine_text(text)
+/proc/sanitize_examine_text(text)
 	if(!text)
 		return ""
 	// GLOB.html_tags = regex(@"<.*?>", "g") - removes whole <...> tags, unlike
@@ -298,23 +302,16 @@ GLOBAL_LIST_INIT(examine_panel_slot_layout, list(
 		tags += twohand.require_twohands ? "Two-Handed" : "Versatile"
 	return tags
 
-/// Packs one item for the Examine Closer tooltip. Text is stripped of chat
-/// markup; price follows the same gating as get_displayed_price().
-/datum/examine_panel/proc/pack_examine_item(obj/item/item)
+/// Shared item details for hover tooltips. Prices are specific to their interface.
+/proc/examine_item_tooltip(obj/item/item)
 	var/list/packed = list(
 		"name" = sanitize_examine_text(item.name),
 		"desc" = sanitize_examine_text(item.desc),
 		"icon" = examine_item_icon_b64(item),
-		"quality" = quality_frame_index(item),
+		"quality" = examine_item_quality_frame(item),
 		"weight" = item.item_weight,
 	)
 
-	var/real_price = item.get_real_price()
-	if(real_price > 0 && (HAS_TRAIT(viewing, TRAIT_SEEPRICES) || item.simpleton_price))
-		packed["price"] = real_price
-
-	// Weight class only; the full ABSORB/REDUCE/BLOCK breakdown lives on the
-	// chat-side tooltip and the {?} popup instead.
 	if(istype(item, /obj/item/clothing))
 		var/obj/item/clothing/clothing_item = item
 		if(clothing_item.armor_class)
@@ -342,6 +339,14 @@ GLOBAL_LIST_INIT(examine_panel_slot_layout, list(
 
 	return packed
 
+/// Apply the same price visibility rules as get_displayed_price().
+/datum/examine_panel/proc/pack_examine_item(obj/item/item)
+	var/list/packed = examine_item_tooltip(item)
+	var/real_price = item.get_real_price()
+	if(real_price > 0 && (HAS_TRAIT(viewing, TRAIT_SEEPRICES) || item.simpleton_price))
+		packed["price"] = real_price
+	return packed
+
 /**
  * Builds the fixed-slot equipment payload for the examine panel.
  * Every layout slot is always returned with a status so the UI can draw it at a
@@ -364,7 +369,8 @@ GLOBAL_LIST_INIT(examine_panel_slot_layout, list(
 	for(var/slot_id in GLOB.examine_panel_slot_layout)
 		var/list/layout = GLOB.examine_panel_slot_layout[slot_id]
 		var/slot_flag = layout["flag"]
-		var/obj/item/equipped = human_holder.get_item_by_slot(slot_flag)
+		var/ring_index = layout["ring_index"]
+		var/obj/item/equipped = ring_index ? human_holder.get_ring(ring_index) : human_holder.get_item_by_slot(slot_flag)
 		var/list/entry = list("label" = layout["label"])
 		if(!equipped || (equipped.item_flags & ABSTRACT))
 			entry["status"] = "empty"
@@ -477,14 +483,14 @@ GLOBAL_LIST_INIT(examine_panel_slot_layout, list(
 		var/mob/living/carbon/human/holder_human = holder
 		if(!(holder.wear_armor && holder.wear_armor.flags_inv) && !(holder.wear_shirt && holder.wear_shirt.flags_inv) && !(holder_human.underwear) || holder_human.get_erp_pref(/datum/erp_preference/boolean/always_show_nsfw_flavor))
 			is_naked = TRUE
-		obscured = ((!isobserver(user))) && ((holder_human.wear_mask && (holder_human.wear_mask.flags_inv & HIDEFACE)) || (holder_human.head && (holder_human.head.flags_inv & HIDEFACE))) // ((!isobserver(user)) && !holder_human.client?.prefs?.masked_examine)
+		obscured = holder_human.conceals_examine_panel_from(user)
 		flavor_text = obscured ? "Obscured" : (holder.flavortext || "")
 		flavor_text_nsfw = obscured ? "Obscured" : (holder.nsfwflavortext || "")
 		ooc_notes = holder.ooc_notes || ""
 		ooc_notes_nsfw = holder.erpprefs_flavor || ""
 		char_name = holder.name || ""
-		song_url = holder.song_link || ""
 		if(!obscured)
+			song_url = holder.song_link || ""
 			headshot = holder.headshot_link || ""
 			nsfw_headshot = holder.nsfw_headshot_link || ""
 			img_gallery = holder.img_gallery ? holder.img_gallery.Copy() : list()
@@ -586,6 +592,9 @@ GLOBAL_LIST_INIT(examine_panel_slot_layout, list(
 	C = viewing.client
 
 	if(ishuman(holder))
+		// A concealed character's song would give them away.
+		if(!is_playing && holder.conceals_examine_panel_from(viewing))
+			return
 		web_sound_url = holder.song_link
 		if(holder.song_artist)
 			artist_name = holder.song_artist

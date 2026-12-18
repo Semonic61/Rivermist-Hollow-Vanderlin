@@ -1,3 +1,6 @@
+/// Standalone entrances that Delve contracts may name.
+GLOBAL_LIST_EMPTY(delve_entrances)
+
 /obj/structure/dungeon_entrance
 	name = "yawning cave mouth"
 	desc = "A dark opening exhaling cold, stale air. Something about its depths refuses to be mapped."
@@ -24,8 +27,20 @@
 	/// the next run created here, then cleared. Requires the leader to own the
 	/// Grim Covenant unlock.
 	var/list/pending_heat_ranks = list()
+	/// Trophy the last guardian drops under a Delve contract; null means no Delve contracts here.
+	var/obj/item/delve_trophy/delve_trophy_type
+	/// Quest risk value of one guardian, for Delve contract pay.
+	var/delve_guardian_risk = 0
+	/// Guardians counted for Delve contract pay; a lone great beast counts as several.
+	var/delve_guardian_count = 0
+
+/obj/structure/dungeon_entrance/Initialize(mapload)
+	. = ..()
+	if(delve_trophy_type && entrance_kind == DUNGEON_ENTRANCE_ONESHOT)
+		GLOB.delve_entrances += src
 
 /obj/structure/dungeon_entrance/Destroy()
+	GLOB.delve_entrances -= src
 	if(active_run)
 		var/datum/dungeon_run/run = active_run
 		active_run = null
@@ -167,10 +182,21 @@
 	if(!room)
 		return FALSE
 	to_chat(user, span_notice("I slip down into the dark."))
-	. = room.enter_mob(user, get_turf(src), src)
-	if(. && active_run)
-		active_run.on_member_entered_room(room, user, TRUE)
-	return .
+	return enter_room_with_company(user, room)
+
+/// Enters room with what user pulls, grabs or carries; dragged outsiders join the run as forced entrants.
+/obj/structure/dungeon_entrance/proc/enter_room_with_company(mob/living/user, datum/pocket_dimension/dungeon/room)
+	var/list/atom/movable/company = user.get_passage_company()
+	. = room.enter_mob_with_company(user, get_turf(src), src, null, company)
+	if(!. || !active_run)
+		return
+	active_run.on_member_entered_room(room, user, TRUE)
+	for(var/mob/living/dragged in company)
+		if(QDELETED(dragged) || !room.contains_turf(get_turf(dragged)))
+			continue
+		if(!active_run.is_run_participant(dragged))
+			active_run.add_forced_entrant(dragged)
+		active_run.on_member_entered_room(room, dragged, TRUE)
 
 /obj/structure/dungeon_entrance/proc/handle_grabbed_entry(mob/living/user, obj/item/grabbing/grab_item)
 	if(!istype(user) || !istype(grab_item))
@@ -203,8 +229,39 @@
 /obj/structure/dungeon_entrance/proc/on_dungeon_collapsed(datum/pocket_dimension/dungeon/instance)
 	if(instance?.owning_run || active_run)
 		return
-	dormant_until = world.time + respawn_cooldown
+	dormant_until = world.time + get_rest_duration()
 	visible_message(span_warning("[src] shudders as the passage below collapses in on itself!"))
+
+/// A claimed Delve contract for this entrance shortens its rest after a collapse.
+/obj/structure/dungeon_entrance/proc/get_rest_duration()
+	var/datum/quest/delve/contract = get_open_delve_contract()
+	if(contract?.is_claimed_and_open())
+		return min(QUEST_DELVE_ENTRANCE_REST, respawn_cooldown)
+	return respawn_cooldown
+
+/// Quest tier of a Delve contract here: one above the dungeon's template tier.
+/obj/structure/dungeon_entrance/proc/get_delve_tier()
+	return clamp(tier_max + 1, QUEST_TIER_RISKY, QUEST_TIER_DEADLY)
+
+/// The posted or claimed Delve contract naming this entrance, if any.
+/obj/structure/dungeon_entrance/proc/get_open_delve_contract()
+	for(var/datum/quest/delve/contract as anything in GLOB.delve_contracts)
+		if(!contract.complete && contract.entrance_ref?.resolve() == src)
+			return contract
+	return null
+
+/// A new Delve contract needs an open, quiet entrance with no contract on it yet.
+/obj/structure/dungeon_entrance/proc/can_post_delve_contract()
+	if(!delve_trophy_type || QDELETED(src) || !isturf(loc) || is_dormant() || active_run)
+		return FALSE
+	if(SSpocket_dimensions?.get_instance(get_instance_key()))
+		return FALSE
+	return !get_open_delve_contract()
+
+/// How a Delve contract scroll names this entrance so players can find it.
+/obj/structure/dungeon_entrance/proc/get_delve_location_text()
+	var/area_name = get_area_name(src)
+	return area_name ? "the [name] in [area_name]" : "the [name]"
 
 /obj/structure/dungeon_entrance/proc/on_run_ended(datum/dungeon_run/run)
 	if(active_run != run)
@@ -238,6 +295,9 @@
 	theme_filter = DUNGEON_THEME_BANDIT
 	tier_min = 2
 	tier_max = 2
+	delve_trophy_type = /obj/item/delve_trophy/bandit_hideout
+	delve_guardian_risk = 5
+	delve_guardian_count = 4
 
 /obj/structure/dungeon_entrance/bear_den
 	name = "claw-riven den mouth"
@@ -249,6 +309,9 @@
 	theme_filter = DUNGEON_THEME_BEAR
 	tier_min = 3
 	tier_max = 3
+	delve_trophy_type = /obj/item/delve_trophy/bear_den
+	delve_guardian_risk = 8
+	delve_guardian_count = 3
 
 /obj/structure/dungeon_entrance/ratfolk_camp
 	name = "gnawed warrens"
@@ -260,6 +323,9 @@
 	theme_filter = DUNGEON_THEME_RATFOLK
 	tier_min = 2
 	tier_max = 2
+	delve_trophy_type = /obj/item/delve_trophy/ratfolk_camp
+	delve_guardian_risk = 4
+	delve_guardian_count = 5
 
 /obj/structure/dungeon_entrance/spider_nursery
 	name = "silk-choked fissure"
@@ -271,6 +337,9 @@
 	theme_filter = DUNGEON_THEME_SPIDER
 	tier_min = 1
 	tier_max = 1
+	delve_trophy_type = /obj/item/delve_trophy/spider_nursery
+	delve_guardian_risk = 4
+	delve_guardian_count = 3
 
 /obj/structure/dungeon_entrance/werewolf_shrine
 	name = "moon-scarred stair"
@@ -282,6 +351,9 @@
 	theme_filter = DUNGEON_THEME_WEREWOLF
 	tier_min = 3
 	tier_max = 3
+	delve_trophy_type = /obj/item/delve_trophy/werewolf_shrine
+	delve_guardian_risk = 9
+	delve_guardian_count = 3
 
 /obj/structure/dungeon_entrance/wolf_den
 	name = "bone-strewn den mouth"
@@ -293,3 +365,6 @@
 	theme_filter = DUNGEON_THEME_WOLF
 	tier_min = 1
 	tier_max = 1
+	delve_trophy_type = /obj/item/delve_trophy/wolf_den
+	delve_guardian_risk = 4
+	delve_guardian_count = 3

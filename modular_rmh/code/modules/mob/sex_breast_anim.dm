@@ -157,6 +157,10 @@
 	breast_anim_on = BREAST_ANIM_ON_USER
 	breast_anim_kind = BREAST_ANIM_TOUCH
 
+/datum/sex_action/breastfeed
+	breast_anim_on = BREAST_ANIM_ON_USER
+	breast_anim_kind = BREAST_ANIM_TOUCH
+
 /datum/sex_action/breast_press
 	breast_anim_on = BREAST_ANIM_ON_USER
 	breast_anim_kind = BREAST_ANIM_TOUCH

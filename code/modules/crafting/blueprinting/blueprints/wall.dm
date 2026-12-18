@@ -349,7 +349,7 @@
 
 /datum/blueprint_recipe/wall/noctentwall
 	name = "Decorated Navy Tent Wall"
-	desc = "A colourful tent wall embossed with silver, popular amonst Noccites."
+	desc = "A colourful tent wall embossed with silver, popular amongst Mystrans." //RMH EDITED
 	result_type = /turf/closed/wall/mineral/tent/noc
 	required_materials = list(
 		/obj/item/grown/log/tree/stick = 1,

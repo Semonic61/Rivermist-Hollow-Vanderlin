@@ -61,3 +61,31 @@
 	slam.shockwave_effect(controller, 1)
 
 	TEST_ASSERT(QDELETED(victim), "Shockwave damage should delete the low-health victim without throwing it afterward.")
+
+/// A ghost deleted with nobody connected leaves no new ghost behind and lets go of the mind; a chain of them once pinned a mind.
+/datum/unit_test/deleted_ghost_leaves_no_ghost
+#ifdef FOCUS_GC_RUNTIME_REGRESSION_TEST
+	focus = TRUE
+#endif
+
+/datum/unit_test/deleted_ghost_leaves_no_ghost/Run()
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	body.mind_initialize()
+	var/datum/mind/body_mind = body.mind
+	body.ckey = "deletedghosttest"
+	var/mob/dead/observer/ghost = body.ghostize(FALSE)
+	TEST_ASSERT(istype(ghost), "Test setup: a keyed body should leave a ghost.")
+	TEST_ASSERT_EQUAL(ghost.mind, body_mind, "Test setup: the ghost should point at the body's mind.")
+	var/turf/spot = get_turf(ghost)
+
+	qdel(ghost)
+
+	TEST_ASSERT_NULL(ghost.mind, "A deleted ghost must let go of the mind at once.")
+	TEST_ASSERT_NULL(body_mind.current_ghost, "The mind must forget a deleted ghost.")
+	for(var/mob/dead/observer/other in spot)
+		if(other.mind == body_mind)
+			ghost = null
+			qdel(other)
+			TEST_FAIL("A deleted ghost with nobody connected must not leave another ghost holding its mind.")
+			return
+	ghost = null

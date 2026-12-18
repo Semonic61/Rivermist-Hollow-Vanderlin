@@ -139,9 +139,9 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	///What kind of footstep this mob should have. Null if it shouldn't have any.
 	var/footstep_type
 
-	var/food_max = 50
+	var/food_max = ANIMAL_FOOD_MAX
 	/// Hunger drained every Mob Functions tick.
-	var/food_drain = 0.1
+	var/food_drain = ANIMAL_FOOD_DRAIN
 	/// What this animal will drink from. Null means it can't be watered by hand.
 	var/list/drink_type
 	/// Hunger spent per tile while carrying a rider. Zero means riding this animal is free.
@@ -151,7 +151,12 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	/// Which hunger warning the current rider has already been given.
 	var/mount_hunger_warning = MOUNT_WARNING_NONE
 	var/pooptype = /obj/item/natural/poo/horse
+	/// Progress towards the next dropping, which comes out at 100.
 	var/pooprog = 0
+	/// Meals eaten but not yet passed. Only these turn into droppings, so an animal that never eats never fouls the floor.
+	var/undigested_meals = 0
+	/// Drops its pooptype on the plain timer with no meal or hunger needed. Used by the druid spider form's webs.
+	var/drops_without_meals = FALSE //RMH EDITED
 
 	var/swinging = FALSE
 
@@ -211,6 +216,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	if(food_max)
 		var/initial_hunger = food_max * 0.75
 		AddComponent(/datum/component/generic_mob_hunger, food_max, food_drain, starting_hunger = initial_hunger)
+		if(pooptype)
+			RegisterSignal(src, COMSIG_MOB_ATE_MEAL, PROC_REF(on_fed_digest)) //RMH EDITED - refused feeds queue no dropping
 	if(happy_funtime_mob)
 		AddComponent(/datum/component/friendship_container, mob_friends, "friend")
 		AddComponent(/datum/component/happiness_container, 30, list(), list(), food_type)
@@ -396,6 +403,58 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	ai_controller?.reset_ai_status()
 	update_appearance()
 	return was_tamed
+
+//RMH EDITED START
+/// A tamed animal follows a friend who beckons it for a short while, then goes back to what it was doing.
+/mob/living/simple_animal/beckoned(mob/user)
+	if(!tame || stat != CONSCIOUS || !isliving(user) || !ai_controller)
+		return
+	if(!(user in ai_controller.blackboard[BB_FRIENDS_LIST]))
+		return
+	var/datum/component/obeys_commands/obedience = GetComponent(/datum/component/obeys_commands)
+	if(!obedience)
+		return
+	var/datum/pet_command/follow/follow
+	for(var/command_name in obedience.available_commands)
+		var/datum/pet_command/command = obedience.available_commands[command_name]
+		if(istype(command, /datum/pet_command/follow))
+			follow = command
+			break
+	if(!follow)
+		return
+	var/datum/pet_command/active = ai_controller.blackboard[BB_ACTIVE_PET_COMMAND]
+	var/beckoning = !isnull(ai_controller.blackboard[BB_BECKON_FOLLOW_UNTIL])
+	// An ordered follow of this friend already lasts until called off.
+	if(active == follow && !beckoning && ai_controller.blackboard[BB_CURRENT_PET_TARGET] == user)
+		return
+	var/datum/pet_command/previous = beckoning ? ai_controller.blackboard[BB_BECKON_PREVIOUS_COMMAND] : active
+	if(!follow.try_activate_command(user, FALSE))
+		return
+	ai_controller.set_blackboard_key(BB_BECKON_FOLLOW_UNTIL, world.time + BECKON_FOLLOW_TIME)
+	if(istype(previous, /datum/pet_command/idle))
+		ai_controller.set_blackboard_key(BB_BECKON_PREVIOUS_COMMAND, previous)
+
+/// Ends a beckoned follow whose time has run out. Returns TRUE if it ended.
+/mob/living/simple_animal/proc/check_beckon_follow_end()
+	var/beckon_until = ai_controller?.blackboard[BB_BECKON_FOLLOW_UNTIL]
+	if(!beckon_until || world.time < beckon_until)
+		return FALSE
+	end_beckon_follow()
+	return TRUE
+
+/// Ends a beckoned follow: a pet told to stay stays where it stopped, any other goes back to its ways.
+/mob/living/simple_animal/proc/end_beckon_follow()
+	if(!ai_controller)
+		return
+	var/datum/pet_command/previous = ai_controller.blackboard[BB_BECKON_PREVIOUS_COMMAND]
+	ai_controller.clear_blackboard_key(BB_BECKON_FOLLOW_UNTIL)
+	ai_controller.clear_blackboard_key(BB_BECKON_PREVIOUS_COMMAND)
+	ai_controller.clear_blackboard_key(BB_CURRENT_PET_TARGET)
+	if(previous)
+		ai_controller.set_blackboard_key(BB_ACTIVE_PET_COMMAND, previous)
+	else
+		ai_controller.clear_blackboard_key(BB_ACTIVE_PET_COMMAND)
+//RMH EDITED END
 
 //mob/living/simple_animal/examine(mob/user)
 //	. = ..()
@@ -711,11 +770,13 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 			return "The blissful animal rewards your care with abundant meat."
 
 /mob/living/simple_animal/spawn_dust(just_ash = FALSE)
-	if(just_ash || !remains_type)
+	if(just_ash)
 		for(var/i in 1 to 5)
 			new /obj/item/fertilizer/ash(loc)
-	else
+	else if(remains_type)
 		new remains_type(loc)
+	else
+		new /obj/effect/decal/cleanable/ash(loc) //RMH EDITED - one ash pile instead of five ash items
 
 /mob/living/simple_animal/gib_animation()
 	if(icon_gib)
@@ -744,7 +805,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	if(nest)
 		nest.spawned_mobs -= src
 		nest = null
-	drop_loot()
+	if(stat != DEAD) //RMH EDITED - loot drops on the first death only
+		drop_loot()
 	if(dextrous)
 		drop_all_held_items()
 	if(!gibbed)
@@ -765,6 +827,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 			transform = transform.Turn(180)
 		density = FALSE
 		..()
+		// Redraws the body and its reflections with the dead picture.
+		update_appearance()
 		// SEND_SIGNAL(src, COMSIG_MOB_STATCHANGE, DEAD)
 
 /mob/living/simple_animal/handle_fire()
@@ -780,16 +844,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 
 /mob/living/simple_animal/proc/burn_to_ash()
 	visible_message(span_warning("[src] crumbles into ash!"))
-	var/turf/our_turf = get_turf(src)
-	if(ssaddle)
-		ssaddle.forceMove(our_turf)
-		ssaddle = null
-	if(ccaparison)
-		ccaparison.forceMove(our_turf)
-		ccaparison = null
-	if(bbarding)
-		bbarding.forceMove(our_turf)
-		bbarding = null
+	drop_riding_gear() //RMH EDITED
 	spill_embedded_objects()
 	if(dextrous)
 		drop_all_held_items()
@@ -800,6 +855,29 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	spawn_dust(TRUE)
 	qdel(src)
 
+//RMH EDITED START
+/// Drops the saddle, caparison and barding to the floor before the body goes.
+/mob/living/simple_animal/proc/drop_riding_gear()
+	var/turf/our_turf = get_turf(src)
+	if(ssaddle)
+		ssaddle.forceMove(our_turf)
+		ssaddle = null
+	if(ccaparison)
+		ccaparison.forceMove(our_turf)
+		ccaparison = null
+	if(bbarding)
+		bbarding.forceMove(our_turf)
+		bbarding = null
+
+/mob/living/simple_animal/dust(just_ash, drop_items, force)
+	. = ..()
+	if(stat == DEAD && !QDELETED(src))
+		drop_riding_gear()
+
+/mob/living/simple_animal/keeps_body_after_death()
+	return tame || owner || istype(src, /mob/living/simple_animal/pet)
+//RMH EDITED END
+
 /mob/living/simple_animal/revive(full_heal_flags = NONE, excess_healing = 0, force_grab_ghost = FALSE)
 	. = ..()
 	if(!.)
@@ -809,6 +887,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	density = initial(density)
 	if(is_flying_animal)
 		ADD_TRAIT(src, TRAIT_MOVE_FLYING, ROUNDSTART_TRAIT)
+	update_appearance()
 
 /mob/living/simple_animal/stripPanelUnequip(obj/item/what, mob/who, where, extra_only)
 	if(!can_perform_action(who, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH))
@@ -1113,12 +1192,20 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 
 /mob/living/simple_animal/Life()
 	. = ..()
-	if(.)
-		if(SEND_SIGNAL(src, COMSIG_MOB_RETURN_HUNGER) > 0)
-			pooprog += 0.5
-			if(pooprog >= 100)
-				pooprog = 0
-				poop()
+	if(. && (drops_without_meals || (undigested_meals && SEND_SIGNAL(src, COMSIG_MOB_RETURN_HUNGER) > 0))) //RMH EDITED
+		pooprog += 0.5
+		if(pooprog >= 100)
+			pooprog = 0
+			if(!drops_without_meals)
+				undigested_meals--
+			poop()
+
+/// Queues a dropping for every meal the hunger meter took in. Water passes through without one.
+/mob/living/simple_animal/proc/on_fed_digest(datum/source, atom/target, feed_amount)
+	SIGNAL_HANDLER
+	if(is_type_in_list(target, drink_type))
+		return
+	undigested_meals = min(undigested_meals + 1, ANIMAL_UNDIGESTED_MEALS_MAX)
 
 /mob/living/simple_animal/proc/poop()
 	if(pooptype)
@@ -1131,16 +1218,19 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	var/drop_location = (src in home.contents) ? get_turf(home) : home
 	forceMove(drop_location)
 
-/mob/living/simple_animal/proc/eat_food(obj/item/reagent_containers/food/snacks/eaten)
-	if(!istype(eaten))
-		stack_trace("eating non snack")
-		return FALSE
+/// A snack held out on the feed intent. Returns TRUE if the animal ate it.
+/mob/living/simple_animal/proc/eat_food(obj/item/reagent_containers/food/snacks/eaten, mob/living/user)
+	if(is_type_in_list(eaten, food_type))
+		return attempt_feed(eaten, user)
+	if(stat < UNCONSCIOUS)
+		to_chat(user, span_warning("[src] sniffs at [eaten] and turns away."))
+	return FALSE
 
-	playsound(src, 'sound/misc/eat.ogg', rand(30,60), TRUE)
-	var/nutriment_give = 0
-	for(var/datum/reagent/consumable/C in eaten.reagents.reagent_list)
-		nutriment_give += C.nutriment_factor * C.volume / C.metabolization_rate
-	. = nutriment_give
+/// Total nourishment in a snack's reagents.
+/mob/living/simple_animal/proc/snack_nutriment(obj/item/reagent_containers/food/snacks/eaten)
+	. = 0
+	for(var/datum/reagent/consumable/C in eaten.reagents?.reagent_list)
+		. += C.nutriment_factor * C.volume / C.metabolization_rate
 
 /mob/living/simple_animal/proc/eat_food_after(obj/item/reagent_containers/food/snacks/eaten)
 	qdel(eaten)

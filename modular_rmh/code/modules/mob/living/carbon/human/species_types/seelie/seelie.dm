@@ -21,6 +21,15 @@
 	resize = active ? SEELIE_SCALE : (1 / SEELIE_SCALE)
 	update_transform()
 	seelie_scale_active = active
+	// The pintle sprite picks its size bucket from the current form.
+	if(getorganslot(ORGAN_SLOT_PENIS))
+		update_body_parts(TRUE)
+
+/// Scale the small form puts on a pintle; 1 at full size or under Grand Glamour.
+/mob/living/carbon/human/proc/get_genital_size_scale()
+	if(seelie_scale_active && !seelie_has_grand_glamour())
+		return SEELIE_SCALE
+	return 1
 
 /mob/living/carbon/human/proc/seelie_ensure_scale()
 	if(!is_seelie())
@@ -35,10 +44,10 @@
 	seelie_set_scale(FALSE)
 
 /datum/species/seelie
-	name = "Seelie"
+	name = "Pixie"
 	id = SPEC_ID_SEELIE
 	changesource_flags = WABBAJACK
-	desc = "Seelies are tiny fae wanderers whose size, speed, and knack for gentle magic let them slip through the world where larger folk cannot. Their bodies are delicate and their wings are essential, but in return they move with uncanny grace."
+	desc = "Pixies are tiny fae wanderers whose size, speed, and knack for gentle magic let them slip through the world where larger folk cannot. Their bodies are delicate and their wings are essential, but in return they move with uncanny grace."
 
 	native_language = "Common"
 

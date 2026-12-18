@@ -13,6 +13,8 @@
 	sellprice = 1
 	// The sprite is drawn large for the inventory; in the world it is a third of that.
 	dropshrink = 0.4
+	grid_width = 32
+	grid_height = 64
 	var/dildo_type = "human"
 	var/dildo_size = "small"
 	var/pleasure = 4

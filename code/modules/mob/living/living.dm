@@ -61,6 +61,15 @@
 				qdel(S)
 			else
 				S.be_replaced()
+	// Wounds point back at us through their owner var. Each one removes itself from the lazy list.
+	for(var/datum/wound/wound as anything in simple_wounds)
+		qdel(wound)
+	simple_wounds = null
+	// Affix timers and beams hold this mob; nothing else ends them.
+	for(var/datum/mob_affix/affix as anything in affixes)
+		affix.cleanup_affix(src)
+		qdel(affix)
+	affixes = null
 	if(buckled)
 		buckled.unbuckle_mob(src,force=1)
 
@@ -150,8 +159,8 @@
 		return . | ZIMPACT_CANCEL_DAMAGE
 
 	var/can_brace_fall = (!incapacitated(IGNORE_RESTRAINTS) && body_position == STANDING_UP)
-	if(can_brace_fall && GET_MOB_SKILL_VALUE_OLD(src, /datum/attribute/skill/misc/climbing) >= 5) // Master climbers can fall down 2 levels without hurting themselves
-		if(levels <= 2)
+	if(can_brace_fall && GET_MOB_SKILL_VALUE_OLD(src, /datum/attribute/skill/misc/climbing) >= 5) // Master climbers can fall down 1 levels without hurting themselves
+		if(levels <= 1)
 			to_chat(src, span_info("My dexterity allowed me to land on my feet unscathed!"))
 			if(m_intent != MOVE_INTENT_SNEAK) // If we're sneaking, don't make a sound
 				playsound(src, 'sound/foley/bodyfall (1).ogg', 100, FALSE)
@@ -166,6 +175,8 @@
 	if(..()) //we are thrown onto something
 		return
 	if (buckled || now_pushing)
+		return
+	if(try_bump_climb(A))
 		return
 	if(ismob(A))
 		var/mob/M = A
@@ -554,11 +565,11 @@
 			var/used_limb = C.find_used_grab_limb(src, accurate)
 			O.name = "[C]'s [parse_zone(used_limb)]"
 			var/obj/item/bodypart/BP = C.get_bodypart(check_zone(used_limb))
-			C.grabbedby += O
+			LAZYADD(C.grabbedby, O)
 			O.grabbed = C
 			O.grabbee = src
 			O.limb_grabbed = BP
-			BP.grabbedby += O
+			LAZYADD(BP.grabbedby, O)
 			if(item_override)
 				O.sublimb_grabbed = item_override
 			else
@@ -937,7 +948,7 @@
 	if(pulledby && pulledby.grab_state >= GRAB_AGGRESSIVE)
 		var/fail_resist = resist_grab()
 		if(fail_resist)
-			set_resting(TRUE, silent = TRUE)
+			stand_up_failed()
 			return
 
 	if(iscarbon(src))
@@ -953,12 +964,12 @@
 
 	if(!instant && !do_after(src, timer SECONDS, src, timed_action_flags = (IGNORE_USER_LOC_CHANGE|IGNORE_TARGET_LOC_CHANGE|IGNORE_HELD_ITEM|IGNORE_USER_DIR_CHANGE), extra_checks = CALLBACK(src, TYPE_PROC_REF(/mob/living, rest_checks_callback)), interaction_key = DOAFTER_SOURCE_GETTING_UP))
 		if(body_position == LYING_DOWN) // stay lying down
-			set_resting(TRUE, silent = TRUE)
+			stand_up_failed()
 		return
 
 	if(!rest_checks_callback())
 		if(body_position == LYING_DOWN)
-			set_resting(TRUE, silent = TRUE)
+			stand_up_failed()
 		return
 
 	set_body_position(STANDING_UP)
@@ -1088,7 +1099,7 @@
 	if(full_heal_flags)
 		fully_heal(full_heal_flags)
 
-	if(stat == DEAD && can_be_revived()) //in some cases you can't revive (e.g. no brain)
+	if(stat == DEAD && can_be_revived(full_heal_flags))
 		GLOB.dead_mob_list -= src
 		GLOB.alive_mob_list += src
 		set_suicide(FALSE)
@@ -1109,6 +1120,8 @@
 			var/mob/living/carbon/human/human = src
 			human.funeral = FALSE
 			human.update_eyes()
+
+		cure_corpse_rot() //RMH EDITED
 
 		if(excess_healing)
 			INVOKE_ASYNC(src, PROC_REF(emote), "breathgasp")
@@ -1206,15 +1219,17 @@
 	SEND_SIGNAL(src, COMSIG_LIVING_POST_FULLY_HEAL, heal_flags)
 
 //proc called by revive(), to check if we can actually ressuscitate the mob (we don't want to revive him and have him instantly die again)
-/mob/living/proc/can_be_revived()
+/mob/living/proc/can_be_revived(full_heal_flags = NONE)
+	if(HAS_TRAIT(src, TRAIT_RUNE_SEVERED) && !(full_heal_flags & HEAL_ADMIN))
+		return FALSE
 	if(health <= HEALTH_THRESHOLD_DEAD)
 		return FALSE
 	return TRUE
 
-/mob/living/carbon/human/can_be_revived()
+/mob/living/carbon/human/can_be_revived(full_heal_flags = NONE)
 	. = ..()
 	var/obj/item/bodypart/head/H = get_bodypart(BODY_ZONE_HEAD)
-	if(!istype(H) || HAS_TRAIT(H, TRAIT_ROTTEN) || H.skeletonized)
+	if(!istype(H) || H.skeletonized) //RMH EDITED - a rotten head heals on revival
 		return FALSE
 	var/obj/item/organ/brain/B = getorganslot(ORGAN_SLOT_BRAIN)
 	if(!istype(B) || B.brain_death)
@@ -1389,7 +1404,9 @@
 
 	SEND_SIGNAL(src, COMSIG_LIVING_RESIST, src)
 	//resisting grabs (as if it helps anyone...)
-	if(!HAS_TRAIT(src, TRAIT_RESTRAINED) && pulledby)
+	var/mob/living/living_puller = pulledby
+	// A compliant grabber lets even a tied prisoner slip away.
+	if(pulledby && (!HAS_TRAIT(src, TRAIT_RESTRAINED) || (istype(living_puller) && living_puller.is_compliant())))
 		log_combat(src, pulledby, "resisted grab")
 		resist_grab()
 		return
@@ -1446,36 +1463,89 @@
 
 	if(!surrendering)
 		if(alert(src, "Yield in surrender?",,"YES","NO") == "YES")
-			if(surrendering || stat)
-				return
-			if(HAS_TRAIT(src, TRAIT_PACIFISM))
-				had_pacifist = TRUE
-			else
-				ADD_TRAIT(src, TRAIT_PACIFISM, TRAIT_GENERIC)
-			surrendering = TRUE
-			record_round_statistic(STATS_YIELDS)
-			changeNext_move(CLICK_CD_EXHAUSTED)
-			if(cmode)
-				toggle_cmode()
-			show_surrender_flag()
-			drop_all_held_items()
-			Stun(20)
-			Knockdown(200)
-			src.visible_message("<span class='notice'>[src] yields utterly - they cannot harm anyone like this!</span>")
-			playsound(src, 'sound/misc/surrender.ogg', 100, FALSE, -1)
-			log_attack("[key_name(src)] has toggled yield ON!")
-			SEND_SIGNAL(src, COMSIG_LIVING_YIELDED)
+			surrender()
 	else
 		if(IsKnockdown() || IsStun())
 			to_chat(src, span_warn("I can't rescind my yield when knocked down!"))
 			return
 
 		if(alert(src, "Rescind your yield?",,"YES","NO") == "YES")
-			surrendering = FALSE
-			if(!had_pacifist)
-				REMOVE_TRAIT(src, TRAIT_PACIFISM, TRAIT_GENERIC)
-			had_pacifist = FALSE
-			src.visible_message("<span class='notice'>[src] no longer yields!</span>")
+			rescind_surrender()
+
+/// Yields in surrender with no confirm dialog; returns TRUE when the yield starts.
+/mob/living/proc/surrender()
+	if(surrendering || stat)
+		return FALSE
+	if(HAS_TRAIT(src, TRAIT_PACIFISM))
+		had_pacifist = TRUE
+	else
+		ADD_TRAIT(src, TRAIT_PACIFISM, TRAIT_GENERIC)
+	surrendering = TRUE
+	record_round_statistic(STATS_YIELDS)
+	changeNext_move(CLICK_CD_EXHAUSTED)
+	if(cmode)
+		toggle_cmode()
+	show_surrender_flag()
+	drop_all_held_items()
+	Stun(20)
+	Knockdown(200)
+	src.visible_message("<span class='notice'>[src] yields utterly - they cannot harm anyone like this!</span>")
+	playsound(src, 'sound/misc/surrender.ogg', 100, FALSE, -1)
+	log_attack("[key_name(src)] has toggled yield ON!")
+	SEND_SIGNAL(src, COMSIG_LIVING_YIELDED)
+	return TRUE
+
+/// Ends a yield with no confirm dialog; returns TRUE when a yield was ended.
+/mob/living/proc/rescind_surrender()
+	if(!surrendering)
+		return FALSE
+	surrendering = FALSE
+	if(!had_pacifist)
+		REMOVE_TRAIT(src, TRAIT_PACIFISM, TRAIT_GENERIC)
+	had_pacifist = FALSE
+	src.visible_message("<span class='notice'>[src] no longer yields!</span>")
+	return TRUE
+
+/// TRUE while compliance mode is on: others' grabs hold, ties and strips go fast, held mobs slip free.
+/mob/living/proc/is_compliant()
+	return compliance
+
+/// TRUE when the Compliant vice keeps compliance mode on.
+/mob/living/proc/is_compliance_locked()
+	return has_quirk(/datum/quirk/negative/compliant)
+
+/// Turns compliance mode on or off with no message; returns TRUE when the mode changed.
+/mob/living/proc/set_compliance(new_state)
+	new_state = !!new_state
+	if(compliance == new_state)
+		return FALSE
+	compliance = new_state
+	if(compliance)
+		apply_status_effect(/datum/status_effect/compliance)
+	else
+		remove_status_effect(/datum/status_effect/compliance)
+	return TRUE
+
+/// Flips compliance mode for the player; the Compliant vice keeps it on.
+/mob/living/proc/toggle_compliance()
+	if(compliance && is_compliance_locked())
+		to_chat(src, span_warning("My Compliant vice keeps me from resisting."))
+		return FALSE
+	set_compliance(!compliance)
+	if(compliance)
+		to_chat(src, span_notice("I stop resisting. Others can grab, tie and strip me with ease."))
+	else
+		to_chat(src, span_notice("I will resist grabs, ties and strips again."))
+	return TRUE
+
+/// Tells user that src does not resist, unless user turned compliance notices off.
+/mob/living/proc/show_compliance_notice(mob/user)
+	if(!compliance || user == src || !user?.client?.prefs)
+		return FALSE
+	if(!user.client.prefs.read_preference(/datum/preference/toggle/compliance_notices))
+		return FALSE
+	to_chat(user, span_notice("[src] does not resist."))
+	return TRUE
 
 /mob/living/proc/show_surrender_flag()
 	var/image/flaggy = image('icons/effects/effects.dmi', src, "surrender", ABOVE_MOB_LAYER)
@@ -1733,7 +1803,10 @@
 /mob/living/resist_grab(moving_resist)
 	. = TRUE
 
-	if(HAS_TRAIT(src, TRAIT_RESTRAINED))
+	var/mob/living/L = pulledby
+	var/grabber_compliant = istype(L) && L.is_compliant()
+
+	if(HAS_TRAIT(src, TRAIT_RESTRAINED) && !grabber_compliant)
 		to_chat(src, span_warning("I'm restrained!"))
 		return
 
@@ -1742,12 +1815,11 @@
 	//	pulledby.stop_pulling()
 	//	return FALSE
 
-	if(!MOBTIMER_FINISHED(pulledby, MT_RESIST_GRAB, 2 SECONDS))
+	if(!grabber_compliant && !MOBTIMER_FINISHED(pulledby, MT_RESIST_GRAB, 2 SECONDS))
 		return
 
 	var/wrestling_diff = 0
 	var/resist_chance = BASE_GRAB_RESIST_CHANCE
-	var/mob/living/L = pulledby
 	var/combat_modifier = 1
 
 	// Modifier of pulledby against the resisting src
@@ -1805,6 +1877,9 @@
 	if(time_grabbed)
 		resist_chance += min(time_grabbed / 50, 20) // Up to +20% after long grabs
 
+	if(grabber_compliant)
+		resist_chance = 100
+
 	if(moving_resist) //we resisted by trying to move
 		client?.move_delay = world.time + 50
 
@@ -1839,7 +1914,7 @@
 
 /mob/living/carbon/human/resist_grab(moving_resist)
 	var/mob/living/L = pulledby
-	if(ishuman(L))
+	if(ishuman(L) && !is_compliant() && !L.is_compliant())
 		var/mob/living/carbon/human/H = L
 		if((HAS_TRAIT(H, TRAIT_NOSEGRAB) && !HAS_TRAIT(src, TRAIT_MISSING_NOSE)) || (HAS_TRAIT(H, TRAIT_EARGRAB) && HAS_TRAIT(src, TRAIT_TINY)))
 			var/obj/item/bodypart/head = get_bodypart(BODY_ZONE_HEAD)
@@ -1901,8 +1976,9 @@
 	var/surrender_mod = 1
 	if(isliving(who))
 		var/mob/living/L = who
-		if(L.surrendering)
+		if(L.surrendering || L.is_compliant())
 			surrender_mod = 0.5
+		L.show_compliance_notice(src)
 
 	if(!who.Adjacent(src))
 		return
@@ -1922,7 +1998,7 @@
 				if(what == who.get_item_for_held_index(L[2]))
 					if(what.doStrip(src, who))
 						log_combat(src, who, "stripped [what] off")
-			if(what == who.get_item_by_slot(where))
+			if(what in who.get_items_by_slot(where))
 				if(what.doStrip(src, who))
 					log_combat(src, who, "stripped [what] off")
 
@@ -1955,7 +2031,12 @@
 		who.visible_message("<span class='notice'>[src] tries to put [what] on [who].</span>", \
 						"<span class='notice'>[src] tries to put [what] on you.</span>", null, null, src)
 		to_chat(src, "<span class='notice'>I try to put [what] on [who]...</span>")
-		if(do_after(src, what.equip_delay_other, who))
+		var/equip_mod = 1
+		var/mob/living/living_who = who
+		if(istype(living_who) && living_who.is_compliant())
+			equip_mod = 0.5
+			living_who.show_compliance_notice(src)
+		if(do_after(src, what.equip_delay_other * equip_mod, who))
 			if(what && Adjacent(who) && what.mob_can_equip(who, src, final_where, TRUE, TRUE))
 				if(temporarilyRemoveItemFromInventory(what))
 					if(where_list)
@@ -2686,8 +2767,13 @@
 
 /// Proc to append behavior to the condition of being floored. Called when the condition ends.
 /mob/living/proc/on_floored_end()
-	if(!resting)
-		get_up()
+	if(resting)
+		return
+	if(auto_stand_declined())
+		if(body_position == LYING_DOWN)
+			set_resting(TRUE, silent = TRUE)
+		return
+	get_up()
 
 /// Proc to append behavior to the condition of being handsblocked. Called when the condition starts.
 /mob/living/proc/on_handsblocked_start()
@@ -2770,6 +2856,17 @@
 /mob/living/proc/can_look_up()
 	return !((next_move > world.time) || incapacitated(IGNORE_RESTRAINTS|IGNORE_GRAB))
 
+/// Click cooldown after starting a look-around.
+#define LOOK_AROUND_COOLDOWN (CLICK_CD_EXHAUSTED / 2)
+/// Look-around time before perception, halved afterwards.
+#define LOOK_AROUND_BASE_TIME (5 SECONDS)
+/// Look-around time cut per Tracking skill level.
+#define LOOK_AROUND_TIME_PER_TRACKING 2.5
+/// Shortest a look-around can take before the keen eye quirk.
+#define LOOK_AROUND_MIN_TIME 2
+/// Chance to spot a hidden mob added per Tracking skill level.
+#define LOOK_AROUND_SPOT_PER_TRACKING 5
+
 /mob/living/proc/look_around()
 	if(!client)
 		return
@@ -2781,85 +2878,96 @@
 		return
 	if(!can_look_up())
 		return
-	changeNext_move(CLICK_CD_EXHAUSTED)
+	changeNext_move(LOOK_AROUND_COOLDOWN)
 	if(m_intent != MOVE_INTENT_SNEAK)
 		visible_message(span_info("[src] looks around."), span_info("I look around."))
-	var/looktime = 5 SECONDS - (GET_MOB_ATTRIBUTE_VALUE(src, STAT_PERCEPTION) * 2)
+	if(do_after(src, get_look_around_time()))
+		finish_look_around()
+
+/// How long one look-around takes: half the old perception time, then minus Tracking skill.
+/mob/living/proc/get_look_around_time()
+	var/looktime = (LOOK_AROUND_BASE_TIME - (GET_MOB_ATTRIBUTE_VALUE(src, STAT_PERCEPTION) * 2)) / 2
+	looktime -= GET_MOB_SKILL_VALUE_OLD(src, /datum/attribute/skill/misc/tracking) * LOOK_AROUND_TIME_PER_TRACKING
+	looktime = max(looktime, LOOK_AROUND_MIN_TIME)
 	if(has_quirk(/datum/quirk/positive/keen_eye))
 		looktime *= 0.25
-	if(do_after(src, looktime))
-		// var/huhsneak
-		SEND_GLOBAL_SIGNAL(COMSIG_MOB_ACTIVE_PERCEPTION, src)
-		for(var/mob/living/M in oview(7, src))
-			if(see_invisible < M.invisibility)
-				continue
-			if(HAS_TRAIT(M, TRAIT_IMPERCEPTIBLE)) // Check if the mob is affected by the invisibility spell
-				continue
-			var/probby = 3 * GET_MOB_ATTRIBUTE_VALUE(src, STAT_PERCEPTION)
-			if(M.mind)
-				probby -= (GET_MOB_SKILL_VALUE_OLD(M, /datum/attribute/skill/misc/sneaking) * 10)
+	return looktime
 
-			probby += 100 * M.encumbrance
-			if (M.stat_roll(STAT_FORTUNE,5,10,TRUE))
-				probby += (10 - GET_MOB_ATTRIBUTE_VALUE(M, STAT_FORTUNE)) * 5 // drop 5% chance for every bit of fortune we're missing
-			if (M.stat_roll(STAT_FORTUNE,5,10))
-				probby -= (10 - GET_MOB_ATTRIBUTE_VALUE(M, STAT_FORTUNE)) * 5 // make it 5% harder for every bit of fortune over 10 that we do have
+/// What a finished look-around spots: hidden mobs, traps, secret doors and tracks.
+/mob/living/proc/finish_look_around()
+	SEND_GLOBAL_SIGNAL(COMSIG_MOB_ACTIVE_PERCEPTION, src)
+	var/tracking_bonus = GET_MOB_SKILL_VALUE_OLD(src, /datum/attribute/skill/misc/tracking) * LOOK_AROUND_SPOT_PER_TRACKING
+	for(var/mob/living/M in oview(7, src))
+		if(see_invisible < M.invisibility)
+			continue
+		if(HAS_TRAIT(M, TRAIT_IMPERCEPTIBLE)) // Check if the mob is affected by the invisibility spell
+			continue
+		var/probby = 3 * GET_MOB_ATTRIBUTE_VALUE(src, STAT_PERCEPTION) + tracking_bonus
+		if(M.mind)
+			probby -= (GET_MOB_SKILL_VALUE_OLD(M, /datum/attribute/skill/misc/sneaking) * 10)
 
-			probby = (max(probby, 5))
-			if(prob(probby))
-				found_ping(get_turf(M), client, "hidden")
-				if(M.m_intent == MOVE_INTENT_SNEAK)
-					emote("huh")
-					to_chat(M, "<span class='danger'>[src] sees me! I'm found!</span>")
-					playsound(loc, 'modular_rmh/sound/effects/mgsalert.ogg', 100, FALSE) //found people already emit noise by breaking stealth.
-					M.apply_status_effect(/datum/status_effect/debuff/stealthcd)
-					MOBTIMER_SET(M, MT_FOUNDSNEAK)
-					M.update_sneak_invis(reset = TRUE)
+		probby += 100 * M.encumbrance
+		if (M.stat_roll(STAT_FORTUNE,5,10,TRUE))
+			probby += (10 - GET_MOB_ATTRIBUTE_VALUE(M, STAT_FORTUNE)) * 5 // drop 5% chance for every bit of fortune we're missing
+		if (M.stat_roll(STAT_FORTUNE,5,10))
+			probby -= (10 - GET_MOB_ATTRIBUTE_VALUE(M, STAT_FORTUNE)) * 5 // make it 5% harder for every bit of fortune over 10 that we do have
+
+		probby = (max(probby, 5))
+		if(prob(probby))
+			found_ping(get_turf(M), client, "hidden")
+			if(M.m_intent == MOVE_INTENT_SNEAK)
+				emote("huh")
+				to_chat(M, "<span class='danger'>[src] sees me! I'm found!</span>")
+				playsound(loc, 'modular_rmh/sound/effects/mgsalert.ogg', 100, FALSE) //found people already emit noise by breaking stealth.
+				M.apply_status_effect(/datum/status_effect/debuff/stealthcd)
+				MOBTIMER_SET(M, MT_FOUNDSNEAK)
+				M.update_sneak_invis(reset = TRUE)
+		else
+			if(M.m_intent == MOVE_INTENT_SNEAK)
+				if(M.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
+					to_chat(M, "<span class='warning'>[src] didn't find me... [probby]%</span>")
+				else
+					to_chat(M, "<span class='warning'>[src] didn't find me.</span>")
 			else
-				if(M.m_intent == MOVE_INTENT_SNEAK)
-					if(M.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
-						to_chat(M, "<span class='warning'>[src] didn't find me... [probby]%</span>")
-					else
-						to_chat(M, "<span class='warning'>[src] didn't find me.</span>")
-				else
-					found_ping(get_turf(M), client, "hidden")
+				found_ping(get_turf(M), client, "hidden")
 
-		for(var/obj/O in view(7,src))
-			if(isstructure(O))
-				var/obj/structure/hiding_spot = O
-				var/mob/living/M = hiding_spot.hiddenguy
-				if(M)
-					var/sneak = GET_MOB_SKILL_VALUE_OLD(M, /datum/attribute/skill/misc/sneaking)
-					var/effective_sneak = 8 + (sneak * 2)
-					if(STAPER >= effective_sneak) // skewed towards the hiding player because there's already a separate, guaranteed way to find hiders.
-						found_ping(get_turf(O), client, "hidden")
-			if(istype(O, /obj/item/restraints/legcuffs/beartrap))
-				var/obj/item/restraints/legcuffs/beartrap/M = O
-				if(isturf(M.loc) && M.armed)
-					found_ping(get_turf(M), client, "trap")
-			if(istype(O, /obj/structure/flora/grass/maneater/real))
-				found_ping(get_turf(O), client, "trap")
-			if(istype(O, /obj/structure/lever/hidden) || istype(O, /obj/structure/door/secret))
-				var/accessor_trait
-				var/hidden_dc
-				if(istype(O, /obj/structure/lever/hidden))
-					var/obj/structure/lever/hidden/lever = O
-					accessor_trait = lever.accessor_trait
-					hidden_dc = lever.hidden_dc
-				else
-					var/obj/structure/door/secret/door = O
-					accessor_trait = door.accessor_trait
-					hidden_dc = door.hidden_dc
-				var/bonuses = (HAS_TRAIT(src, TRAIT_THIEVESGUILD) || HAS_TRAIT(src, TRAIT_ASSASSIN)) ? 2 : 0
-				if(GET_MOB_ATTRIBUTE_VALUE(src, STAT_PERCEPTION) + bonuses >= hidden_dc || (accessor_trait && HAS_CHARACTER_TRAIT(src, accessor_trait)))
+	for(var/obj/O in view(7,src))
+		if(isstructure(O))
+			var/obj/structure/hiding_spot = O
+			var/mob/living/M = hiding_spot.hiddenguy
+			if(M)
+				var/sneak = GET_MOB_SKILL_VALUE_OLD(M, /datum/attribute/skill/misc/sneaking)
+				var/effective_sneak = 8 + (sneak * 2)
+				if(STAPER >= effective_sneak) // skewed towards the hiding player because there's already a separate, guaranteed way to find hiders.
 					found_ping(get_turf(O), client, "hidden")
-		for(var/obj/effect/skill_tracker/potential_track in orange(7, src)) //Can't use view because they're invisible by default.
-			if(!can_see(src, potential_track, 10))
-				continue
-			if(!potential_track.check_reveal(src))
-				continue
-			found_ping(get_turf(potential_track), client, "hidden")
-			potential_track.handle_revealing(src)
+		if(istype(O, /obj/item/restraints/legcuffs/beartrap))
+			var/obj/item/restraints/legcuffs/beartrap/M = O
+			if(isturf(M.loc) && M.armed)
+				found_ping(get_turf(M), client, "trap")
+		if(istype(O, /obj/structure/flora/grass/maneater/real))
+			found_ping(get_turf(O), client, "trap")
+		if(istype(O, /obj/structure/lever/hidden) || istype(O, /obj/structure/door/secret))
+			var/accessor_trait
+			var/hidden_dc
+			if(istype(O, /obj/structure/lever/hidden))
+				var/obj/structure/lever/hidden/lever = O
+				accessor_trait = lever.accessor_trait
+				hidden_dc = lever.hidden_dc
+			else
+				var/obj/structure/door/secret/door = O
+				accessor_trait = door.accessor_trait
+				hidden_dc = door.hidden_dc
+			var/bonuses = (HAS_TRAIT(src, TRAIT_THIEVESGUILD) || HAS_TRAIT(src, TRAIT_ASSASSIN)) ? 2 : 0
+			if(GET_MOB_ATTRIBUTE_VALUE(src, STAT_PERCEPTION) + bonuses >= hidden_dc || (accessor_trait && HAS_CHARACTER_TRAIT(src, accessor_trait)))
+				found_ping(get_turf(O), client, "hidden")
+	for(var/obj/effect/skill_tracker/potential_track in orange(7, src)) //Can't use view because they're invisible by default.
+		potential_track.on_look_around(src)
+
+#undef LOOK_AROUND_COOLDOWN
+#undef LOOK_AROUND_BASE_TIME
+#undef LOOK_AROUND_TIME_PER_TRACKING
+#undef LOOK_AROUND_MIN_TIME
+#undef LOOK_AROUND_SPOT_PER_TRACKING
 
 /proc/found_ping(atom/A, client/C, state, duration = 3 SECONDS)
 	if(!A || !C || !state)
@@ -2892,6 +3000,34 @@
 				to_chat(src, span_smallnotice("A beautiful rainbow!"))
 			if("fog")
 				to_chat(src, span_warning("I can't see anything, the fog has set in."))
+			//RMH EDITED START
+			if("leaves")
+				to_chat(src, span_info("Dry leaves tumble on the wind."))
+			if("petals")
+				to_chat(src, span_info("Blossom petals drift on the breeze."))
+			if("snow")
+				to_chat(src, span_info("Heavy white clouds hang low. Snow is coming."))
+			if("hail")
+				to_chat(src, span_warning("Grey-green clouds hang low. Hail is coming."))
+			if("bloodrain")
+				to_chat(src, span_warning("The clouds have a rusty red tinge."))
+			if("fireflies")
+				to_chat(src, span_info("The air is warm and still. Fireflies may come out."))
+			if("heatwave")
+				to_chat(src, span_warning("The sky is pale and burning. It will be a scorching day."))
+			if("drythunder")
+				to_chat(src, span_warning("Dry thunder rolls across a cloudless sky."))
+			if("hurricane")
+				to_chat(src, span_danger("The clouds are turning in a great spiral."))
+			if("sand")
+				to_chat(src, span_info("Dust hangs in the air."))
+			if("sandstorm")
+				to_chat(src, span_warning("A brown haze darkens the horizon."))
+			if("dust")
+				to_chat(src, span_warning("The horizon is choked with dust."))
+			if("ash")
+				to_chat(src, span_warning("The sky is dark with drifting ash."))
+			//RMH EDITED END
 			else
 				to_chat(src, span_info("There is nothing special to say about this weather."))
 
@@ -2925,6 +3061,7 @@
 /mob/living/proc/stop_looking()
 	if(client)
 		animate(client, pixel_x = 0, pixel_y = 0, 2, easing = SINE_EASING)
+		client.set_weather_camera_offset(0, 0, 2, SINE_EASING) //RMH EDITED
 	hud_used?.fov_holder?.screen_loc = "1,1"
 	update_cone_show()
 	reset_perspective()
@@ -3008,6 +3145,7 @@
 	var/x_offset = world.icon_size * _x
 	var/y_offset = world.icon_size * _y
 	animate(client, pixel_x = x_offset, pixel_y = y_offset, transition_time)
+	client.set_weather_camera_offset(x_offset, y_offset, transition_time) //RMH EDITED
 	hud_used?.fov_holder?.screen_loc = "1:[-x_offset],1:[-y_offset]"
 
 /mob/proc/look_down(turf/T)

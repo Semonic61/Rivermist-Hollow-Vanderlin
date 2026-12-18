@@ -157,7 +157,7 @@
 	lefthand_file = 'icons/roguetown/onmob/lefthand.dmi'
 	righthand_file = 'icons/roguetown/onmob/righthand.dmi'
 	icon_state = "bowl"
-	fill_icon_thresholds = list(0, 30, 50, 100)
+	fill_icon_thresholds = list(30, 50, 100)
 	reagent_flags = OPENCONTAINER
 	force = 5
 	throwforce = 5
@@ -203,15 +203,15 @@
 			/datum/reagent/consumable/soup/stew/fish,
 		)
 		if(istype(master,/datum/reagent/consumable/soup/oatmeal))
-			filling = mutable_appearance(icon, "bowl_oatmeal")
+			filling = mutable_appearance('icons/obj/reagentfillings.dmi', "bowl_oatmeal")
 		else if(is_type_in_list(master, stew))
-			filling = mutable_appearance(icon, "bowl_stew")
+			filling = mutable_appearance('icons/obj/reagentfillings.dmi', "bowl_stew")
 		if(!filling)
 			return
 		filling.color = mix_color_from_reagents(reagents.reagent_list)
 		filling.alpha = mix_alpha_from_reagents(reagents.reagent_list)
 		. += filling
-		. += mutable_appearance(icon, "steam")
+		. += mutable_appearance('icons/roguetown/items/cooking.dmi', "steam")
 
 /obj/item/reagent_containers/glass/bowl/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(!reagents.total_volume && istype(tool, /obj/item/natural/cloth) && user?.used_intent?.type == INTENT_USE)
@@ -269,6 +269,9 @@
 		to_chat(user, span_warning("[src] is empty!"))
 		return ITEM_INTERACT_BLOCKING
 
+	if(user.refuses_swallow(reagents, user))
+		return ITEM_INTERACT_BLOCKING
+
 	if(!do_after(user, 1 SECONDS, src))
 		return ITEM_INTERACT_BLOCKING
 
@@ -291,6 +294,7 @@
 	user.visible_message(span_info("[user] eats from [src]."), \
 			span_notice("I swallow a gulp of [src]."))
 	addtimer(CALLBACK(reagents, TYPE_PROC_REF(/datum/reagents, trans_to), user, min(amount_per_transfer_from_this, 5), TRUE, TRUE, FALSE, user, FALSE, INGEST), 5 DECISECONDS)
+	start_auto_spooning(user, tool)
 
 	return ITEM_INTERACT_SUCCESS
 
@@ -400,6 +404,7 @@
 /obj/item/reagent_containers/glass/bowl/silver
 	name = "silver bowl"
 	icon_state = "bowl_silver"
+	fill_icon_state = "bowl"
 	icon = 'modular_rmh/icons/obj/items/cooking.dmi'
 	drop_sound = 'sound/foley/dropsound/armor_drop.ogg'
 	melting_material = /datum/material/silver
@@ -437,6 +442,7 @@
 
 /datum/reagent/consumable/soup // so you get hydrated without the flavor system messing it up. Works like water with less hydration
 	name = "soup"
+	dish_type = DISH_SOUP
 	var/hydration = 5
 
 /datum/reagent/consumable/soup/on_mob_metabolize(mob/living/L)
@@ -468,6 +474,7 @@
 /datum/reagent/consumable/soup/veggie
 	name = "vegetable soup"
 	description = ""
+	dish_type = DISH_SOUP | DISH_VEGETABLE
 	reagent_state = LIQUID
 	nutriment_factor = 7
 	taste_mult = 4
@@ -491,12 +498,14 @@
 
 /datum/reagent/consumable/soup/egg
 	name = "egg soup"
+	dish_type = DISH_SOUP | DISH_EGG
 	color = "#dedbaf"
 	taste_description = "egg soup"
 	nutriment_factor = 12
 
 /datum/reagent/consumable/soup/cheese // A thicker soup, almost on the level of old oatmeal. But less hydration than other soups
 	name = "cheese soup"
+	dish_type = DISH_SOUP | DISH_DAIRY
 	description = "A thick cheese soup. Creamy and comforting."
 	color = "#c4be70"
 	reagent_state = LIQUID
@@ -513,26 +522,32 @@
 	taste_mult = 4
 
 /datum/reagent/consumable/soup/stew/chicken
+	dish_type = DISH_SOUP | DISH_POULTRY
 	color = "#baa21c"
 	taste_description = "chicken"
 
 /datum/reagent/consumable/soup/stew/meat
+	dish_type = DISH_SOUP | DISH_MEAT
 	color = "#80432a"
 	taste_description = "meat stew"
 
 /datum/reagent/consumable/soup/stew/meat_meagre
+	dish_type = DISH_SOUP | DISH_MEAT
 	color = "#80432a"
 	taste_description = "meagre meat stew"
 
 /datum/reagent/consumable/soup/stew/fish
+	dish_type = DISH_SOUP | DISH_SEAFOOD
 	color = "#c7816e"
 	taste_description = "fish stew"
 
 /datum/reagent/consumable/soup/stew/truffle
+	dish_type = DISH_SOUP | DISH_VEGETABLE
 	color = "#5f4a0e"
 	taste_description = "rich truffles"
 
 /datum/reagent/consumable/soup/stew/borowiki
+	dish_type = DISH_SOUP | DISH_VEGETABLE
 	color = "#7c6b75"
 	taste_description = "hearty borowiki"
 
@@ -542,6 +557,7 @@
 
 /datum/reagent/consumable/soup/stew/gross // barely edible, but beggars eat it without issue, even getting a little relief
 	name = "beggars stew"
+	dish_fare = FARE_POOR
 	color = "#3b4537"
 	nutriment_factor = 8
 	taste_description = "something gross"

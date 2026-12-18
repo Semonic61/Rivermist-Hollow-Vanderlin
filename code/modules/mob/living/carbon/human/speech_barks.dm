@@ -10,6 +10,15 @@
 #define SPEECH_BARK_VOLUME 70
 /// Arousal at which speech turns into a light moan for speakers who allow it.
 #define SPEECH_MOAN_AROUSAL 40
+/// Letters in the sample line a bark preview plays.
+#define SPEECH_BARK_PREVIEW_LETTERS 24
+
+/// Bark setting name used by the character menu -> its preference.
+GLOBAL_LIST_INIT(speech_bark_setting_prefs, list(
+	"speed" = /datum/preference/numeric/speech_bark_speed,
+	"pitch" = /datum/preference/numeric/speech_bark_pitch,
+	"variance" = /datum/preference/numeric/speech_bark_variance,
+))
 
 /datum/speech_bark
 	var/name = "Default"
@@ -21,6 +30,50 @@
 	/// Speed is message letters per bark; lower is denser.
 	var/minspeed = 2
 	var/maxspeed = 8
+
+/// Clamps one setting ("speed", "pitch" or "variance") to this bark's range.
+/datum/speech_bark/proc/clamp_setting(setting, value)
+	switch(setting)
+		if("speed")
+			return clamp(value, minspeed, maxspeed)
+		if("pitch")
+			return clamp(value, minpitch, maxpitch)
+		if("variance")
+			return clamp(value, minvariance, maxvariance)
+
+/// Plays a short sample line of this bark to one player only.
+/datum/speech_bark/proc/preview_to(mob/listener, speed, pitch, variance)
+	speed = clamp_setting("speed", speed)
+	pitch = clamp_setting("pitch", pitch)
+	variance = clamp_setting("variance", variance)
+	var/gap = DS2TICKS(speed / SPEECH_BARK_SPEED_BASELINE)
+	var/total_delay = 0
+	for(var/i in 1 to speech_bark_count(SPEECH_BARK_PREVIEW_LETTERS, speed))
+		addtimer(CALLBACK(listener, TYPE_PROC_REF(/mob, playsound_local), null, soundpath, SPEECH_BARK_VOLUME, FALSE, speech_bark_roll_pitch(pitch, variance)), total_delay)
+		total_delay += rand(gap, gap * 2) TICKS
+
+/// Bark choices with their setting ranges, for the character menu.
+/proc/speech_bark_catalog()
+	var/static/list/catalog
+	if(catalog)
+		return catalog
+	catalog = list()
+	for(var/bark_name in GLOB.speech_barks)
+		var/datum/speech_bark/bark = GLOB.speech_barks[bark_name]
+		catalog += list(list(
+			"name" = bark_name,
+			"min_speed" = bark.minspeed,
+			"max_speed" = bark.maxspeed,
+			"min_pitch" = bark.minpitch,
+			"max_pitch" = bark.maxpitch,
+			"min_variance" = bark.minvariance,
+			"max_variance" = bark.maxvariance,
+		))
+	return catalog
+
+/// Pitch of one bark: the set pitch moved at random by up to half the variance.
+/proc/speech_bark_roll_pitch(pitch, variance)
+	return rand(pitch * 100 - variance * 50, pitch * 100 + variance * 50) / 100
 
 /datum/speech_bark/muted_low
 	name = "Muted String (Low)"
@@ -109,11 +162,14 @@ GLOBAL_LIST_INIT(speech_barks, init_speech_barks())
 	/// Whether high arousal turns this character's speech into moans.
 	var/speech_moans = FALSE
 
-/// Whether this speech should bark: a bark is set, the words are not whispered and the mouth is not muffled.
+/// Whether this speech should bark: a bark is set, the words are spoken plainly and the mouth is not muffled.
 /mob/living/carbon/human/proc/can_speech_bark(list/message_mods)
 	if(!speech_bark || !GLOB.speech_barks[speech_bark])
 		return FALSE
-	if(message_mods && message_mods[WHISPER_MODE])
+	// Whispers, songs and moans keep their own sound for every listener.
+	if(message_mods && (message_mods[WHISPER_MODE] || message_mods[MODE_SING]))
+		return FALSE
+	if(should_speech_moan())
 		return FALSE
 	// A gagged mumble keeps the voice hidden, so no bark.
 	if(is_speech_muffled())
@@ -135,27 +191,33 @@ GLOBAL_LIST_INIT(speech_barks, init_speech_barks())
 /proc/speech_bark_count(message_length, speed)
 	return min(round(message_length / max(speed, 1)) + 1, SPEECH_BARK_MAX_BARKS)
 
-/// Queues the barks for one message to every listener in range who opted in.
-/mob/living/carbon/human/proc/queue_speech_barks(message, message_range, list/message_mods)
+/// Mobs in range who hear this message's barks. They hear the barks in place of the usual speech sound.
+/mob/living/carbon/human/proc/get_speech_bark_listeners(message, message_range, list/message_mods)
+	. = list()
 	if(!length(message) || !can_speech_bark(message_mods))
 		return
-	var/datum/speech_bark/bark = GLOB.speech_barks[speech_bark]
-	var/list/listeners = list()
 	for(var/mob/hearer in get_hearers_in_view(message_range, src))
 		if(client_hears_speech_barks(hearer.client))
-			listeners += hearer.client
-	if(!length(listeners))
+			. += hearer
+
+/// Queues the barks for one message to the listeners from get_speech_bark_listeners().
+/mob/living/carbon/human/proc/queue_speech_barks(message, message_range, list/bark_listeners)
+	var/datum/speech_bark/bark = GLOB.speech_barks[speech_bark]
+	if(!bark || !length(bark_listeners))
 		return
-	var/speed = clamp(speech_bark_speed, bark.minspeed, bark.maxspeed)
-	var/pitch = clamp(speech_bark_pitch, bark.minpitch, bark.maxpitch)
-	var/variance = clamp(speech_bark_variance, bark.minvariance, bark.maxvariance)
+	var/list/listeners = list()
+	for(var/mob/hearer as anything in bark_listeners)
+		listeners += hearer.client
+	var/speed = bark.clamp_setting("speed", speech_bark_speed)
+	var/pitch = bark.clamp_setting("pitch", speech_bark_pitch)
+	var/variance = bark.clamp_setting("variance", speech_bark_variance)
 	var/gap = DS2TICKS(speed / SPEECH_BARK_SPEED_BASELINE)
 	var/total_delay = 0
 	speech_bark_queue = world.time
 	for(var/i in 1 to speech_bark_count(length(message), speed))
 		if(total_delay > SPEECH_BARK_MAX_TIME)
 			break
-		var/bark_pitch = rand(pitch * 100 - variance * 50, pitch * 100 + variance * 50) / 100
+		var/bark_pitch = speech_bark_roll_pitch(pitch, variance)
 		addtimer(CALLBACK(src, PROC_REF(play_speech_bark), listeners, bark.soundpath, bark_pitch, message_range, speech_bark_queue), total_delay)
 		total_delay += rand(gap, gap * 2) TICKS
 
@@ -168,15 +230,6 @@ GLOBAL_LIST_INIT(speech_barks, init_speech_barks())
 		return
 	for(var/client/listener as anything in listeners)
 		listener?.mob?.playsound_local(source_turf, soundpath, SPEECH_BARK_VOLUME, FALSE, pitch, max_distance = message_range + 2)
-
-/client/verb/toggle_hear_speech_barks()
-	set category = "Preferences.Sound"
-	set name = "Hear Speech Barks"
-	if(!prefs)
-		return
-	prefs.toggle_preference(/datum/preference/toggle/hear_speech_barks)
-	prefs.save_preferences()
-	to_chat(src, span_notice("You will [prefs.read_preference(/datum/preference/toggle/hear_speech_barks) ? "now" : "no longer"] hear other characters' speech barks."))
 
 /client/verb/set_speech_bark()
 	set category = "Preferences.Sound"
@@ -193,13 +246,13 @@ GLOBAL_LIST_INIT(speech_barks, init_speech_barks())
 	prefs.write_preference(/datum/preference/choiced/speech_bark, picked)
 	var/datum/speech_bark/bark = GLOB.speech_barks[picked]
 	if(bark)
-		var/speed = tgui_input_number(src, "Letters per bark, [bark.minspeed] to [bark.maxspeed]. Lower is faster.", "Bark Speed", prefs.read_preference(/datum/preference/numeric/speech_bark_speed), bark.maxspeed, bark.minspeed)
+		var/speed = tgui_input_number(src, "Letters per bark, [bark.minspeed] to [bark.maxspeed]. Lower is faster.", "Bark Speed", clamp(prefs.read_preference(/datum/preference/numeric/speech_bark_speed), bark.minspeed, bark.maxspeed), bark.maxspeed, bark.minspeed)
 		if(!isnull(speed))
 			prefs.write_preference(/datum/preference/numeric/speech_bark_speed, speed)
-		var/pitch = tgui_input_number(src, "Pitch, [bark.minpitch] to [bark.maxpitch].", "Bark Pitch", prefs.read_preference(/datum/preference/numeric/speech_bark_pitch), bark.maxpitch, bark.minpitch, round_value = FALSE)
+		var/pitch = tgui_input_number(src, "Pitch, [bark.minpitch] to [bark.maxpitch].", "Bark Pitch", clamp(prefs.read_preference(/datum/preference/numeric/speech_bark_pitch), bark.minpitch, bark.maxpitch), bark.maxpitch, bark.minpitch, round_value = FALSE)
 		if(!isnull(pitch))
 			prefs.write_preference(/datum/preference/numeric/speech_bark_pitch, pitch)
-		var/variance = tgui_input_number(src, "Pitch variance per bark, [bark.minvariance] to [bark.maxvariance].", "Bark Variance", prefs.read_preference(/datum/preference/numeric/speech_bark_variance), bark.maxvariance, bark.minvariance, round_value = FALSE)
+		var/variance = tgui_input_number(src, "Pitch variance per bark, [bark.minvariance] to [bark.maxvariance].", "Bark Variance", clamp(prefs.read_preference(/datum/preference/numeric/speech_bark_variance), bark.minvariance, bark.maxvariance), bark.maxvariance, bark.minvariance, round_value = FALSE)
 		if(!isnull(variance))
 			prefs.write_preference(/datum/preference/numeric/speech_bark_variance, variance)
 	prefs.save_character()
@@ -215,9 +268,8 @@ GLOBAL_LIST_INIT(speech_barks, init_speech_barks())
 	else
 		to_chat(src, span_notice("Your character no longer barks while speaking."))
 
-/client/verb/toggle_speech_moans()
-	set category = "Preferences.Options"
-	set name = "Moan While Speaking"
+/// Flips moaning instead of speech sounds at high arousal. Set from the Toggles window and character setup.
+/client/proc/toggle_speech_moans()
 	if(!prefs)
 		return
 	prefs.toggle_preference(/datum/preference/toggle/speech_moans)
@@ -233,3 +285,4 @@ GLOBAL_LIST_INIT(speech_barks, init_speech_barks())
 #undef SPEECH_BARK_MAX_TIME
 #undef SPEECH_BARK_VOLUME
 #undef SPEECH_MOAN_AROUSAL
+#undef SPEECH_BARK_PREVIEW_LETTERS

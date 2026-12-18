@@ -5,6 +5,7 @@
 	mob_overlay_icon = 'modular_twilightaxis/icons/clothing/onmob/head_2.dmi'
 	sleeved = null
 	icon_state = "basichood"
+	art_raised_first = TRUE
 	item_state = "basichood"
 	color = "#78a3c9"
 	slot_flags = ITEM_SLOT_HEAD

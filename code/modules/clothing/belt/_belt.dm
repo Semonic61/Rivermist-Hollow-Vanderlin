@@ -22,6 +22,10 @@
 	salvage_result = /obj/item/natural/hide/cured
 	component_type = /datum/component/storage/concrete/grid/belt
 	item_weight = 250 GRAMS
+	grid_width = 64
+	grid_height = 64
+	/// Other storage refuses this belt while it holds anything.
+	var/must_be_empty_to_store = TRUE
 
 /obj/item/storage/belt/suicide_act(mob/living/carbon/user)
 	user.visible_message("<span class='suicide'>[user] begins belting [user.p_them()]self with \the [src]! It looks like [user.p_theyre()] trying to commit suicide!</span>")

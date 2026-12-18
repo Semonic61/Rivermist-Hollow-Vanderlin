@@ -106,16 +106,25 @@
 		STAT_CHARISMA = list(-1, 1),
 	)
 
-/// TRUE for characters whose stats come from the character creator: jobs and the spawn roll leave them alone.
+/// TRUE for characters whose stats come from the character creator: jobs and the spawn roll leave the chosen stats alone.
 /mob/living/proc/uses_creator_stats()
 	return FALSE
+
+/// Takes the stats a player sets in the character creator out of a job's stat changes for a creator-made character.
+/mob/living/proc/strip_creator_stats(source, list/stat_list)
+	if(source != STATMOD_JOB || !uses_creator_stats())
+		return stat_list
+	for(var/stat_type in stat_list)
+		if(is_creator_stat(stat_type))
+			stat_list -= stat_type
+	return stat_list
 
 /mob/living/proc/roll_mob_stats()
 	if(has_rolled_for_stats)
 		return FALSE
 
-	if(!uses_creator_stats())
-		attributes?.add_sheet(/datum/attribute_holder/sheet/job/random_stats)
+	// On a creator-made character only Fortune is rolled.
+	attributes?.add_sheet(/datum/attribute_holder/sheet/job/random_stats, uses_creator_stats())
 
 	if(ishuman(src))
 		var/mob/living/carbon/human/H = src
@@ -176,8 +185,6 @@
 /mob/living/proc/set_stat_modifier(source, stat_or_list, amount = null)
 	if(!source || !attributes)
 		return
-	if(source == STATMOD_JOB && uses_creator_stats())
-		return
 
 	var/list/stat_list
 	if(islist(stat_or_list))
@@ -187,6 +194,7 @@
 		if(!stat_path || !isnum(amount))
 			return
 		stat_list = list((stat_path) = amount)
+	stat_list = strip_creator_stats(source, stat_list)
 
 	// Remove the old modifier for this source if it exists (keyed by source string as ID)
 	attributes.remove_attribute_modifier(source)
@@ -218,8 +226,6 @@
 /mob/living/proc/adjust_stat_modifier(source, stat_or_list, amount = null)
 	if(!source || !attributes)
 		return
-	if(source == STATMOD_JOB && uses_creator_stats())
-		return
 
 	var/list/stat_list
 	if(islist(stat_or_list))
@@ -229,6 +235,7 @@
 		if(!stat_path || !isnum(amount))
 			return
 		stat_list = list((stat_path) = amount)
+	stat_list = strip_creator_stats(source, stat_list)
 
 	if(!LAZYLEN(stat_list))
 		return

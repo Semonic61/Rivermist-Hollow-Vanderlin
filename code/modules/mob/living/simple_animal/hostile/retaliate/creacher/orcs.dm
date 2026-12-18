@@ -38,7 +38,7 @@
 	faction = list(FACTION_ORCS)
 	footstep_type = FOOTSTEP_MOB_BAREFOOT
 	del_on_death = TRUE
-	ai_controller = /datum/ai_controller/orc
+	ai_controller = /datum/ai_controller/orc/greenskin
 
 /mob/living/simple_animal/hostile/orc/Initialize()
 	. = ..()
@@ -169,4 +169,4 @@
 			/obj/effect/decal/cleanable/blood)
 	maxHealth = 100
 	health = 100
-	ai_controller = /datum/ai_controller/orc_ranged
+	ai_controller = /datum/ai_controller/orc_ranged/greenskin

@@ -68,18 +68,6 @@
 		mob.update_music_volume(CHANNEL_AMBIENCE, prefs.read_preference(/datum/preference/numeric/musicvol))
 
 
-/client/verb/show_rolls()
-	set category = "Preferences.Options"
-	set name = "ShowRolls"
-
-	if(prefs)
-		prefs.write_preference(/datum/preference/toggle/showrolls, !prefs.read_preference(/datum/preference/toggle/showrolls))
-		prefs.save_preferences()
-		if(prefs.read_preference(/datum/preference/toggle/showrolls))
-			to_chat(src, "ShowRolls Enabled")
-		else
-			to_chat(src, "ShowRolls Disabled")
-
 /client/verb/change_master_vol()
 	set category = "Preferences.Sound"
 	set name = "ChangeVolPower"
@@ -129,8 +117,7 @@
 				to_chat(src, "<span class='boldwarning'>Non-http(s) URIs are not allowed.</span>")
 				to_chat(src, "<span class='warning'>For youtube-dl shortcuts like ytsearch: please use the appropriate full url from the website.</span>")
 				return
-			var/shell_scrubbed_input = shell_url_scrub(web_sound_input)
-			var/list/output = world.shelleo("[ytdl] --geo-bypass --format \"bestaudio\[ext=mp3]/best\[ext=mp4]\[height<=360]/bestaudio\[ext=m4a]/bestaudio\[ext=aac]\" --dump-single-json --no-playlist -- \"[shell_scrubbed_input]\"")
+			var/list/output = get_web_sound_metadata(web_sound_input)
 			var/errorlevel = output[SHELLEO_ERRORLEVEL]
 			var/stdout = output[SHELLEO_STDOUT]
 			var/stderr = output[SHELLEO_STDERR]
@@ -140,15 +127,17 @@
 					data = json_decode(stdout)
 				catch(var/exception/e)
 					to_chat(src, "<span class='boldwarning'>Youtube-dl JSON parsing FAILED:</span>")
-					to_chat(src, "<span class='warning'>[e]: [stdout]</span>")
+					to_chat(src, "<span class='warning'>[html_encode("[e]: [stdout]")]</span>")
 					return
 
 				if (data["url"])
 					web_sound_url = data["url"]
+					// Title and page link come from the remote site and go to everyone's chat.
 					var/title = "[data["title"]]"
-					var/webpage_url = title
-					if (data["webpage_url"])
-						webpage_url = "<a href=\"[data["webpage_url"]]\">[title]</a>"
+					var/webpage_url = html_encode(title)
+					var/page_link = "[data["webpage_url"]]"
+					if(findtext(page_link, GLOB.is_http_protocol) == 1)
+						webpage_url = "<a href=\"[html_encode(page_link)]\">[html_encode(title)]</a>"
 					music_extra_data["start"] = data["start_time"]
 					music_extra_data["end"] = data["end_time"]
 
@@ -161,10 +150,10 @@
 
 					SSblackbox.record_feedback("nested tally", "played_url", 1, list("[ckey]", "[web_sound_input]"))
 					log_admin("[key_name(src)] played web sound: [web_sound_input]")
-					message_admins("[key_name(src)] played web sound: [web_sound_input]")
+					message_admins("[key_name(src)] played web sound: [html_encode(web_sound_input)]")
 			else
 				to_chat(src, "<span class='boldwarning'>Youtube-dl URL retrieval FAILED:</span>")
-				to_chat(src, "<span class='warning'>[stderr]</span>")
+				to_chat(src, "<span class='warning'>[html_encode(stderr)]</span>")
 
 		else //pressed ok with blank
 			log_admin("[key_name(src)] stopped web sound")
@@ -188,6 +177,32 @@
 						C.tgui_panel?.stop_music()
 
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Play Internet Sound")
+
+/// Asks yt-dlp for the media data of one http(s) URL. Returns the shelleo result list.
+/// yt-dlp reads the URL from a file, so the shell never parses it.
+/proc/get_web_sound_metadata(url)
+	if(!istext(url))
+		return list(1, "", "No URL given.")
+	url = trim(url)
+	if(!length(url) || findtext(url, "\n") || findtext(url, ascii2text(13)))
+		return list(1, "", "Give a single URL.")
+	if(findtext(url, ":") && !findtext(url, GLOB.is_http_protocol))
+		return list(1, "", "Only http(s) URLs are allowed.")
+	var/ytdl = CONFIG_GET(string/invoke_youtubedl)
+	if(!ytdl)
+		return list(1, "", "Youtube-dl is not configured.")
+
+	var/static/request_number = 0
+	var/url_file = "data/web_sound_url_[num2text(world.realtime, 12)]_[++request_number].txt"
+	if(!text2file(url, url_file))
+		fdel(url_file)
+		return list(1, "", "Couldn't save the URL for youtube-dl.")
+	try
+		. = world.shelleo("[ytdl] --geo-bypass --format \"bestaudio\[ext=mp3]/best\[ext=mp4]\[height<=360]/bestaudio\[ext=m4a]/bestaudio\[ext=aac]\" --dump-single-json --no-playlist --batch-file [url_file]")
+	catch(var/exception/error)
+		fdel(url_file)
+		throw error
+	fdel(url_file)
 
 /client/proc/set_round_end_sound(S as sound)
 	set category = "GameMaster.Sound"

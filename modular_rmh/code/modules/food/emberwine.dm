@@ -1,6 +1,10 @@
 /obj/item/reagent_containers/glass/bottle/beer/emberwine
-	list_reagents = list(/datum/reagent/consumable/ethanol/beer/emberwine = 24)
+	name = "bottle of cheap red wine"
 	desc = "A bottle with an unmarked, tannin-tinted cork-seal. Zybantu red or another such cheap wine, in all likelihood."
+	list_reagents = list(/datum/reagent/consumable/ethanol/beer/emberwine = 24)
+	disguised_reagent = /datum/reagent/consumable/ethanol/beer/emberwine
+	true_name = "bottle of Emberwine"
+	true_desc = "My alchemy knows this brew: Emberwine, red wine laced with a slow aphrodisiac. A cup warms the blood and stirs desire after a while. More than three sips at once overwhelms the drinker, and drinking the whole bottle can leave a lovefiend's craving that never leaves."
 
 /datum/supply_pack/food/drinks/emberwine
 	name = "emberwine"

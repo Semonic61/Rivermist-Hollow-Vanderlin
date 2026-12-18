@@ -22,7 +22,7 @@
 		return
 	if(!linked_pocket.can_exit_mob(user, src))
 		return
-	linked_pocket.exit_mob(user)
+	linked_pocket.exit_mob_with_company(user, src)
 
 /obj/structure/pocket_dimension_exit/attack_hand(mob/user, list/modifiers)
 	. = ..()
@@ -87,7 +87,7 @@
 	// Announce from the flap, not the user: once they are out they are no longer in view
 	// of anyone left inside.
 	visible_message(span_notice("[user] slips out through [src]."))
-	if(!linked_pocket.exit_mob(user))
+	if(!linked_pocket.exit_mob_with_company(user, src))
 		return FALSE
 
 	to_chat(user, span_notice("I step back outside."))

@@ -230,7 +230,7 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/head/helmet/heavy/holyseebarbute
-	name = "holy see barbute"
+	name = "temple barbute"
 	desc = "A polished plate of sheer silver curtains the barbute's front, its mirror-like sheen reflecting all that the gods have made of Creation. \n\n'Look upon their works, ye mighty, and despair.'"
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
@@ -255,7 +255,7 @@
 
 /obj/item/clothing/head/helmet/heavy/knight
 	name = "knight's armet"
-	desc = "A noble knight's greathelm, and the reigning symbol of sixteenth-century nobility. Add a feather to show the colors of your family or allegiance."
+	desc = "A noble knight's greathelm, and the reigning symbol of the nobility. Add a feather to show the colors of your family or allegiance."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null
@@ -324,7 +324,7 @@
 			H.update_inv_head()
 
 /obj/item/clothing/head/helmet/heavy/sheriff
-	name = "barred helmet"
+	name = "grated helmet"
 	desc = "A helmet which offers good protection to the face at the expense of vision."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
@@ -337,7 +337,8 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/head/helmet/heavy/zizo_ap
-	name = "avantyne barbute"
+	abstract_type = /obj/item/clothing/head/helmet/heavy/zizo_ap
+	name = "darksteel barbute"
 	desc = "Crystallized inzanity, brought to a lower plane of existence and flared into an ethereal greathelm. It has been called forth from the edge of reality, in Her name."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
@@ -543,7 +544,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/head/helmet/heavy/guard/iron
-	name = "savoyard"
+	name = "iron savoyard"
 	desc = "An iron helmet with a menacing visage."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
@@ -670,7 +671,7 @@
 
 /obj/item/clothing/head/helmet/heavy/knight/paalloy
 	name = "ancient bascinet"
-	desc = "An ancient greathelm of polished gilbranze. There is no sight more haunting than that of a noble knight, long-succumbed to the undying forces of evylle. Add a feather to show the colors of your family or allegiance."
+	desc = "An ancient greathelm of polished gilt bronze. There is no sight more haunting than that of a noble knight, long-succumbed to the undying forces of evylle. Add a feather to show the colors of your family or allegiance."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/64x64/head.dmi'
 	sleeved = null
@@ -769,7 +770,7 @@
 	grid_width = 96
 
 /obj/item/clothing/head/helmet/heavy/sheriff/iron
-	name = "barred iron helmet"
+	name = "grated iron helmet"
 	desc = "A helmet which offers good protection to the face at the expense of vision."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
@@ -779,7 +780,7 @@
 	max_integrity = ARMOR_INT_HELMET_HEAVY_IRON
 
 /obj/item/clothing/head/helmet/heavy/volfplate/berserker
-	name = "stripped volfskulle bascinet"
+	name = "stripped wolfskulle bascinet"
 	desc = "A steel bascinet helmet with a snarling visor that protects the entire head and face. Just like the nitebeasts it mimics, so too does the helmet's teeth glisten with flesh-sundering sharpness."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
@@ -813,7 +814,7 @@
 	to_chat(user, span_warning("..and like that, the bascinet's visor goes dormant once more - a strange pressure, relieved from your jaw."))
 
 /obj/item/clothing/head/helmet/heavy/volfplate/iron
-	name = "iron volfskulle bascinet"
+	name = "iron wolfskulle bascinet"
 	desc = "An iron bascinet helmet with a snarling visor that protects the entire head and face. It mimics the guise of a terrible nitebeast; intimidating to the levyman, inspiring to the hunter."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
@@ -830,7 +831,7 @@
 	adjustable = CAN_CADJUST
 
 /obj/item/clothing/head/helmet/heavy/volfplate/light
-	name = "volfskulle bascinet"
+	name = "light wolfskulle bascinet"
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null
@@ -846,8 +847,8 @@
 	adjustable = CAN_CADJUST
 
 /obj/item/clothing/head/helmet/heavy/volfplate/psydonic
-	name = "Aonic volfskulle bascinet"
-	desc = "An Amnian re-creation of the generic volfskulle bascinet. Far more protective than a muzzle, that's for certain."
+	name = "Aonic wolfskulle bascinet"
+	desc = "An Amnian re-creation of the generic wolfskulle bascinet. Far more protective than a muzzle, that's for certain."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/32x40/head.dmi'
 	sleeved = null
@@ -861,7 +862,7 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/head/helmet/heavy/zizo_ap/bascinet
-	name = "avantyne bascinet"
+	name = "darksteel bascinet"
 	desc = "A darksteeled bascinet, perpetually backlit with an eerie crimson haze. Glimpse into the abyss for too long..</br>‎<font color='FF0000'>..and something will look back.</font>"
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
@@ -872,20 +873,9 @@
 	adjustable = CANT_CADJUST
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
-/obj/item/clothing/head/helmet/heavy/zizo_ap/frogge
-	name = "avantyne froggemund"
-	desc = "A monolithic, suffocating cage of darksteel that narrows one's perspective to a single, hateful point. It grants the wearer the clarity of a predator, blinding them to everything but the object of their malice."
-	icon = 'modular_azurepeak/icons/clothing/head.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
-	sleeved = null
-	icon_state = "zizofrogmouth"
-	flags_inv = HIDEFACE|HIDEEARS|HIDEHAIR
-	adjustable = CANT_CADJUST
-	misc_flags = CRAFTING_TEST_EXCLUDE
-
 /obj/item/clothing/head/helmet/heavy/zizo_ap/volfhelm
-	name = "avantyne volf-face bascinet"
-	desc = "A terminal prognosis, a lethal parasite; unholy strands of avantyne, worming their way through the steel to make something greater. Progress is an agonising process, both unto flesh and metal."
+	name = "darksteel wolf-face bascinet"
+	desc = "A terminal prognosis, a lethal parasite; unholy strands of darksteel, worming their way through the steel to make something greater. Progress is an agonising process, both unto flesh and metal."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null
@@ -948,7 +938,7 @@
 
 /obj/item/clothing/head/helmet/visored/royalknight/iron
 	name = "iron armet"
-	desc = "Holy lamb, sacrificial hero, blessed idiot - Ao endures. Will you endure alongside Him, as a knight of humenity, or crumble before temptation?"
+	desc = "Holy lamb, sacrificial hero, blessed idiot - Ao endures. Will you endure alongside Him, as a knight of humanity, or crumble before temptation?"
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null

@@ -65,10 +65,29 @@
 #define SUCCUBUS_DEPLOYMENT_OUTSKIRTS "Outskirts"
 #define SUCCUBUS_DEPLOYMENT_SEWERS "Sewers"
 /// Essence costs
-#define SUCCUBUS_COST_CAMOUFLAGE 15
 #define SUCCUBUS_COST_CREATE_DISGUISE 50
-#define SUCCUBUS_COST_LUST 25
 #define SUCCUBUS_COST_APHRODISIAC_KISS 20
+/// Wearing a stored identity is free but waits on this cooldown, except while preparing in the lair before deployment.
+#define SUCCUBUS_DISGUISE_SWAP_COOLDOWN 30 SECONDS
+/// Willingly shedding a disguise costs essence; forced reveals cost nothing.
+#define SUCCUBUS_COST_REVEAL 50
+/// Passive essence trickles up to this floor and never counts toward contracts.
+#define SUCCUBUS_PASSIVE_ESSENCE_FLOOR 100
+#define SUCCUBUS_PASSIVE_ESSENCE_INTERVAL 15 SECONDS
+#define SUCCUBUS_PASSIVE_ESSENCE_AMOUNT 1
+/// Each distinct partner adds this fraction to the trickle, counting at most SUCCUBUS_PASSIVE_PARTNER_CAP partners.
+#define SUCCUBUS_PASSIVE_PARTNER_BONUS 0.2
+#define SUCCUBUS_PASSIVE_PARTNER_CAP 5
+/// Faction strings used by infernal mobs and by tentacle mobs and traps.
+#define SUCCUBUS_FACTION_INFERNAL "infernal"
+#define SUCCUBUS_FACTION_TENTACLES "tentacles"
+/// Trait sources, so a tier change or a toggle can strip its own traits.
+#define SUCCUBUS_TIER_TRAIT "succubus_tier"
+#define SUCCUBUS_INFERNAL_SIGHT_TRAIT "succubus_infernal_sight"
+/// Speed, perception, endurance and intelligence gained per favor tier.
+#define SUCCUBUS_STAT_PER_TIER 1
+/// Unarmed and wrestling skill gained per favor tier above the first.
+#define SUCCUBUS_SKILL_PER_TIER 10
 /// Multiplier on horny-KO thresholds for TRAIT_LUSTFUL_STAMINA holders —
 /// tiring out a succubus in bed should be a heroic feat, not an afternoon
 #define SUCCUBUS_HORNY_KO_MULT 10
@@ -81,8 +100,10 @@
 #define SUCCUBUS_FORM_BREAK_HEALTH_FRACTION 0.4
 /// Allure
 #define SUCCUBUS_ALLURE_RANGE 3
-/// True form
+/// True form: revealing works at any tier, the combat kit and presence wait for this tier.
 #define SUCCUBUS_TRUE_FORM_UNLOCK_TIER 2
+/// Between a dagger (15) and an axe (20).
+#define SUCCUBUS_CLAW_FORCE 18
 #define SUCCUBUS_TRUE_FORM_PRESENCE_RANGE 3
 #define SUCCUBUS_TRUE_FORM_PRESENCE_KNOCKDOWN 1.5 SECONDS
 #define SUCCUBUS_TRUE_FORM_PRESENCE_IMMOBILIZE 0.75 SECONDS
@@ -105,6 +126,10 @@
 #define SUCCUBUS_THRALL_UPKEEP_PER_CYCLE 15
 /// Harvests from a partner before their will can be bound
 #define SUCCUBUS_ENTHRALL_MIN_HARVESTS 3
+/// Harem whisper: mistress and thralls speak mind to mind.
+#define SUCCUBUS_HAREM_WHISPER_COOLDOWN 10 SECONDS
+/// Units of blessed water a thrall must metabolize before the bond breaks.
+#define SUCCUBUS_THRALL_BLESSED_WATER_DOSE 15
 /// Whisper / Charm
 #define SUCCUBUS_COST_WHISPER 5
 #define SUCCUBUS_COST_CHARM 15
@@ -117,6 +142,37 @@
 #define SUCCUBUS_BEGUILING_DOUBLE_DURATION 5 SECONDS
 #define SUCCUBUS_BEGUILING_DOUBLE_STEP_DELAY 0.5 SECONDS
 #define SUCCUBUS_BEGUILING_DOUBLE_STEPS 6
+/// Tier 2: Shadow Step and Awe
+#define SUCCUBUS_SHADOW_STEP_UNLOCK_TIER 2
+#define SUCCUBUS_COST_SHADOW_STEP 20
+#define SUCCUBUS_SHADOW_STEP_RANGE 4
+#define SUCCUBUS_SHADOW_STEP_COOLDOWN 90 SECONDS
+#define SUCCUBUS_AWE_UNLOCK_TIER 2
+#define SUCCUBUS_COST_AWE 15
+#define SUCCUBUS_AWE_COOLDOWN 15 SECONDS
+/// Steps the target walks toward the succubus.
+#define SUCCUBUS_AWE_STEPS 8
+/// Tier 3: Infernal Sight
+#define SUCCUBUS_INFERNAL_SIGHT_UNLOCK_TIER 3
+#define SUCCUBUS_INFERNAL_SIGHT_COOLDOWN 2 SECONDS
+/// Tier 4: Kneel, Summon and Majesty
+#define SUCCUBUS_PRESENCE_UNLOCK_TIER 4
+#define SUCCUBUS_PRESENCE_RANGE 7
+/// A target resists Awe, Kneel, Summon and Majesty when their intelligence beats hers by this much, as with vampire Presence.
+#define SUCCUBUS_PRESENCE_INT_MARGIN 5
+#define SUCCUBUS_COST_KNEEL 30
+#define SUCCUBUS_KNEEL_COOLDOWN 1 MINUTES
+#define SUCCUBUS_KNEEL_STUN 1 SECONDS
+#define SUCCUBUS_COST_SUMMON 40
+#define SUCCUBUS_SUMMON_COOLDOWN 1 MINUTES
+#define SUCCUBUS_SUMMON_DELAY 1.5 SECONDS
+#define SUCCUBUS_COST_MAJESTY 60
+#define SUCCUBUS_MAJESTY_COOLDOWN 2 MINUTES
+#define SUCCUBUS_MAJESTY_DURATION 15 SECONDS
+/// Vampire Majesty disarms at 70% and cancels attacks at 80%, then 60% for weapon blows.
+#define SUCCUBUS_MAJESTY_DISARM_CHANCE 40
+/// One roll per melee attack against her, armed or unarmed.
+#define SUCCUBUS_MAJESTY_ATTACK_CANCEL_CHANCE 50
 /// Tier 3: Whispering Imp
 #define SUCCUBUS_RETINUE_UNLOCK_TIER 3
 #define SUCCUBUS_COST_SUMMON_IMP 75

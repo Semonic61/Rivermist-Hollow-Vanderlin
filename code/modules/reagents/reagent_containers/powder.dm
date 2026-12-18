@@ -77,10 +77,6 @@
 			return ITEM_INTERACT_BLOCKING
 		C.visible_message(span_danger("[user] attempts to force [C] to inhale [src]."), \
 						span_danger("[user] attempts to force me to inhale [src]!"))
-		if(C.cmode)
-			if(!CH.grabbedby)
-				to_chat(user, span_info("[C.p_they(TRUE)] steals [C.p_their()] face from it."))
-				return ITEM_INTERACT_BLOCKING
 		if(!do_after(user, 1 SECONDS, M))
 			return ITEM_INTERACT_BLOCKING
 
@@ -220,13 +216,10 @@
 	price_per_unit = 3
 
 /datum/reagent/moondust/on_mob_metabolize(mob/living/M)
-	animate(M.client, pixel_y = 1, time = 1, loop = -1, flags = ANIMATION_RELATIVE)
-	animate(pixel_y = -1, time = 1, flags = ANIMATION_RELATIVE)
 	M.add_chem_effect(CE_PULSE, 1, "[type]")
 
 /datum/reagent/moondust/on_mob_end_metabolize(mob/living/M)
 	M.remove_status_effect(/datum/status_effect/buff/moondust)
-	animate(M.client)
 	M.remove_chem_effect(CE_PULSE, "[type]")
 
 /datum/reagent/moondust/on_mob_life(mob/living/carbon/M, efficiency)
@@ -267,14 +260,9 @@
 
 /datum/reagent/moondust_purest/on_mob_metabolize(mob/living/M)
 	M.playsound_local(M, 'sound/ravein/small/hello_my_friend.ogg', 100, FALSE)
-	M.overlay_fullscreen("purest_kaif", /atom/movable/screen/fullscreen/purest)
-	animate(M.client, pixel_y = 1, time = 1, loop = -1, flags = ANIMATION_RELATIVE)
-	animate(pixel_y = -1, time = 1, flags = ANIMATION_RELATIVE)
 	M.add_chem_effect(CE_PULSE, 2, "[type]")
 
 /datum/reagent/moondust_purest/on_mob_end_metabolize(mob/living/M)
-	animate(M.client)
-	M.clear_fullscreen("purest_kaif")
 	M.remove_status_effect(/datum/status_effect/buff/moondust_purest)
 	M.remove_chem_effect(CE_PULSE, "[type]")
 

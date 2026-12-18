@@ -36,7 +36,7 @@
 	. = ..()
 	if(can_show_action_message(user, target))
 		user.visible_message(spanify_force("[user] [get_generic_force_adjective()] fucks [target]'s thighs."))
-	play_rub_sound("skin", user, 20)
+	play_rub_sound("thigh", user, 20)
 	do_thrust_animate(user, target)
 
 	perform_sex_action(user, target, 2, 4, 2)

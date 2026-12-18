@@ -100,8 +100,16 @@
 			var/can_move = controller.can_move()
 
 			var/current_loc = get_turf(movable_pawn)
+			var/hazard_ahead = ai_turf_is_hazardous(target_turf, end_turf, movable_pawn)
 
-			if(!ai_turf_is_hazardous(target_turf, end_turf) && can_move)
+			// A hazard on the direct step: build a full path round it at once instead of standing still.
+			if(hazard_ahead && can_move)
+				advanced = TRUE
+				controller.movement_path = null
+				controller.clear_blackboard_key(future_path_blackboard_key)
+				falling_back[WEAKREF(controller)] = TRUE
+
+			if(!hazard_ahead && can_move)
 				step_to(movable_pawn, target_turf, controller.blackboard[BB_CURRENT_MIN_MOVE_DISTANCE], controller.movement_delay)
 
 				// Check if movement was successful
@@ -244,7 +252,7 @@
 					COOLDOWN_START(controller, repath_cooldown, 1 SECONDS) // Shorter cooldown for anticipatory pathing
 					// Generate the future path and store it in the controller's blackboard
 					var/list/new_future_path = get_path_to(movable_pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-						max_path_distance + 1, max_path_distance + 1, minimum_distance, id=controller.get_access())
+						max_path_distance + 1, max_path_distance + 1, minimum_distance, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe), id=controller.get_access())
 					if(QDELETED(controller.pawn)) // pathfinding can sleep, and the pawn may be gone after
 						continue
 					controller.set_blackboard_key(future_path_blackboard_key, new_future_path)
@@ -263,7 +271,7 @@
 						continue
 					COOLDOWN_START(controller, repath_cooldown, 1.5 SECONDS)
 					controller.movement_path = get_path_to_closest_approach(movable_pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-						max_path_distance + 1, max_path_distance + 1, minimum_distance, id=controller.get_access())
+						max_path_distance + 1, max_path_distance + 1, minimum_distance, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe), id=controller.get_access())
 					if(QDELETED(controller.pawn))
 						continue
 					controller.clear_blackboard_key(future_path_blackboard_key)
@@ -277,7 +285,7 @@
 				if(controller.pathing_attempts >= max_pathing_attempts)
 					if(path_to_closest_on_fail)
 						controller.movement_path = get_path_to_closest_approach(movable_pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-							max_path_distance + 1, max_path_distance + 1, minimum_distance, id=controller.get_access())
+							max_path_distance + 1, max_path_distance + 1, minimum_distance, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe), id=controller.get_access())
 						if(QDELETED(controller.pawn))
 							continue
 						controller.clear_blackboard_key(future_path_blackboard_key)
@@ -294,7 +302,7 @@
 					continue
 				COOLDOWN_START(controller, repath_cooldown, 1.5 SECONDS) // Reduced from 2 seconds
 				controller.movement_path = get_path_to(movable_pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-					max_path_distance + 1, max_path_distance + 1, minimum_distance, id=controller.get_access())
+					max_path_distance + 1, max_path_distance + 1, minimum_distance, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe), id=controller.get_access())
 				if(QDELETED(controller.pawn))
 					continue
 				// Only failed builds count toward giving up; chasing a moving target rebuilds often.

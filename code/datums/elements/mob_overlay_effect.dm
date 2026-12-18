@@ -26,13 +26,16 @@
 
 /datum/element/mob_overlay_effect/Detach(datum/source)
 	. = ..()
-	UnregisterSignal(get_turf(source), list(
-		COMSIG_TURF_EXITED,
-		COMSIG_TURF_ENTERED,
+	//RMH EDITED START - the turf's signals come off the turf, the target's own off the target
+	var/turf/source_turf = get_turf(source)
+	if(source_turf)
+		UnregisterSignal(source_turf, list(COMSIG_TURF_EXITED, COMSIG_TURF_ENTERED))
+	UnregisterSignal(source, list(
 		COMSIG_MOB_OVERLAY_FORCE_REMOVE,
 		COMSIG_MOB_OVERLAY_FORCE_UPDATE,
 		COMSIG_PARENT_QDELETING,
 	))
+	//RMH EDITED END
 
 /datum/element/mob_overlay_effect/proc/on_remove(datum/source, atom/movable/target)
 	SIGNAL_HANDLER
@@ -47,6 +50,9 @@
 
 	for(var/atom/movable/AM in get_turf(source))
 		on_remove(src, AM)
+	// This handler takes the place of the detach a deleted target gets, so it detaches too:
+	// left on the turf, the element keeps masking whatever steps there after the target is gone.
+	Detach(source) //RMH EDITED
 
 /datum/element/mob_overlay_effect/proc/on_add(datum/source, atom/movable/target)
 	SIGNAL_HANDLER

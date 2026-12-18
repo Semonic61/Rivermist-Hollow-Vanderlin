@@ -271,7 +271,7 @@
 /// Stat, trait and subclass facts for the role window, from the same sources as show_explain().
 /datum/preferences/proc/character_setup_job_details(datum/job/job)
 	var/list/details = list(
-		// Jobs give no stats to characters made in the creator.
+		// Jobs give characters made in the creator only Fortune, which stays hidden.
 		"stats" = list(),
 		"stat_limits" = character_setup_stat_lines(job.stat_ceilings),
 		"spell_points" = job.spell_points || 0,

@@ -1,6 +1,6 @@
 /obj/item/clothing/head/helmet/sallet/warden/wolf/wretch
 	name = "accursed mask"
-	desc = "Mask made from the skull of Volf, detailed with blood of animals and heretics, enchanted with their souls."
+	desc = "Mask made from the skull of a wolf, detailed with blood of animals and heretics, enchanted with their souls."
 	icon = 'modular_twilightaxis/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_twilightaxis/icons/clothing/onmob/head.dmi'
 	sleeved = null

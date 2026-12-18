@@ -126,8 +126,8 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/wrists/bracers/zizo
-	name = "avantyne bracers"
-	desc = "Clasped yet practical, these avantyne wristguards are reinforced for the rite without binding themselves to the wearer forever."
+	name = "darksteel bracers"
+	desc = "Clasped yet practical, these darksteel wristguards are reinforced for the rite without binding themselves to the wearer forever."
 	icon = 'modular_azurepeak/icons/clothing/wrists.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/wrists.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/wrists.dmi'

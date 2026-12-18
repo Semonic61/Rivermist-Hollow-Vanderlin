@@ -119,6 +119,13 @@
 	recipe_name = "an iron cuirass"
 	created_item = /obj/item/clothing/armor/cuirass/iron
 
+/datum/anvil_recipe/armor/iron/light_brigandine
+	name = "Lightweight Brigandine (+Bar, +Cloth)"
+	recipe_name = "a lightweight brigandine"
+	additional_items = list(/obj/item/ingot/iron, /obj/item/natural/cloth)
+	created_item = /obj/item/clothing/armor/brigandine/light
+	craftdiff = 2
+
 /datum/anvil_recipe/armor/iron/chausses
 	name = "Iron Plate Chausses"
 	recipe_name = "a pair of iron Plate Chausses"
@@ -551,7 +558,7 @@
 
 /datum/anvil_recipe/armor/steel/templar/helmet_noc
 	name = "Mystra Helmet (+Silver Bar)"
-	recipe_name = "a noc helmet"
+	recipe_name = "a mystra helmet" //RMH EDITED
 	created_item = /obj/item/clothing/head/helmet/heavy/necked/noc
 	additional_items = list(/obj/item/ingot/silver)
 
@@ -1132,6 +1139,12 @@
 	name = "Gold Mask"
 	created_item = /obj/item/clothing/face/facemask/goldmask
 
+/datum/anvil_recipe/armor/gold/barding
+	name = "Golden Barding (+1 Gold)"
+	additional_items = list(/obj/item/ingot/gold)
+	created_item = /obj/item/clothing/barding/gold
+	craftdiff = 4
+
 //////////////////////////////////////////////////////////////////////////////////////////////
 // --------- BLACKSTEEL -----------
 /datum/anvil_recipe/armor/blacksteel
@@ -1327,7 +1340,7 @@
 	craftdiff = 3
 
 /datum/anvil_recipe/armor/nochelm
-	name = "noc helmet"
+	name = "mystra helmet" //RMH EDITED
 	req_bar = /obj/item/ingot/steel
 	created_item = /obj/item/clothing/head/helmet/heavy/nochelm
 	craftdiff = 3

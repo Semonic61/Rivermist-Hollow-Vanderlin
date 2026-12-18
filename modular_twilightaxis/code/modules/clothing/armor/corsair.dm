@@ -1,5 +1,5 @@
 /obj/item/clothing/armor/leather/jacket/sea/grenzelhoft
-	name = "reichsmarine sailor's jacket"
+	name = "corsair's jacket"
 	desc = "A dark coat commonly worn by Darkhold sailors and officers. Made out of studded leather and provides decent protection against blades."
 	icon = 'modular_twilightaxis/icons/clothing/armor_2.dmi'
 	mob_overlay_icon = 'modular_twilightaxis/icons/clothing/onmob/armor_2.dmi'

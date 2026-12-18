@@ -362,7 +362,7 @@
 
 /datum/blueprint_recipe/structure/curtain/noccurtain
 	name = "Fancy Navy Curtain"
-	desc = "Decorative navy curtains, popular amongst Noccites."
+	desc = "Decorative navy curtains, popular amongst Mystrans." //RMH EDITED
 	result_type = /obj/structure/curtain/noccurtain
 	required_materials = list(
 		/obj/item/grown/log/tree/stick = 1,

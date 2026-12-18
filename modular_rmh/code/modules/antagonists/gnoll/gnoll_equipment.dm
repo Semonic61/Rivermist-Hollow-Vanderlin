@@ -45,6 +45,7 @@
 	icon_state = "dendor_chalky"
 	color = "#b58b50"
 	layer = SIGIL_LAYER
+	rain_washable = FALSE
 
 /datum/intent/gnoll_claw
 	name = "claw strike"
@@ -97,6 +98,7 @@
 	damage_type = "blunt"
 	experimental_inhand = FALSE
 	possible_item_intents = list(/datum/intent/gnoll_claw, /datum/intent/gnoll_claw/sweep, /datum/intent/gnoll_claw/thrash, /datum/intent/gnoll_claw/heavy)
+	hide_inhand_icon = TRUE
 
 /obj/item/weapon/gnoll_claw/left
 	icon_state = "claw_l"

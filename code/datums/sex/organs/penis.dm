@@ -19,7 +19,7 @@
 	. = ..()
 
 /obj/item/organ/genitals/penis/get_render_key_state()
-	return "[organ_size]-[erect_state]-[sheath_type]"
+	return "[get_shown_organ_size()]-[erect_state]-[sheath_type]"
 
 /obj/item/organ/genitals/penis/Insert(mob/living/M, special, drop_if_replaced, new_zone = null)
 	. = ..()
@@ -37,9 +37,6 @@
 	UnregisterSignal(M, COMSIG_SET_ERECT_STATE)
 	if(penis_type in list(PENIS_TYPE_KNOTTED, PENIS_TYPE_TAPERED_DOUBLE_KNOTTED, PENIS_TYPE_BARBED_KNOTTED))
 		qdel(M.GetComponent(/datum/component/knotting))
-	var/datum/component/body_storage/penis/comp = GetComponent(/datum/component/body_storage/penis)
-	comp?.RemoveComponent()
-	qdel(comp)
 
 /obj/item/organ/genitals/penis/get_availability(datum/species/owner_species, mob/living/C, datum/preferences/pref_load)
 	if(issimple(C))
@@ -111,7 +108,7 @@
 	var/original_owner_name = null
 	var/insertion_timestamp = null
 	w_class = WEIGHT_CLASS_SMALL
-
+	body_storage_manual_removal = FALSE
 /obj/item/penis_fake/Initialize()
 	. = ..()
 	insertion_timestamp = world.time

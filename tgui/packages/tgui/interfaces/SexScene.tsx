@@ -57,6 +57,7 @@ type ControlsData = {
 
 type ArousalData = {
   arousal_pct: number;
+  highly_aroused?: Booleanish;
   orgasm_pct: number;
   pain_pct: number;
 };
@@ -106,6 +107,7 @@ type CustomEditorData = null | {
   message_climax_passive: string | null;
   active_climax_location: string | null;
   passive_climax_location: string | null;
+  sound_kind: string;
   created_text: string | null;
   modified_text: string | null;
 };
@@ -116,6 +118,7 @@ type CustomData = {
   scope_options: CustomOption[];
   part_options: CustomOption[];
   climax_options: CustomOption[];
+  sound_options: CustomOption[];
   editor: CustomEditorData;
 };
 
@@ -540,10 +543,20 @@ export const SexScene = () => {
     </Stack.Item>
   );
 
-  const renderBar = (label: string, pct: number, color: string) => (
+  const renderBar = (
+    label: string,
+    pct: number,
+    color: string,
+    tag?: string,
+  ) => (
     <ProgressBar value={(pct || 0) / 100} color={color} height="15px" mb={0.25}>
       <Box fontSize="10px" style={{ lineHeight: '13px' }}>
         {label} {Math.round(pct || 0)}%
+        {tag ? (
+          <Box as="span" bold ml={1}>
+            {tag}
+          </Box>
+        ) : null}
       </Box>
     </ProgressBar>
   );
@@ -597,7 +610,12 @@ export const SexScene = () => {
             ) : null}
           </Stack.Item>
           <Stack.Item basis="32%" shrink={0}>
-            {renderBar('Arousal', arousal.arousal_pct, 'red')}
+            {renderBar(
+              'Arousal',
+              arousal.arousal_pct,
+              'red',
+              asBool(arousal.highly_aroused) ? 'Highly aroused' : undefined,
+            )}
             {renderBar('Orgasm', arousal.orgasm_pct, 'pink')}
             {renderBar('Pain', arousal.pain_pct, 'grey')}
           </Stack.Item>
@@ -1141,6 +1159,12 @@ export const SexScene = () => {
               'target_part',
               editor.target_part,
               custom.part_options,
+            )}
+            {renderCustomDropdown(
+              'Sound',
+              'sound_kind',
+              editor.sound_kind,
+              custom.sound_options,
             )}
             <LabeledList.Item label="Interaction Filters">
               <Box color="label">{editor.filter_summary}</Box>

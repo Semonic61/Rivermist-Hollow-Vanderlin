@@ -320,6 +320,29 @@ GLOBAL_LIST_EMPTY(global_resurrune_markers)
 
 #undef REVIVAL_FILTER
 
+/// A soft white glow on a rune return: half strength, in over 1 second, out over 3.
+/mob/living/proc/rune_return_glow()
+	if(is_blind())
+		return
+	pulse_fullscreen("rune_glow", /atom/movable/screen/fullscreen/rune_glow, 0.5, 1 SECONDS, 3 SECONDS)
+
+/// Rune organ care: fills empty organ slots without replacing fitted ones, then heals every organ.
+/mob/living/carbon/proc/restore_organs_for_rune()
+	if(dna?.species)
+		dna.species.regenerate_organs(src, null, FALSE)
+	else
+		regenerate_organs()
+	for(var/obj/item/organ/organ as anything in internal_organs)
+		organ.regenerate_organ()
+		organ.setOrganDamage(0)
+		organ.set_germ_level(0)
+	set_heartattack(FALSE)
+	var/obj/item/organ/brain/brain = getorganslot(ORGAN_SLOT_BRAIN)
+	brain?.brain_death = FALSE
+	var/obj/item/organ/ears/ears = getorganslot(ORGAN_SLOT_EARS)
+	ears?.adjust_temporary_deafness(-ears.temporary_deafness)
+	update_eyes()
+
 /mob/living/carbon/human
 	var/rune_linked = RUNE_LINK_NONE
 

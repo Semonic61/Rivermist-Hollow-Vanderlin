@@ -1,6 +1,6 @@
 /obj/item/clothing/face/facemask/goldmask/triumph
 	name = "ornate golden mask"
-	desc = "An ornate mask of pure, glistening gold. If you have no face to call your own, then can you truly call yourself humen at all?"
+	desc = "An ornate mask of pure, glistening gold. If you have no face to call your own, then can you truly call yourself human at all?"
 	icon = 'modular_azurepeak/icons/clothing/masks_2.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/masks.dmi'
 	sleeved = null
@@ -11,8 +11,8 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/face/facemask/goldmaskc/triumph
-	name = "ornate golden mask"
-	desc = "An ornate mask of pure, glistening gold. If you have no face to call your own, then can you truly call yourself humen at all?"
+	name = "ornate rounded gold mask"
+	desc = "An ornate mask of pure, glistening gold. If you have no face to call your own, then can you truly call yourself human at all?"
 	icon = 'modular_azurepeak/icons/clothing/masks_2.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/masks.dmi'
 	sleeved = null
@@ -140,7 +140,7 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/face/facemask/goldmaskc
-	name = "gold mask"
+	name = "rounded gold mask"
 	icon = 'modular_azurepeak/icons/clothing/masks_2.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/masks.dmi'
 	sleeved = null
@@ -239,58 +239,14 @@
 	icon_state = "bronzemask_legacy"
 	item_state = "bronzemask_legacy"
 
-/obj/item/clothing/face/facemask/steel/ancient/coralmask
-	name = "heartstone mask"
-	desc = "An heartstone mask that both conceals and protects the face. It mimics the guise of a laughing spirit."
-	icon = 'modular_azurepeak/icons/clothing/masks_2.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/masks.dmi'
-	sleeved = null
-	icon_state = "mask_coral"
-	ported_clothing = TRUE
-
 /obj/item/clothing/face/facemask/steel/ancient/jademask
+	abstract_type = /obj/item/clothing/face/facemask/steel/ancient/jademask
 	name = "jade mask"
 	desc = "A jade mask that both conceals and protects the face. It mimics the guise of a jubilant shaman."
 	icon = 'modular_azurepeak/icons/clothing/masks_2.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/masks.dmi'
 	sleeved = null
 	icon_state = "mask_jade"
-	ported_clothing = TRUE
-
-/obj/item/clothing/face/facemask/steel/ancient/onyxamask
-	name = "onyxa mask"
-	desc = "An onyxa mask that both conceals and protects the face. It mimics the guise of a bulbous alchemist."
-	icon = 'modular_azurepeak/icons/clothing/masks_2.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/masks.dmi'
-	sleeved = null
-	icon_state = "mask_onyxa"
-	ported_clothing = TRUE
-
-/obj/item/clothing/face/facemask/steel/ancient/opalmask
-	name = "opal mask"
-	desc = "An opal mask that both conceals and protects the face. It mimics the guise of a jubilant shaman."
-	icon = 'modular_azurepeak/icons/clothing/masks_2.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/masks.dmi'
-	sleeved = null
-	icon_state = "mask_opal"
-	ported_clothing = TRUE
-
-/obj/item/clothing/face/facemask/steel/ancient/shellmask
-	name = "shell mask"
-	desc = "A shell mask that both conceals and protects the face. It mimics the guise of a stoic wanderer."
-	icon = 'modular_azurepeak/icons/clothing/masks_2.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/masks.dmi'
-	sleeved = null
-	icon_state = "mask_shell"
-	ported_clothing = TRUE
-
-/obj/item/clothing/face/facemask/steel/ancient/turqmask
-	name = "cerulite mask"
-	desc = "A cerulite mask that both conceals and protects the face. It mimics the guise of a ferocious lion."
-	icon = 'modular_azurepeak/icons/clothing/masks_2.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/masks.dmi'
-	sleeved = null
-	icon_state = "mask_turq"
 	ported_clothing = TRUE
 
 /obj/item/clothing/face/facemask/maille/fluted

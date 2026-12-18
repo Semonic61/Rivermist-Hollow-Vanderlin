@@ -73,6 +73,7 @@
 	sleeved = null
 	icon_state = "chiv_drowhelm"
 	item_state = "chiv_drowhelm"
+	worn_offsets = list("x" = 0, "y" = 2)
 	adjustable = CAN_CADJUST
 	emote_environment = 3
 	body_parts_covered = HEAD|EARS|HAIR|NOSE|EYES|MOUTH
@@ -250,7 +251,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/head/helmet/bascinet/pigface/donator_stalkerino
-	name = "skikudic savoyard"
+	name = "duergar savoyard"
 	desc = "A helmet forged in the great Underdark, no doubt a Duergar had a hand in making this. The material has started to lose its color under Lathander's gaze, yet one feature stands above all - a combination of a visor and gold that inspires happiness, or tries to. Lighten up, will you?"
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
@@ -296,8 +297,8 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/head/helmet/heavy/barbute/avantyne
-	name = "avantyne-threaded barbute"
-	desc = "A barbute that seems to be more avantyne than steel. Some might assume that the presence of yet-uncovered steel means this helmet can be saved, but rest assured.. </br> <font color='FF0000'>..that it has already been corrupted from the inside-out.</font>"
+	name = "darksteel-threaded barbute"
+	desc = "A barbute that seems to be more darksteel than steel. Some might assume that the presence of yet-uncovered steel means this helmet can be saved, but rest assured.. </br> <font color='FF0000'>..that it has already been corrupted from the inside-out.</font>"
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes64.dmi'
 	sleeved = null
@@ -374,11 +375,12 @@
 
 /obj/item/clothing/head/helmet/sallet/visored/aasimar
 	name = "aasimari sayovard"
-	desc = "Statuesque beauty, forever preserved in polished gilbranze."
+	desc = "Statuesque beauty, forever preserved in polished gilt bronze."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = null
 	icon_state = "chiv_adeathmask"
+	worn_offsets = list("x" = 0, "y" = 1)
 	adjustable = CAN_CADJUST
 	ported_adjust = TRUE
 	adj_open_coverage = (HEAD|EARS|HAIR|NOSE|EYES)
@@ -431,8 +433,8 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/head/helmet/bascinet/pigface/hounskull/dakken
-	name = "armoured avantyne barbute"
-	desc = "A heavy-metal barbute that seems to be more avantyne than steel. It carries a tormented lustre about it, glinting under the sun as threads of the dark metal wind through its visor."
+	name = "armoured darksteel barbute"
+	desc = "A heavy-metal barbute that seems to be more darksteel than steel. It carries a tormented lustre about it, glinting under the sun as threads of the dark metal wind through its visor."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = null
@@ -469,8 +471,8 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/head/helmet/heavy/barbute/visor/dakken
-	name = "armoured avantyne barbute"
-	desc = "A heavy-metal barbute that seems to be more avantyne than steel. It carries a tormented lustre about it, glinting under the sun as threads of the dark metal wind through its visor."
+	name = "armoured darksteel barbute"
+	desc = "A heavy-metal barbute that seems to be more darksteel than steel. It carries a tormented lustre about it, glinting under the sun as threads of the dark metal wind through its visor."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes64.dmi'
 	sleeved = null
@@ -491,8 +493,8 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/head/helmet/visored/royalknight/dakken
-	name = "armoured avantyne barbute"
-	desc = "A heavy-metal barbute that seems to be more avantyne than steel. It carries a tormented lustre about it, glinting under the sun as threads of the dark metal wind through its visor."
+	name = "armoured darksteel barbute"
+	desc = "A heavy-metal barbute that seems to be more darksteel than steel. It carries a tormented lustre about it, glinting under the sun as threads of the dark metal wind through its visor."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = null

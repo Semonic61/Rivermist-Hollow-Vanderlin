@@ -210,32 +210,20 @@
 	. = ..()
 
 	addtimer(CALLBACK(src, PROC_REF(species_stat_pick), C, "Half-Drow Versatility", "Choose an attribute to gain +1:", 1, FALSE), 100)
-	addtimer(CALLBACK(src, PROC_REF(give_darkling), C), 50)
-
-
-/datum/species/proc/give_darkling(mob/living/carbon/human/C)
-	if(!C || QDELETED(C))
-		return
-
-	if(!C.GetComponent(/datum/component/darkling))
-		C.AddComponent(/datum/component/darkling)
+	give_darkling(C)
 
 /datum/species/human/halfdrow/on_species_loss(mob/living/carbon/human/C)
 	. = ..()
 
-	var/datum/component/darkling/D = C.GetComponent(/datum/component/darkling)
-	if(D)
-		qdel(D)
+	remove_darkling(C)
 
 /datum/attribute_holder/sheet/job/species/halfdrow/inherent
-	raw_attribute_list = list(
-		/datum/attribute/skill/combat/knives = 30,
-		/datum/attribute/skill/combat/swords = 20,
-		/datum/attribute/skill/combat/bows = 20,
-
-		/datum/attribute/skill/misc/sneaking = 30,
-		/datum/attribute/skill/misc/lockpicking = 20,
-		/datum/attribute/skill/misc/reading = 20,
-
-		/datum/attribute/skill/magic/arcane = 20,
+	clamped_adjustment = list(
+		/datum/attribute/skill/combat/knives = list(20, 30),
+		/datum/attribute/skill/combat/swords = list(20, 30),
+		/datum/attribute/skill/combat/bows = list(20, 30),
+		/datum/attribute/skill/misc/sneaking = list(20, 30),
+		/datum/attribute/skill/misc/lockpicking = list(20, 30),
+		/datum/attribute/skill/misc/reading = list(20, 40),
+		/datum/attribute/skill/magic/arcane = list(10, 10),
 	)

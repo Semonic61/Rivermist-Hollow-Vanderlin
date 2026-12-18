@@ -909,7 +909,7 @@
 }
 .cc-stats {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   gap: 2px;
   text-align: center;
 }
@@ -2695,6 +2695,225 @@
   box-shadow: 0 0 5px #ffd27a;
 }
 /* End of prosthetics window */
+
+/* Phobias window: fear picker and one card per chosen phobia */
+.cc-pho {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.cc-pho-intro {
+  font-size: 12px;
+  line-height: 1.45;
+}
+.cc-pho-note {
+  color: var(--cc-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.cc-pho-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 4px 7px;
+  font-size: 11px;
+  border: 1px solid rgba(200, 163, 90, 0.25);
+  border-radius: 3px;
+  background: rgba(22, 17, 12, 0.55);
+}
+.cc-pho-cat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.cc-pho-srcs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cc-pho-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  font-size: 11px;
+  border: 1px solid var(--cc-line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+}
+.cc-pho-src:hover {
+  border-color: var(--cc-silver);
+}
+.cc-pho-src.chosen {
+  border-color: var(--cc-gold);
+  color: var(--cc-gold);
+}
+.cc-pho-src.disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cc-pho-src.disabled:hover {
+  border-color: var(--cc-line);
+}
+.cc-pho-ear {
+  color: var(--cc-muted);
+  font-size: 10px;
+}
+.cc-pho-card {
+  border: 1px solid rgba(200, 163, 90, 0.25);
+  border-radius: 3px;
+  background: rgba(22, 17, 12, 0.6);
+}
+.cc-pho-card.open {
+  border-color: rgba(255, 210, 122, 0.6);
+}
+.cc-pho-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 7px;
+}
+.cc-pho-card-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cc-heading);
+  cursor: pointer;
+}
+.cc-pho-card-toggle > .cc-muted,
+.cc-pho-card-toggle > .cc-pros-neg {
+  font-size: 10px;
+}
+.cc-btn.square.cc-pho-remove {
+  width: 22px;
+  min-height: 22px;
+}
+.cc-pho-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 8px 8px;
+  border-top: 1px dashed rgba(200, 163, 90, 0.35);
+}
+.cc-pho-card-body > .cc-pros-subtitle {
+  margin-top: 4px;
+}
+.cc-pho-reactions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cc-pho-react {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+.cc-pho-react.on {
+  background: rgba(127, 174, 88, 0.08);
+}
+.cc-pho-react-name {
+  min-width: 0;
+  font-size: 11px;
+  text-decoration: underline dotted rgba(200, 163, 90, 0.45);
+  cursor: help;
+}
+.cc-pho-react.on .cc-pho-react-name {
+  color: #fff;
+}
+.cc-pho-warn {
+  color: #e9c46a;
+  font-size: 10px;
+  cursor: help;
+}
+/* Severity tier; bright only while the reaction fires on sight or hearing */
+.cc-pho-tier {
+  flex: none;
+  padding: 0 5px;
+  font-size: 10px;
+  white-space: nowrap;
+  border: 1px solid var(--cc-line);
+  border-radius: 8px;
+  color: var(--cc-muted);
+  opacity: 0.6;
+}
+.cc-pho-tier.scoring {
+  opacity: 1;
+}
+.cc-pho-tier.sev-1 {
+  color: #a9d68a;
+  border-color: #4f7a35;
+}
+.cc-pho-tier.sev-2 {
+  color: #e9c46a;
+  border-color: #b0903c;
+}
+.cc-pho-tier.sev-3 {
+  color: #e9a497;
+  border-color: #6a2a20;
+}
+.cc-pho-trigs {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+.cc-btn.cc-pho-tbtn {
+  width: 52px;
+  min-height: 20px;
+  padding: 0 3px;
+  font-size: 10px;
+}
+.cc-btn.cc-pho-power {
+  flex: none;
+  width: 20px;
+  min-height: 20px;
+  padding: 0;
+  font-size: 10px;
+}
+.cc-pho-emotes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cc-btn.cc-pho-chip {
+  min-height: 20px;
+  padding: 0 8px;
+  font-size: 11px;
+  border-radius: 10px;
+}
+.cc-pho-label {
+  color: var(--cc-heading);
+  font-size: 11px;
+  margin-top: 2px;
+}
+.cc-pho-cooldown {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cc-btn.square.cc-pho-step {
+  width: 22px;
+  min-height: 22px;
+}
+.cc-se-line.cc-pho-num {
+  width: 64px;
+  text-align: center;
+}
+.cc-pho-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+.cc-pho-toggle.off {
+  opacity: 0.6;
+}
+/* End of phobias window */
 
 /* Stat editor (Ability window) */
 .cc-se-head {

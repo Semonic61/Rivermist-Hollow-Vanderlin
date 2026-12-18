@@ -177,7 +177,13 @@
 		if((emote_type & EMOTE_AUDIBLE))
 			user.audible_message(msg, runechat_message = runechat_msg_to_use)
 		else
+			// A sleeper still reads its own emote through closed eyes.
+			var/sleeper_self = intentional && user.IsSleeping()
+			if(sleeper_self)
+				user.push_feels_own_body()
 			send_visible_emote_message(user, user, msg, runechat_message = runechat_msg_to_use, intentional = intentional, obfuscated_message = obfuscated_msg, obfuscated_runechat_message = obfuscated_runechat_msg_to_use)
+			if(sleeper_self)
+				user.pop_feels_own_body()
 
 /// Bold name that starts an emote line, in the voice colour when there is one.
 /mob/proc/get_emote_name_html()
@@ -345,7 +351,9 @@
 	if(is_type_in_typecache(user, mob_type_blacklist_typecache))
 		return FALSE
 	if(status_check && !is_type_in_typecache(user, mob_type_ignore_stat_typecache))
-		if(user.stat > stat_allowed)
+		// A sleeping player may still emote on purpose; automatic emotes stay blocked.
+		var/sleeper_emote = intentional && user.stat == UNCONSCIOUS && user.IsSleeping()
+		if(user.stat > stat_allowed && !sleeper_emote)
 			if(!intentional)
 				return FALSE
 /*			switch(user.stat)

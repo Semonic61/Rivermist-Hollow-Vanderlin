@@ -1,50 +1,4 @@
-/particles/weather
-	spawning = 0
-	var/wind = 0 //Left/Right maximum movement increase per tick
-	var/maxSpawning = 0 //Max spawner - Recommend you use this over Spawning, so severity can ease it in
-	var/minSpawning = 0 //Weather should start with 0, but when easing, it will never go below this
-	icon = 'icons/effects/particles/particle.dmi'
-
-
-	spawning = 0
-	width                  = 800  // I think this is supposed to be in pixels, but it doesn't match bounds, so idk - 800x800 seems to prevent particle-less edges
-	height                 = 800
-	count                  = 1000 // Clients simulate and draw each live particle every frame; 3000 doubled render CPU
-	//Set bounds to rough screensize + some extra on the side and top movement for "wind"
-	bound1                 = list(-500,-256,-10)
-	bound2                 = list(500,500,10)
-	lifespan               = 285   // live for 30s max (fadein + lifespan + fade)
-	fade                   = 10    // 1s fade out
-	fadein				   = 5     // 0.5s fade in
-
-	//Obnoxiously 3D -- INCREASE Z level to make them further away
-	transform			   = list( 1, 0, 0,  0  ,
-								0, 1, 0,  0  ,
-								0, 0, 1, 1/4, //Get twice as Small every 4 Z
-								0, 0, 0,  1  )
-
-//Animate particle effect to a severity
-/particles/weather/proc/animateSeverity(severityMod)
-
-	//If we have no severity, just stop spawning
-	if(!severityMod)
-		spawning = 0
-		return
-
-	var newWind = wind * severityMod * pick(-1,1) //Wind can go left OR right!
-	var newSpawning = max(minSpawning, maxSpawning * severityMod)
-
-	//gravity might be x, xy, or xyz
-	var/newGravity = gravity
-	if(length(newGravity))
-		newGravity[1] = newWind
-	else
-		newGravity = list(newWind)
-
-	//The higher the severity, the faster the change - elastic easing for flappy wind
-	gravity = newGravity
-	spawning = newSpawning
-	// animate(src, gravity=newGravity, spawning=newSpawning, time=1/severity * 10, easing=ELASTIC_EASING)
+//RMH EDITED - weather particle definitions removed; weather draws with textures
 
 /**
  * Shitty particle weather by Gomble
@@ -73,8 +27,32 @@
 	//Scale volume with severity - good for if you only have 1 sound
 	var/scale_vol_with_severity = FALSE
 
-	//Our particle effect to display - min/max severity effects its wind and count
-	var/particles/weather/particleEffectType = /particles/weather/rain
+	//RMH EDITED START
+	/// Texture file and state of the weather visual; no state means no visual.
+	var/weather_icon = 'modular_rmh/icons/effects/weather_screen.dmi'
+	var/weather_icon_state = "rain"
+	var/weather_visual_color = "#ccffff"
+	/// Pixels the texture scrolls each loop, and the loop length in deciseconds.
+	var/weather_scroll_x = 0
+	var/weather_scroll_y = -256
+	var/weather_scroll_time = 10
+	/// Scroll back and forth instead of looping in one direction.
+	var/weather_scroll_pingpong = FALSE
+	/// Visual alpha at the lowest and the highest severity.
+	var/weather_alpha_min = 90
+	var/weather_alpha_max = 230
+	/// Side of one texture tile in pixels, and tiles per side of the tiled picture.
+	var/weather_tile_size = 512
+	var/weather_tile_count = 3
+	/// Deciseconds the alpha takes to follow a severity change.
+	var/weather_severity_transition_time = 5
+	/// Deciseconds the visual takes to fade out when the weather winds down.
+	var/weather_fade_time = 10
+	/// Draw as a slow parallax layer with a detail layer, as fog does, instead of a world-locked texture.
+	var/parallax_weather = FALSE
+	/// Pixels the parallax layer shifts for each tile the viewer moves.
+	var/weather_parallax_speed = 32
+	//RMH EDITED END
 
 
 	/// See above - this is the lowest possible duration
@@ -123,6 +101,7 @@
 	var/last_message = ""
 
 	var/blend_type
+	/// Filter parameter lists, as alpha_mask_filter() returns, added to the weather plane master. //RMH EDITED
 	var/filter_type
 	var/secondary_filter_type
 	var/forecast_tag
@@ -132,6 +111,10 @@
 	var/datum/weather_effect/weather_special_effect
 
 /datum/particle_weather/proc/severityMod()
+	//RMH EDITED START
+	if(severity <= 0)
+		return 0
+	//RMH EDITED END
 	return max(0.3, severity / maxSeverity)
 /*
 * arbitrary effects to run every time the particle_weather SS ticks
@@ -155,12 +138,17 @@
 /datum/particle_weather/proc/start()
 	if(running)
 		return //some cheeky git has started you early
+	//RMH EDITED START
+	// A weather that was replaced must not start over its successor.
+	if(SSParticleWeather.runningWeather != src)
+		return
+	//RMH EDITED END
 	weather_duration = rand(weather_duration_lower, weather_duration_upper)
 	running = TRUE
 	addtimer(CALLBACK(src, PROC_REF(wind_down)), weather_duration)
 
-	if(particleEffectType)
-		SSParticleWeather.SetparticleEffect(new particleEffectType, blend_type, filter_type, secondary_filter_type);
+	if(weather_icon_state) //RMH EDITED
+		SSParticleWeather.start_weather_visuals() //RMH EDITED
 
 	if(weather_special_effect)
 		SSParticleWeather.weather_special_effect = new weather_special_effect(src)
@@ -170,7 +158,7 @@
 
 
 /datum/particle_weather/proc/ChangeSeverity()
-	if(!running)
+	if(!running || SSParticleWeather.runningWeather != src) //RMH EDITED
 		return
 	severityStepsTaken++
 
@@ -182,8 +170,7 @@
 		severity = newSeverity
 
 
-	if(SSParticleWeather.particleEffect)
-		SSParticleWeather.particleEffect.animateSeverity(severityMod())
+	SSParticleWeather.set_weather_severity(severityMod(), weather_severity_transition_time) //RMH EDITED
 
 	//Tick on
 	if(severityStepsTaken < severitySteps)
@@ -198,21 +185,16 @@
  *
  */
 /datum/particle_weather/proc/wind_down()
+	//RMH EDITED START
+	if(!running || SSParticleWeather.runningWeather != src)
+		return
+	//RMH EDITED END
 	severity = 0
-	if(SSParticleWeather.particleEffect)
-		SSParticleWeather.particleEffect.animateSeverity(severityMod())
-
-		//Wait for the last particle to fade, then qdel yourself
-		var/lifespan = SSParticleWeather.particleEffect.lifespan
-		var/fade = SSParticleWeather.particleEffect.fade
-		// Either can be a generator, and a sum of generators is not one; addtimer needs a number.
-		if(istype(lifespan, /generator))
-			var/generator/lifespan_generator = lifespan
-			lifespan = lifespan_generator.Rand()
-		if(istype(fade, /generator))
-			var/generator/fade_generator = fade
-			fade = fade_generator.Rand()
-		addtimer(CALLBACK(src, PROC_REF(end)), lifespan + fade)
+	//RMH EDITED START
+	var/fade_time = max(1, weather_fade_time)
+	SSParticleWeather.set_weather_severity(0, fade_time)
+	addtimer(CALLBACK(src, PROC_REF(end)), fade_time)
+	//RMH EDITED END
 
 
 
@@ -227,6 +209,11 @@
 	running = FALSE
 	for(var/mob/living/M as anything in currentSounds.Copy())
 		stop_weather_sound_effect(M)
+	//RMH EDITED START
+	// Only the running weather may stop the visuals and clear the subsystem.
+	if(SSParticleWeather.runningWeather != src)
+		return
+	//RMH EDITED END
 	SSParticleWeather.stopWeather()
 
 
@@ -350,7 +337,7 @@
 
 	var/list/selection = list("End Current Weather")
 
-	selection += sortList(subtypesof(/datum/particle_weather))
+	selection += sortList(subtypesof(/datum/particle_weather) - list(/datum/particle_weather/rain, /datum/particle_weather/dust)) //RMH EDITED - shared parents never run alone
 
 	var/weather_type = browser_input_list(src, "Choose a weather", "Weather", selection)
 

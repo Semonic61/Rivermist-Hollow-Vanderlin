@@ -20,13 +20,3 @@
 	item_state = "overseergloves"
 	color = null
 	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/gloves/knuckles/psydon/relic
-	name = "\"Penance\""
-	desc = "Forged in the workshops of Amn from silver-blessed steel, these brutal knuckles were carried by an inquisitor who made a practice of delivering judgement without drawing a blade. The three crowned studs bear the mark of Ao, and each blow is said to serve as a reminder that faith need not wield a sword to break the bones of the wicked."
-	icon = 'modular_twilightaxis/icons/clothing/32.dmi'
-	mob_overlay_icon = 'modular_twilightaxis/icons/clothing/onmob/gloves.dmi'
-	sleeved = 'modular_twilightaxis/icons/clothing/onmob/gloves.dmi'
-	icon_state = "psyknuckle"
-	unarmed_bonus = 10
-	misc_flags = CRAFTING_TEST_EXCLUDE

@@ -67,18 +67,41 @@
 		if(A)
 			A?.attached_effect = src //so the alert can reference us, if it needs to
 			linked_alert = A //so we can reference the alert, if we need to
+			update_alert_countdown()
 
 	if(duration != -1 || tick_interval != STATUS_EFFECT_NO_TICK) // Don't process permanent effects with no tick.
-		switch(processing_speed)
-			if(STATUS_EFFECT_FAST_PROCESS)
-				if(tick_interval == STATUS_EFFECT_NO_TICK)
-					START_PROCESSING(SSprocessing, src)
-				else
-					START_PROCESSING(SSstatusprocess, src)
-			if(STATUS_EFFECT_NORMAL_PROCESS)
-				START_PROCESSING(SSprocessing, src)
+		start_status_processing()
 
 	return TRUE
+
+/// Starts processing on the subsystem that fits processing_speed and tick_interval. Safe to call twice.
+/datum/status_effect/proc/start_status_processing()
+	switch(processing_speed)
+		if(STATUS_EFFECT_FAST_PROCESS)
+			if(tick_interval == STATUS_EFFECT_NO_TICK)
+				START_PROCESSING(SSprocessing, src)
+			else
+				START_PROCESSING(SSstatusprocess, src)
+		if(STATUS_EFFECT_NORMAL_PROCESS)
+			START_PROCESSING(SSprocessing, src)
+
+/// Deciseconds until the effect ends, or -1 when it never does.
+/datum/status_effect/proc/time_left()
+	return duration == -1 ? -1 : max(duration - world.time, 0)
+
+/// Shows the time left over the alert. Endless effects show none.
+/datum/status_effect/proc/update_alert_countdown()
+	linked_alert?.update_countdown(duration == -1 ? 0 : duration - world.time)
+
+/// Admin tool: makes the effect end [remaining] deciseconds from now, or never when -1.
+/datum/status_effect/proc/admin_set_time_left(remaining)
+	if(remaining == -1)
+		duration = -1
+	else
+		duration = world.time + max(remaining, 1)
+		// An endless effect without ticks was never processed, and nothing would end it.
+		start_status_processing()
+	update_alert_countdown()
 
 /datum/status_effect/Destroy()
 	STOP_PROCESSING(SSstatusprocess, src)
@@ -103,6 +126,8 @@
 		tick_interval = world.time + initial(tick_interval)
 	if(duration != -1 && duration < world.time)
 		qdel(src)
+		return
+	update_alert_countdown()
 
 /// Called whenever the buff is applied; returning FALSE will cause it to autoremove itself.
 /datum/status_effect/proc/on_apply()
@@ -195,6 +220,10 @@
 			var/newnum = attached_effect.effectedstats[S] * -1
 			var/datum/attribute/attribute = GET_ATTRIBUTE_DATUM(S)
 			inspec += "<br><span class='danger'>[attribute?.name]</span> \Roman [newnum]"
+
+	var/remaining = attached_effect?.time_left()
+	if(remaining > 0)
+		inspec += "<br><span class='smallnotice'>Time remaining: [format_countdown(remaining)]</span>"
 
 	inspec += "<br>----------------------"
 	to_chat(user, "[inspec.Join()]")

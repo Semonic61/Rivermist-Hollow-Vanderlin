@@ -18,7 +18,7 @@
 /obj/structure/fluff/millstone/Initialize(mapload, ...)
 	. = ..()
 	START_PROCESSING(SSobj, src)
-	AddComponent(/datum/component/simple_rotation, ROTATION_REQUIRE_WRENCH|ROTATION_IGNORE_ANCHORED)
+	AddComponent(/datum/component/simple_rotation, ROTATION_IGNORE_ANCHORED)
 
 /obj/structure/fluff/millstone/Destroy()
 	STOP_PROCESSING(SSobj, src)
@@ -135,6 +135,7 @@
 
 		if(result_type)
 			var/obj/item/mill_result = new result_type(get_turf(loc))
+			mill_result.inherit_city_trade_origin(millable_item)
 			mill_result.set_quality(quality)
 
 		millable_contents -= millable_item

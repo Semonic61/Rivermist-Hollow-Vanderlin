@@ -70,20 +70,6 @@
 	created_item = /obj/item/clothing/neck/bevor/blacksteel/modern
 	craftdiff = 5
 
-/datum/anvil_recipe/armor/ported/blacksteel_modern_platechest
-	name = "Full-Plate, Blacksteel (+3 Blacksteel)"
-	req_bar = /obj/item/ingot/blacksteel
-	created_item = /obj/item/clothing/armor/plate/full/blacksteel/modern
-	additional_items = list(/obj/item/ingot/blacksteel, /obj/item/ingot/blacksteel, /obj/item/ingot/blacksteel)
-	craftdiff = 5
-
-/datum/anvil_recipe/armor/ported/blacksteel_modern_platelegs
-	name = "Plate Chausses, Blacksteel (+1 Blacksteel)"
-	req_bar = /obj/item/ingot/blacksteel
-	created_item = /obj/item/clothing/pants/platelegs/blacksteel/modern
-	additional_items = list(/obj/item/ingot/blacksteel)
-	craftdiff = 5
-
 /datum/anvil_recipe/armor/ported/blacksteel_modern_sugarloaf
 	name = "Sugarloaf Helmet, Blacksteel (+1 Blacksteel)"
 	req_bar = /obj/item/ingot/blacksteel
@@ -136,13 +122,13 @@
 	craftdiff = 5
 
 /datum/anvil_recipe/armor/ported/blessedsilver_helmvolfpsy
-	name = "Aonic Volfskulle Bascinet"
+	name = "Aonic Wolfskulle Bascinet"
 	req_bar = /obj/item/ingot/silverblessed
 	created_item = /obj/item/clothing/head/helmet/heavy/volfplate/psydonic
 	craftdiff = 5
 
 /datum/anvil_recipe/armor/ported/blessedsilver_helmvolfpsy_inq
-	name = "Aonic Volfskulle Bascinet"
+	name = "Aonic Wolfskulle Bascinet"
 	req_bar = /obj/item/ingot/silverblessed/bullion
 	created_item = /obj/item/clothing/head/helmet/heavy/volfplate/psydonic
 	craftdiff = 5
@@ -436,22 +422,15 @@
 	additional_items = list(/obj/item/ingot/gold, /obj/item/natural/silk, /obj/item/natural/silk, /obj/item/gem/diamond)
 	craftdiff = 6
 
-/datum/anvil_recipe/armor/ported/holysteel_ravoxhelm
-	name = "Tempuran Helmet (+1 Holy Steel, +1 Cured Leather, +1 Amulet of Tempus)"
-	req_bar = /obj/item/ingot/steelholy
-	created_item = /obj/item/clothing/head/helmet/heavy/ravoxhelm_ap
-	additional_items = list(/obj/item/ingot/steelholy, /obj/item/natural/hide/cured, /obj/item/clothing/neck/psycross/ravox)
-	craftdiff = 5
-
 /datum/anvil_recipe/armor/ported/holysteel_undividedtemplar_bucket
-	name = "Undivided Templar's Bucket Helmet (+1 Holy Steel, +1 Cured Leather, +1 Amulet of Ten)"
+	name = "Pantheon Templar's Bucket Helmet (+1 Holy Steel, +1 Cured Leather, +1 Amulet of the Pantheon)"
 	req_bar = /obj/item/ingot/steelholy
 	created_item = /obj/item/clothing/head/helmet/heavy/undivided_alt
 	additional_items = list(/obj/item/ingot/steelholy, /obj/item/natural/hide/cured, /obj/item/clothing/neck/psycross/undivided)
 	craftdiff = 5
 
 /datum/anvil_recipe/armor/ported/holysteel_undividedtemplar_sallet
-	name = "Undivided Templar's Sallet (+1 Holy Steel, +1 Cured Leather, +1 Amulet of Ten)"
+	name = "Pantheon Templar's Sallet (+1 Holy Steel, +1 Cured Leather, +1 Amulet of the Pantheon)"
 	req_bar = /obj/item/ingot/steelholy
 	created_item = /obj/item/clothing/head/helmet/heavy/undivided
 	additional_items = list(/obj/item/ingot/steelholy, /obj/item/natural/hide/cured, /obj/item/clothing/neck/psycross/undivided)
@@ -523,12 +502,6 @@
 	name = "Chain Hoses, Iron"
 	req_bar = /obj/item/ingot/iron
 	created_item = /obj/item/clothing/pants/chainlegs/iron/hose
-	craftdiff = 2
-
-/datum/anvil_recipe/armor/ported/iron_chainleg_kilt
-	name = "Chain Kilt, Iron"
-	req_bar = /obj/item/ingot/iron
-	created_item = /obj/item/clothing/pants/chainlegs/iron/kilt
 	craftdiff = 2
 
 /datum/anvil_recipe/armor/ported/iron_chainsleeves
@@ -826,13 +799,6 @@
 	additional_items = list(/obj/item/ingot/steel)
 	craftdiff = 3
 
-/datum/anvil_recipe/armor/ported/steel_bogman
-	name = "Bogman Helmet, Steel (+1 Steel)"
-	req_bar = /obj/item/ingot/steel
-	created_item = /obj/item/clothing/head/helmet/heavy/guard/bogman
-	additional_items = list(/obj/item/ingot/steel)
-	craftdiff = 3
-
 /datum/anvil_recipe/armor/ported/steel_brayette
 	name = "Brayette, Steel"
 	req_bar = /obj/item/ingot/steel
@@ -860,8 +826,29 @@
 /datum/anvil_recipe/armor/ported/steel_coatplates
 	name = "Coat Of Plates, Steel (+1 Steel, +1 Leather, +1 Cloth)"
 	req_bar = /obj/item/ingot/steel
-	created_item = /obj/item/clothing/armor/brigandine/heavy
+	created_item = /obj/item/clothing/armor/brigandine/coatplates
 	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured, /obj/item/natural/cloth)
+	craftdiff = 3
+
+/datum/anvil_recipe/armor/ported/steel_coatplates_decorated
+	name = "Coat Of Plates, Decorated (+2 Steel, +1 Gold, +1 Cloth)"
+	req_bar = /obj/item/ingot/steel
+	created_item = /obj/item/clothing/armor/brigandine/heavy/decorated
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/ingot/gold, /obj/item/natural/cloth)
+	craftdiff = 4
+
+/datum/anvil_recipe/armor/ported/steel_brigandine_plate
+	name = "Brigandine With Plate, Steel (+2 Steel, +1 Cloth)"
+	req_bar = /obj/item/ingot/steel
+	created_item = /obj/item/clothing/armor/brigandine/heavy/triumph
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/cloth)
+	craftdiff = 3
+
+/datum/anvil_recipe/armor/ported/steel_hansimhae
+	name = "Hansimhae Cuirass, Steel (+2 Steel, +1 Cloth)"
+	req_bar = /obj/item/ingot/steel
+	created_item = /obj/item/clothing/armor/brigandine/haraate
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/cloth)
 	craftdiff = 3
 
 /datum/anvil_recipe/armor/ported/steel_cuirass_legacy
@@ -1052,7 +1039,7 @@
 /datum/anvil_recipe/armor/ported/steel_helmetsallv
 	name = "Sallet, Visored, Steel (+1 Steel)"
 	req_bar = /obj/item/ingot/steel
-	created_item = /obj/item/clothing/head/helmet/sallet/visored
+	created_item = /obj/item/clothing/head/helmet/visored/sallet
 	additional_items = list(/obj/item/ingot/steel)
 	craftdiff = 3
 
@@ -1153,20 +1140,6 @@
 	craftdiff = 3
 	createditem_extra = 1
 
-/datum/anvil_recipe/valuables/ported/diamondg
-	name = "Dorpel Ring, Gold (+1 Dorpel)"
-	req_bar = /obj/item/ingot/gold
-	created_item = /obj/item/clothing/ring/diamond
-	additional_items = list(/obj/item/gem/diamond)
-	craftdiff = 4
-
-/datum/anvil_recipe/valuables/ported/diamonds
-	name = "Dorpel Ring, Silver (+1 Dorpel)"
-	req_bar = /obj/item/ingot/silver
-	created_item = /obj/item/clothing/ring/diamonds
-	additional_items = list(/obj/item/gem/diamond)
-	craftdiff = 5
-
 /datum/anvil_recipe/valuables/ported/dragon
 	name = "Dragonstone Ring (Secret!)"
 	req_bar = /obj/item/ingot/blacksteel
@@ -1181,20 +1154,6 @@
 	additional_items = list(/obj/item/clothing/ring/rose)
 	craftdiff = 5
 	createditem_extra = 1
-
-/datum/anvil_recipe/valuables/ported/emeringg
-	name = "Gemerald Ring, Gold (+1 Gemerald)"
-	req_bar = /obj/item/ingot/gold
-	created_item = /obj/item/clothing/ring/emerald
-	additional_items = list(/obj/item/gem/green)
-	craftdiff = 4
-
-/datum/anvil_recipe/valuables/ported/emerings
-	name = "Gemerald Ring, Silver (+1 Gemerald)"
-	req_bar = /obj/item/ingot/silver
-	created_item = /obj/item/clothing/ring/emeralds
-	additional_items = list(/obj/item/gem/green)
-	craftdiff = 5
 
 /datum/anvil_recipe/valuables/ported/gold_cross_abyssor
 	name = "Golden Amulet of Umberlee (+1 Umberlant Amulet)"
@@ -1251,7 +1210,7 @@
 	craftdiff = 4
 
 /datum/anvil_recipe/valuables/ported/gold_undivided_cross
-	name = "Golden Amulet of Ten"
+	name = "Golden Amulet of the Pantheon"
 	req_bar = /obj/item/ingot/gold
 	created_item = /obj/item/clothing/neck/psycross/undivided/g
 	craftdiff = 4
@@ -1363,20 +1322,6 @@
 	created_item = /obj/item/clothing/neck/psycross/bronze
 	craftdiff = 2
 
-/datum/anvil_recipe/valuables/ported/quartzg
-	name = "Blortz Ring, Gold (+1 Blortz)"
-	req_bar = /obj/item/ingot/gold
-	created_item = /obj/item/clothing/ring/quartz
-	additional_items = list(/obj/item/gem/blue)
-	craftdiff = 4
-
-/datum/anvil_recipe/valuables/ported/quartzs
-	name = "Blortz Ring, Silver (+1 Blortz)"
-	req_bar = /obj/item/ingot/silver
-	created_item = /obj/item/clothing/ring/quartzs
-	additional_items = list(/obj/item/gem/blue)
-	craftdiff = 5
-
 /datum/anvil_recipe/valuables/ported/ravoxbronze
 	name = "Amulet of Justice, Bronze"
 	req_bar = /obj/item/ingot/bronze
@@ -1397,20 +1342,6 @@
 	craftdiff = 3
 	createditem_extra = 2
 
-/datum/anvil_recipe/valuables/ported/sapphireg
-	name = "Saffira Ring, Gold (+1 Saffira)"
-	req_bar = /obj/item/ingot/gold
-	created_item = /obj/item/clothing/ring/sapphire
-	additional_items = list(/obj/item/gem/violet)
-	craftdiff = 4
-
-/datum/anvil_recipe/valuables/ported/sapphires
-	name = "Saffira Ring, Silver (+1 Saffira)"
-	req_bar = /obj/item/ingot/silver
-	created_item = /obj/item/clothing/ring/sapphires
-	additional_items = list(/obj/item/gem/violet)
-	craftdiff = 5
-
 /datum/anvil_recipe/valuables/ported/signet_psy
 	name = "Aonic Signet Ring, Blessed Silver"
 	req_bar = /obj/item/ingot/silverblessed
@@ -1430,7 +1361,7 @@
 	craftdiff = 5
 
 /datum/anvil_recipe/valuables/ported/silver_amulet_ten
-	name = "Silver Amulet of Ten (+1 Any Pantheonic Amulet)"
+	name = "Silver Amulet of the Pantheon (+1 Any Pantheon Amulet)"
 	req_bar = /obj/item/ingot/silver
 	created_item = /obj/item/clothing/neck/psycross/silver/undivided
 	additional_items = list(/obj/item/clothing/neck/psycross)
@@ -1498,20 +1429,6 @@
 	created_item = /obj/item/clothing/neck/skullamulet
 	craftdiff = 4
 
-/datum/anvil_recipe/valuables/ported/topazg
-	name = "Toper Ring, Gold (+1 Toper)"
-	req_bar = /obj/item/ingot/gold
-	created_item = /obj/item/clothing/ring/topaz
-	additional_items = list(/obj/item/gem/yellow)
-	craftdiff = 4
-
-/datum/anvil_recipe/valuables/ported/topazs
-	name = "Toper Ring, Silver (+1 Toper)"
-	req_bar = /obj/item/ingot/silver
-	created_item = /obj/item/clothing/ring/topazs
-	additional_items = list(/obj/item/gem/yellow)
-	craftdiff = 5
-
 /datum/anvil_recipe/valuables/ported/undivided_cross
 	name = "Amulets of Ten (x2)"
 	req_bar = /obj/item/ingot/gold
@@ -1555,33 +1472,21 @@
 /datum/anvil_recipe/weapons/ported/blacksteel_knuckles
 	name = "Blacksteel Knuckles (+1 Silk)"
 	req_bar = /obj/item/ingot/blacksteel
-	created_item = /obj/item/clothing/gloves/knuckles/blacksteel
+	created_item = /obj/item/weapon/knuckles/blacksteel
 	additional_items = list(/obj/item/natural/silk)
 	craftdiff = 5
 
 /datum/anvil_recipe/weapons/ported/bronze_bronzeknuckle
 	name = "Knuckledusters, Bronze"
 	req_bar = /obj/item/ingot/bronze
-	created_item = /obj/item/clothing/gloves/knuckles/bronze
+	created_item = /obj/item/weapon/knuckles/bronze
 	craftdiff = 1
 
 /datum/anvil_recipe/weapons/ported/iron_iknuckles
 	name = "Knuckles, Iron"
 	req_bar = /obj/item/ingot/iron
-	created_item = /obj/item/clothing/gloves/knuckles/iron
+	created_item = /obj/item/weapon/knuckles/iron
 	craftdiff = 2
-
-/datum/anvil_recipe/weapons/ported/psy_knuckles_inq
-	name = "Aonic Knuckledusters"
-	req_bar = /obj/item/ingot/silverblessed/bullion
-	created_item = /obj/item/clothing/gloves/knuckles/psydon
-	craftdiff = 5
-
-/datum/anvil_recipe/weapons/ported/steel_steelknuckle
-	name = "Knuckles, Steel"
-	req_bar = /obj/item/ingot/steel
-	created_item = /obj/item/clothing/gloves/knuckles
-	craftdiff = 3
 
 /datum/repeatable_crafting_recipe/crafting/ported/amber_amulet
 	name = "amber amulet"
@@ -1594,17 +1499,6 @@
 	category = "Neck"
 	craftdiff = 2
 
-/datum/repeatable_crafting_recipe/crafting/ported/amber_mask
-	name = "amber mask"
-	output = /obj/item/clothing/face/facemask/steel/ancient/ambermask
-	requirements = list(/obj/item/gem/amber = 1)
-	starting_atom = /obj/item/weapon/knife/hunting
-	attacked_atom = /obj/item/gem/amber
-	tool_usage = list(/obj/item/weapon/knife/hunting = list("starts to work", "start to work"))
-	subtypes_allowed = TRUE
-	category = "Mask"
-	craftdiff = 4
-
 /datum/repeatable_crafting_recipe/crafting/ported/coral_amulet
 	name = "heartstone amulet"
 	output = /obj/item/clothing/neck/carved/coralamulet
@@ -1615,28 +1509,6 @@
 	subtypes_allowed = TRUE
 	category = "Neck"
 	craftdiff = 2
-
-/datum/repeatable_crafting_recipe/crafting/ported/coral_mask
-	name = "heartstone mask"
-	output = /obj/item/clothing/face/facemask/steel/ancient/coralmask
-	requirements = list(/obj/item/gem/coral = 1)
-	starting_atom = /obj/item/weapon/knife/hunting
-	attacked_atom = /obj/item/gem/coral
-	tool_usage = list(/obj/item/weapon/knife/hunting = list("starts to work", "start to work"))
-	subtypes_allowed = TRUE
-	category = "Mask"
-	craftdiff = 4
-
-/datum/repeatable_crafting_recipe/crafting/ported/jade_mask
-	name = "jade mask"
-	output = /obj/item/clothing/face/facemask/steel/ancient/jademask
-	requirements = list(/obj/item/gem/jade = 1)
-	starting_atom = /obj/item/weapon/knife/hunting
-	attacked_atom = /obj/item/gem/jade
-	tool_usage = list(/obj/item/weapon/knife/hunting = list("starts to work", "start to work"))
-	subtypes_allowed = TRUE
-	category = "Mask"
-	craftdiff = 4
 
 /datum/repeatable_crafting_recipe/crafting/ported/jadeamulet
 	name = "jade amulet"
@@ -1649,17 +1521,6 @@
 	category = "Neck"
 	craftdiff = 2
 
-/datum/repeatable_crafting_recipe/crafting/ported/onyxa_mask
-	name = "onyxa mask"
-	output = /obj/item/clothing/face/facemask/steel/ancient/onyxamask
-	requirements = list(/obj/item/gem/onyxa = 1)
-	starting_atom = /obj/item/weapon/knife/hunting
-	attacked_atom = /obj/item/gem/onyxa
-	tool_usage = list(/obj/item/weapon/knife/hunting = list("starts to work", "start to work"))
-	subtypes_allowed = TRUE
-	category = "Mask"
-	craftdiff = 4
-
 /datum/repeatable_crafting_recipe/crafting/ported/opal_amulet
 	name = "opal amulet"
 	output = /obj/item/clothing/neck/carved/opalamulet
@@ -1670,17 +1531,6 @@
 	subtypes_allowed = TRUE
 	category = "Neck"
 	craftdiff = 2
-
-/datum/repeatable_crafting_recipe/crafting/ported/opal_mask
-	name = "opal mask"
-	output = /obj/item/clothing/face/facemask/steel/ancient/opalmask
-	requirements = list(/obj/item/gem/opal = 1)
-	starting_atom = /obj/item/weapon/knife/hunting
-	attacked_atom = /obj/item/gem/opal
-	tool_usage = list(/obj/item/weapon/knife/hunting = list("starts to work", "start to work"))
-	subtypes_allowed = TRUE
-	category = "Mask"
-	craftdiff = 4
 
 /datum/repeatable_crafting_recipe/crafting/ported/rose_amulet
 	name = "rosestone amulet"
@@ -1693,28 +1543,6 @@
 	category = "Neck"
 	craftdiff = 2
 
-/datum/repeatable_crafting_recipe/crafting/ported/rose_mask
-	name = "rosestone mask"
-	output = /obj/item/clothing/face/facemask/steel/ancient/rosemask
-	requirements = list(/obj/item/carvedgem/rose/rawrose = 1)
-	starting_atom = /obj/item/weapon/knife/hunting
-	attacked_atom = /obj/item/carvedgem/rose/rawrose
-	tool_usage = list(/obj/item/weapon/knife/hunting = list("starts to work", "start to work"))
-	subtypes_allowed = TRUE
-	category = "Mask"
-	craftdiff = 4
-
-/datum/repeatable_crafting_recipe/crafting/ported/shell_mask
-	name = "shell mask"
-	output = /obj/item/clothing/face/facemask/steel/ancient/shellmask
-	requirements = list(/obj/item/carvedgem/shell/rawshell = 1)
-	starting_atom = /obj/item/weapon/knife/hunting
-	attacked_atom = /obj/item/carvedgem/shell/rawshell
-	tool_usage = list(/obj/item/weapon/knife/hunting = list("starts to work", "start to work"))
-	subtypes_allowed = TRUE
-	category = "Mask"
-	craftdiff = 4
-
 /datum/repeatable_crafting_recipe/crafting/ported/turq_amulet
 	name = "cerulite amulet"
 	output = /obj/item/clothing/neck/carved/turqamulet
@@ -1725,17 +1553,6 @@
 	subtypes_allowed = TRUE
 	category = "Neck"
 	craftdiff = 2
-
-/datum/repeatable_crafting_recipe/crafting/ported/turq_mask
-	name = "cerulite mask"
-	output = /obj/item/clothing/face/facemask/steel/ancient/turqmask
-	requirements = list(/obj/item/gem/turq = 1)
-	starting_atom = /obj/item/weapon/knife/hunting
-	attacked_atom = /obj/item/gem/turq
-	tool_usage = list(/obj/item/weapon/knife/hunting = list("starts to work", "start to work"))
-	subtypes_allowed = TRUE
-	category = "Mask"
-	craftdiff = 4
 
 /datum/repeatable_crafting_recipe/leather/ported/apron_blacksmith
 	name = "leather apron"
@@ -1814,14 +1631,6 @@
 	category = "Cloak"
 	craftdiff = 3
 
-/datum/repeatable_crafting_recipe/leather/ported/belt_alt
-	name = "pouched suspenders"
-	output = /obj/item/clothing/cloak/suspenders
-	requirements = list(/obj/item/natural/hide/cured = 1, /obj/item/natural/cloth = 2, /obj/item/storage/belt/pouch = 1)
-	attacked_atom = /obj/item/natural/cloth
-	category = "Cloak"
-	craftdiff = 3
-
 /datum/repeatable_crafting_recipe/leather/ported/container_bandolier
 	name = "bandolier"
 	output = /obj/item/clothing/cloak/bandolier
@@ -1843,13 +1652,6 @@
 	requirements = list(/obj/item/natural/hide/cured = 1, /obj/item/reagent_containers/food/snacks/tallow = 1, /obj/item/natural/fibers = 1)
 	attacked_atom = /obj/item/natural/hide/cured
 	category = "Gloves"
-
-/datum/repeatable_crafting_recipe/leather/ported/footwear_boots_noble
-	name = "noble boots"
-	output = /obj/item/clothing/shoes/boots/nobleboot
-	requirements = list(/obj/item/natural/hide/cured = 3, /obj/item/natural/fur = 1)
-	attacked_atom = /obj/item/natural/hide/cured
-	category = "Shoes"
 
 /datum/repeatable_crafting_recipe/leather/ported/footwear_boots_heavy
 	name = "hardened leather boots"
@@ -1894,8 +1696,16 @@
 /datum/repeatable_crafting_recipe/leather/ported/reinforcement_studded_forester
 	name = "forester's brigandine"
 	output = /obj/item/clothing/armor/leather/studded/warden/upgraded
-	requirements = list(/obj/item/clothing/armor/leather/studded/warden = 1, /obj/item/natural/cured/essence = 1, /obj/item/reagent_containers/food/snacks/fat = 1)
-	attacked_atom = /obj/item/clothing/armor/leather/studded/warden
+	requirements = list(/obj/item/clothing/armor/leather/advanced/forrester = 1, /obj/item/natural/cured/essence = 1, /obj/item/reagent_containers/food/snacks/fat = 1)
+	attacked_atom = /obj/item/clothing/armor/leather/advanced/forrester
+	category = "Armor"
+	craftdiff = 4
+
+/datum/repeatable_crafting_recipe/leather/ported/reinforcement_darksooted_brigandine
+	name = "darksooted brigandine coat"
+	output = /obj/item/clothing/armor/brigandine/pyro
+	requirements = list(/obj/item/clothing/armor/brigandine = 1, /obj/item/natural/hide/cured = 2, /obj/item/fertilizer/ash = 3, /obj/item/reagent_containers/food/snacks/tallow = 1)
+	attacked_atom = /obj/item/clothing/armor/brigandine
 	category = "Armor"
 	craftdiff = 4
 
@@ -1970,7 +1780,7 @@
 	craftdiff = 6
 
 /datum/repeatable_crafting_recipe/leather/ported/unique_otavanleatherpants
-	name = "Amnian leather trousers"
+	name = "Darkholdian leather trousers"
 	output = /obj/item/clothing/pants/heavy_leather_pants/otavan
 	requirements = list(/obj/item/reagent_containers/food/snacks/tallow = 1, /obj/item/natural/fibers = 1, /obj/item/natural/hide/cured = 2, /obj/item/natural/fur = 1)
 	attacked_atom = /obj/item/natural/hide/cured
@@ -1987,7 +1797,7 @@
 
 /datum/repeatable_crafting_recipe/sewing/ported/allwrappings
 	name = "cloth wrappings"
-	output = /obj/item/clothing/wrists/allwrappings
+	output = /obj/item/clothing/wrists/wrappings/common
 	requirements = list(/obj/item/natural/cloth = 2)
 	attacked_atom = /obj/item/natural/cloth
 	category = "Wrists"
@@ -2033,14 +1843,6 @@
 	category = "Cloak"
 	craftdiff = 4
 
-/datum/repeatable_crafting_recipe/sewing/ported/bluedress
-	name = "light blue dress"
-	output = /obj/item/clothing/shirt/dress/blue
-	requirements = list(/obj/item/natural/cloth = 3, /obj/item/natural/fibers = 1)
-	attacked_atom = /obj/item/natural/cloth
-	category = "Shirt"
-	craftdiff = 4
-
 /datum/repeatable_crafting_recipe/sewing/ported/bucklehat
 	name = "folded hat"
 	output = /obj/item/clothing/head/bucklehat
@@ -2080,14 +1882,6 @@
 	attacked_atom = /obj/item/natural/cloth
 	category = "Hat"
 	craftdiff = 4
-
-/datum/repeatable_crafting_recipe/sewing/ported/clothblindfold
-	name = "blindfold"
-	output = /obj/item/clothing/face/blindfold_ap
-	requirements = list(/obj/item/natural/cloth = 2, /obj/item/natural/fibers = 1)
-	attacked_atom = /obj/item/natural/cloth
-	category = "Mask"
-	craftdiff = 1
 
 /datum/repeatable_crafting_recipe/sewing/ported/clothhosen
 	name = "cloth hosen"
@@ -2227,8 +2021,7 @@
 
 /datum/repeatable_crafting_recipe/sewing/ported/grenzelhelm_off
 	name = "take hat off steel sallet"
-	output = /obj/item/clothing/head/grenzelhofthat
-	output_amount = 2
+	output = list(/obj/item/clothing/head/grenzelhofthat, /obj/item/clothing/head/helmet/sallet)
 	requirements = list(/obj/item/clothing/head/helmet/sallet/grenzelhoft = 1)
 	attacked_atom = /obj/item/clothing/head/helmet/sallet/grenzelhoft
 	category = "Hat"
@@ -2244,8 +2037,7 @@
 
 /datum/repeatable_crafting_recipe/sewing/ported/grenzelklapper_off
 	name = "take hat off Sembian bascinet"
-	output = /obj/item/clothing/head/grenzelhofthat
-	output_amount = 2
+	output = list(/obj/item/clothing/head/grenzelhofthat, /obj/item/clothing/head/helmet/bascinet/etruscan)
 	requirements = list(/obj/item/clothing/head/helmet/bascinet/etruscan/grenzelhoft = 1)
 	attacked_atom = /obj/item/clothing/head/helmet/bascinet/etruscan/grenzelhoft
 	category = "Hat"
@@ -2254,15 +2046,14 @@
 /datum/repeatable_crafting_recipe/sewing/ported/grenzelsalletvis
 	name = "Darkholdian hat with visored sallet"
 	output = /obj/item/clothing/head/helmet/sallet/visored/grenzelhoft
-	requirements = list(/obj/item/clothing/head/grenzelhofthat = 1, /obj/item/clothing/head/helmet/sallet/visored = 1)
+	requirements = list(/obj/item/clothing/head/grenzelhofthat = 1, /obj/item/clothing/head/helmet/visored/sallet = 1)
 	attacked_atom = /obj/item/clothing/head/grenzelhofthat
 	category = "Hat"
 	craftdiff = 0
 
 /datum/repeatable_crafting_recipe/sewing/ported/grenzelsalletvis_off
 	name = "take hat off visored sallet"
-	output = /obj/item/clothing/head/grenzelhofthat
-	output_amount = 2
+	output = list(/obj/item/clothing/head/grenzelhofthat, /obj/item/clothing/head/helmet/visored/sallet)
 	requirements = list(/obj/item/clothing/head/helmet/sallet/visored/grenzelhoft = 1)
 	attacked_atom = /obj/item/clothing/head/helmet/sallet/visored/grenzelhoft
 	category = "Hat"
@@ -2324,14 +2115,6 @@
 	category = "Hat"
 	craftdiff = 4
 
-/datum/repeatable_crafting_recipe/sewing/ported/jupon
-	name = "jupon"
-	output = /obj/item/clothing/cloak/stabard/surcoat
-	requirements = list(/obj/item/natural/cloth = 3, /obj/item/natural/fibers = 1)
-	attacked_atom = /obj/item/natural/cloth
-	category = "Cloak"
-	craftdiff = 4
-
 /datum/repeatable_crafting_recipe/sewing/ported/jupon_short
 	name = "short jupon"
 	output = /obj/item/clothing/cloak/stabard/surcoat/short
@@ -2339,14 +2122,6 @@
 	attacked_atom = /obj/item/natural/cloth
 	category = "Cloak"
 	craftdiff = 4
-
-/datum/repeatable_crafting_recipe/sewing/ported/keffiyeh
-	name = "keffiyeh"
-	output = /obj/item/clothing/head/roguehood/shalal
-	requirements = list(/obj/item/natural/cloth = 2, /obj/item/natural/fibers = 1)
-	attacked_atom = /obj/item/natural/cloth
-	category = "Hat"
-	craftdiff = 3
 
 /datum/repeatable_crafting_recipe/sewing/ported/larmingjacket
 	name = "light arming jacket"
@@ -2358,7 +2133,7 @@
 
 /datum/repeatable_crafting_recipe/sewing/ported/leopardrobe
 	name = "leopard robe"
-	output = /obj/item/clothing/shirt/robe/leopard
+	output = /obj/item/clothing/shirt/leo_robe
 	requirements = list(/obj/item/natural/cloth = 3, /obj/item/natural/fibers = 2)
 	attacked_atom = /obj/item/natural/cloth
 	category = "Shirt"
@@ -2390,7 +2165,7 @@
 
 /datum/repeatable_crafting_recipe/sewing/ported/lunarrobe
 	name = "moonlit robe"
-	output = /obj/item/clothing/shirt/robe/lunar
+	output = /obj/item/clothing/shirt/robe/selune
 	requirements = list(/obj/item/natural/cloth = 2, /obj/item/natural/fibers = 2, /obj/item/natural/silk = 1)
 	attacked_atom = /obj/item/natural/cloth
 	category = "Shirt"
@@ -2422,9 +2197,9 @@
 
 /datum/repeatable_crafting_recipe/sewing/ported/necramask
 	name = "death mask, reassembled"
-	output = /obj/item/clothing/head/necramask
-	requirements = list(/obj/item/clothing/head/necrahood = 1, /obj/item/alch/bone = 1)
-	attacked_atom = /obj/item/clothing/head/necrahood
+	output = /obj/item/clothing/head/padded/deathface
+	requirements = list(/obj/item/clothing/head/padded/deathshroud = 1, /obj/item/alch/bone = 1)
+	attacked_atom = /obj/item/clothing/head/padded/deathshroud
 	category = "Hat"
 	craftdiff = 0
 
@@ -2460,14 +2235,6 @@
 	category = "Pants"
 	craftdiff = 3
 
-/datum/repeatable_crafting_recipe/sewing/ported/paddedcoif
-	name = "padded coif"
-	output = /obj/item/clothing/neck/coif/padded
-	requirements = list(/obj/item/natural/cloth = 2, /obj/item/natural/fibers = 1)
-	attacked_atom = /obj/item/natural/cloth
-	category = "Neck"
-	craftdiff = 1
-
 /datum/repeatable_crafting_recipe/sewing/ported/paddedmask
 	name = "padded mask"
 	output = /obj/item/clothing/face/facemask/padded
@@ -2502,7 +2269,7 @@
 
 /datum/repeatable_crafting_recipe/sewing/ported/psydonhoodinq
 	name = "hood, Aonic orthodoxist"
-	output = /obj/item/clothing/head/roguehood/psydon_ap
+	output = /obj/item/clothing/head/roguehood/psydon
 	requirements = list(/obj/item/natural/cloth = 2, /obj/item/natural/fibers = 1)
 	attacked_atom = /obj/item/natural/cloth
 	category = "Hat"
@@ -2510,7 +2277,7 @@
 
 /datum/repeatable_crafting_recipe/sewing/ported/psydoninq
 	name = "tabard, Aonic orthodoxist"
-	output = /obj/item/clothing/cloak/tabard/psydontabard
+	output = /obj/item/clothing/cloak/psydontabard
 	requirements = list(/obj/item/natural/cloth = 3, /obj/item/natural/fibers = 1)
 	attacked_atom = /obj/item/natural/cloth
 	category = "Cloak"
@@ -2637,7 +2404,7 @@
 	craftdiff = 3
 
 /datum/repeatable_crafting_recipe/sewing/ported/surcoatgolduni
-	name = "surcoat of the golden order, undivided"
+	name = "surcoat of the golden order, pantheon"
 	output = /obj/item/clothing/cloak/stabard/crusader/undivided
 	requirements = list(/obj/item/natural/cloth = 3, /obj/item/natural/fibers = 1)
 	attacked_atom = /obj/item/natural/cloth
@@ -2653,7 +2420,7 @@
 	craftdiff = 3
 
 /datum/repeatable_crafting_recipe/sewing/ported/surcoatsilveruni
-	name = "surcoat of the silver order, undivided"
+	name = "surcoat of the silver order, pantheon"
 	output = /obj/item/clothing/cloak/stabard/crusader/t/undivided
 	requirements = list(/obj/item/natural/cloth = 3, /obj/item/natural/fibers = 1)
 	attacked_atom = /obj/item/natural/cloth
@@ -2675,14 +2442,6 @@
 	attacked_atom = /obj/item/natural/cloth
 	category = "Hat"
 	craftdiff = 5
-
-/datum/repeatable_crafting_recipe/sewing/ported/tailor_grenzelpants
-	name = "Darkholdian paumpers"
-	output = /obj/item/clothing/pants/heavy_leather_pants/grenzelpants
-	requirements = list(/obj/item/natural/cloth = 4, /obj/item/natural/fibers = 2, /obj/item/natural/hide/cured = 1)
-	attacked_atom = /obj/item/natural/cloth
-	category = "Pants"
-	craftdiff = 4
 
 /datum/repeatable_crafting_recipe/sewing/ported/tailor_grenzelshirt
 	name = "Darkholdian hip-shirt"
@@ -2717,7 +2476,7 @@
 	craftdiff = 4
 
 /datum/repeatable_crafting_recipe/sewing/ported/tailor_otavangambeson
-	name = "Amnian gambeson"
+	name = "Darkholdian gambeson"
 	output = /obj/item/clothing/armor/gambeson/heavy/otavan_ap
 	requirements = list(/obj/item/natural/cloth = 6, /obj/item/natural/fibers = 5)
 	attacked_atom = /obj/item/natural/cloth
@@ -2765,15 +2524,15 @@
 	craftdiff = 3
 
 /datum/repeatable_crafting_recipe/sewing/ported/undividedclericcloak
-	name = "cloak, undivided devotee"
-	output = /obj/item/clothing/cloak/undividedcleric
+	name = "cloak, pantheon devotee"
+	output = /obj/item/clothing/cloak/pantheon
 	requirements = list(/obj/item/natural/cloth = 3, /obj/item/natural/fibers = 1)
 	attacked_atom = /obj/item/natural/cloth
 	category = "Cloak"
 	craftdiff = 3
 
 /datum/repeatable_crafting_recipe/sewing/ported/undividedclerictabard
-	name = "tabard, undivided devotee"
+	name = "tabard, pantheon devotee"
 	output = /obj/item/clothing/cloak/templar/undividedcleric
 	requirements = list(/obj/item/natural/cloth = 3, /obj/item/natural/fibers = 1)
 	attacked_atom = /obj/item/natural/cloth
@@ -2788,14 +2547,6 @@
 	category = "Shirt"
 	craftdiff = 3
 
-/datum/repeatable_crafting_recipe/sewing/ported/witchhat
-	name = "witch hat"
-	output = /obj/item/clothing/head/witchhat
-	requirements = list(/obj/item/natural/cloth = 2, /obj/item/natural/fibers = 1)
-	attacked_atom = /obj/item/natural/cloth
-	category = "Hat"
-	craftdiff = 4
-
 /datum/repeatable_crafting_recipe/sewing/ported/woolencollar
 	name = "wool collar"
 	output = /obj/item/clothing/neck/collar/woolen
@@ -2803,14 +2554,6 @@
 	attacked_atom = /obj/item/natural/cloth
 	category = "Neck"
 	craftdiff = 0
-
-/datum/repeatable_crafting_recipe/sewing/ported/workervest
-	name = "striped tunic"
-	output = /obj/item/clothing/armor/workervest
-	requirements = list(/obj/item/natural/cloth = 2, /obj/item/natural/fibers = 2)
-	attacked_atom = /obj/item/natural/cloth
-	category = "Armor"
-	craftdiff = 1
 
 /datum/repeatable_crafting_recipe/survival/ported/autumnwoadarmor
 	name = "autumnwoad elven plate, imbuement"
@@ -2831,16 +2574,6 @@
 	subtypes_allowed = TRUE
 	category = "Hat"
 	craftdiff = 1
-
-/datum/repeatable_crafting_recipe/survival/ported/collar
-	name = "collar"
-	output = /obj/item/clothing/neck/collar
-	requirements = list(/obj/item/natural/hide/cured = 1)
-	starting_atom = /obj/item/natural/hide/cured
-	attacked_atom = /obj/item/natural/hide/cured
-	subtypes_allowed = TRUE
-	category = "Neck"
-	craftdiff = 0
 
 /datum/repeatable_crafting_recipe/survival/ported/decoratedmailledhauberk
 	name = "layer a decorated cuirass atop hauberk"
@@ -3059,7 +2792,7 @@
 	category = "Neck"
 
 /datum/repeatable_crafting_recipe/survival/ported/woodtencross
-	name = "wooden amulet of Ten"
+	name = "wooden amulet of the pantheon"
 	output = /obj/item/clothing/neck/psycross/undivided/wood
 	requirements = list(/obj/item/natural/fibers = 2, /obj/item/grown/log/tree/stick = 2)
 	starting_atom = /obj/item/natural/fibers
@@ -3093,26 +2826,10 @@
 	category = "Hat"
 	craftdiff = 3
 
-/datum/repeatable_crafting_recipe/sewing/weaving/ported/eorahood
-	name = "Sunite hood"
-	output = /obj/item/clothing/head/roguehood/eorahood
-	requirements = list(/obj/item/natural/cloth = 2, /obj/item/natural/silk = 1)
-	attacked_atom = /obj/machinery/loom
-	category = "Hat"
-	craftdiff = 3
-
 /datum/repeatable_crafting_recipe/sewing/weaving/ported/eoramask
 	name = "Sune mask"
 	output = /obj/item/clothing/head/eoramask
 	requirements = list(/obj/item/ingot/silver = 1, /obj/item/natural/silk = 4)
-	attacked_atom = /obj/machinery/loom
-	category = "Hat"
-	craftdiff = 3
-
-/datum/repeatable_crafting_recipe/sewing/weaving/ported/necrahood
-	name = "Jergal hood"
-	output = /obj/item/clothing/head/necrahood
-	requirements = list(/obj/item/natural/cloth = 2, /obj/item/natural/silk = 1)
 	attacked_atom = /obj/machinery/loom
 	category = "Hat"
 	craftdiff = 3
@@ -3158,7 +2875,7 @@
 	craftdiff = 4
 
 /datum/repeatable_crafting_recipe/sewing/weaving/ported/undividedclerichood
-	name = "undivided devotee hood"
+	name = "pantheon devotee hood"
 	output = /obj/item/clothing/head/roguehood/undividedcleric
 	requirements = list(/obj/item/natural/cloth = 2, /obj/item/natural/silk = 1)
 	attacked_atom = /obj/machinery/loom
@@ -3166,7 +2883,7 @@
 	craftdiff = 3
 
 /datum/repeatable_crafting_recipe/sewing/weaving/ported/undividedclericrobe
-	name = "undivided devotee robes"
+	name = "pantheon devotee robes"
 	output = /obj/item/clothing/shirt/robe/undividedcleric
 	requirements = list(/obj/item/natural/cloth = 3, /obj/item/natural/silk = 1)
 	attacked_atom = /obj/machinery/loom
@@ -3174,7 +2891,7 @@
 	craftdiff = 3
 
 /datum/repeatable_crafting_recipe/sewing/weaving/ported/undividedhood
-	name = "undivided hood"
+	name = "pantheon hood"
 	output = /obj/item/clothing/head/roguehood/undivided
 	requirements = list(/obj/item/natural/cloth = 2, /obj/item/natural/silk = 1)
 	attacked_atom = /obj/machinery/loom
@@ -3182,9 +2899,19 @@
 	craftdiff = 4
 
 /datum/repeatable_crafting_recipe/sewing/weaving/ported/undividedrobe
-	name = "undivided robes"
+	name = "pantheon robes"
 	output = /obj/item/clothing/shirt/robe/undivided
 	requirements = list(/obj/item/natural/cloth = 3, /obj/item/natural/silk = 1)
 	attacked_atom = /obj/machinery/loom
 	category = "Shirt"
 	craftdiff = 4
+
+//not really ported but the besilked thing is ported i think idk
+/datum/repeatable_crafting_recipe/sewing/weaving/besilked_haubergeon
+	name = "besilked haubergeon"
+	output = /obj/item/clothing/armor/chainmail/besilked
+	requirements = list(/obj/item/clothing/armor/chainmail = 1, /obj/item/natural/cloth = 1, /obj/item/natural/silk = 2)
+	attacked_atom = /obj/machinery/loom
+	category = "Armor"
+	craftdiff = 4
+	subtypes_allowed = FALSE // only the steel haubergeon, not iron mail, hauberks or bikinis

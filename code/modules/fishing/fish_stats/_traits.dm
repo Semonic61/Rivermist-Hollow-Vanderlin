@@ -65,14 +65,6 @@ GLOBAL_LIST_INIT(spontaneous_fish_traits, populate_spontaneous_fish_traits())
 	if(length(reagents_to_add))
 		RegisterSignal(fish, COMSIG_GENERATE_REAGENTS_TO_ADD, PROC_REF(add_reagents))
 
-/// Proc used by both the predator and necrophage traits.
-/datum/fish_trait/proc/eat_fish(obj/item/reagent_containers/food/snacks/fish/predator, obj/item/reagent_containers/food/snacks/fish/prey)
-	var/message = prey.status == FISH_DEAD ? "[predator] eats [prey]'s carcass." : "[predator] hunts down and eats [prey]."
-	predator.loc.visible_message(span_warning(message))
-	SEND_SIGNAL(prey, COMSIG_FISH_EATEN_BY_OTHER_FISH, predator)
-	qdel(prey)
-	predator.sate_hunger()
-
 
 /**
  * Signal sent when we need to generate an abstract holder containing
@@ -164,7 +156,7 @@ GLOBAL_LIST_INIT(spontaneous_fish_traits, populate_spontaneous_fish_traits())
 	var/turf/turf = get_turf(source)
 	var/light_amount = turf.get_lumcount()
 	if(light_amount > SHADOW_SPECIES_LIGHT_THRESHOLD)
-		source.damage_fish(0.5 * seconds_per_tick)
+		source.damage_fish(0.25 * seconds_per_tick) // half integrity in about 100 seconds kills the fish
 
 /datum/fish_trait/heavy
 	name = "Demersal"
@@ -219,7 +211,7 @@ GLOBAL_LIST_INIT(spontaneous_fish_traits, populate_spontaneous_fish_traits())
 
 /datum/fish_trait/predator
 	name = "Predator"
-	catalog_description = "It's a predatory fish. It'll hunt down and eat live fishes of smaller size when hungry."
+	catalog_description = "It's a predatory fish. It bites more readily at fish bait and may bite a hand that pets it."
 	incompatible_traits = list(/datum/fish_trait/vegan)
 
 /datum/fish_trait/predator/catch_weight_mod(obj/item/fishingrod/rod, mob/fisherman, atom/location, obj/item/reagent_containers/food/snacks/fish/fish_type)
@@ -227,25 +219,9 @@ GLOBAL_LIST_INIT(spontaneous_fish_traits, populate_spontaneous_fish_traits())
 	if(isfish(rod.baited))
 		.[MULTIPLICATIVE_FISHING_MOD] *= 2
 
-/datum/fish_trait/predator/apply_to_fish(obj/item/reagent_containers/food/snacks/fish/fish)
-	. = ..()
-	RegisterSignal(fish, COMSIG_FISH_LIFE, PROC_REF(eat_fishes))
-
-/datum/fish_trait/predator/proc/eat_fishes(obj/item/reagent_containers/food/snacks/fish/source, seconds_per_tick)
-	SIGNAL_HANDLER
-	if(source.get_hunger() > 0.75 || !source.loc)
-		return
-	for(var/obj/item/reagent_containers/food/snacks/fish/victim as anything in source.get_aquarium_fishes(TRUE, source))
-		if(victim.size < source.size * 0.7) // It's a big fish eat small fish world
-			continue
-		if(victim.status != FISH_ALIVE || victim == source || HAS_TRAIT(victim, TRAIT_YUCKY_FISH) || SPT_PROB(80, seconds_per_tick))
-			continue
-		eat_fish(source, victim)
-		return
-
 /datum/fish_trait/yucky
 	name = "Yucky"
-	catalog_description = "This fish tastes so repulsive, other fishes won't try to eat it."
+	catalog_description = "This fish tastes repulsive."
 	reagents_to_add = list(/datum/reagent/yuck = 1.2)
 
 /datum/fish_trait/yucky/apply_to_fish(obj/item/reagent_containers/food/snacks/fish/fish)
@@ -338,7 +314,7 @@ GLOBAL_LIST_INIT(spontaneous_fish_traits, populate_spontaneous_fish_traits())
 		return
 	var/turf/turf = get_turf(source)
 	if(turf.can_see_sky()) // Shallow water = damage
-		source.damage_fish(1 * seconds_per_tick)
+		source.damage_fish(0.5 * seconds_per_tick) // half integrity in about 50 seconds kills the fish
 
 /datum/fish_trait/venomous
 	name = "Venomous"

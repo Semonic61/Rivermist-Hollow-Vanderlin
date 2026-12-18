@@ -39,6 +39,7 @@
 
 	if(QDELETED(entered))
 		return
+
 	if(HAS_TRAIT(entered, TRAIT_IMMERSED))
 		apply_water(entered)
 	if(entered in wet_contents)

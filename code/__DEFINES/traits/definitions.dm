@@ -421,7 +421,7 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_EVENT_HUNTER "Falling Star Hunter"
 /// Species changes are disguise shifts, not growth — suppresses species_stat_pick() on gain
 #define TRAIT_IDENTITY_SHIFTING "Identity Shifting"
-/// Multiplies horny-knockout thresholds by SUCCUBUS_HORNY_KO_MULT (heroic to tire out, not immune)
+/// Multiplies horny-knockout thresholds by SUCCUBUS_HORNY_KO_MULT, and blocks orgasm strain, running dry, edging aches and the lust effects of emberwine and aphrodisiac
 #define TRAIT_LUSTFUL_STAMINA "Lustful Stamina"
 /// Doesn't consume stamina
 #define TRAIT_NOSTAMINA	"Indefatigable"
@@ -471,6 +471,7 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_RECOGNIZE_ADDICTS	"Addict Recognition"
 #define TRAIT_NOENERGY "Boundless Energy" //Specifically, You don't lose fatigue, but you do continue losing stamina.
 #define TRAIT_KEENEARS "Keen Ears"
+#define TRAIT_SENSITIVE_EARS "Sensitive Ears"
 #define TRAIT_POISON_RESILIENCE "Poison Resilience"
 #define TRAIT_SEED_FINDER "Seed Finder"
 /// Cannot count coins
@@ -595,6 +596,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_NOEMBED "noembed"
 /// Can't be teleported
 #define TRAIT_NO_TELEPORT "no-teleport" //you just can't
+/// Held from afar by a telekinetic grab, so no second grab can take it.
+#define TRAIT_TELEKINESIS_CONTROLLED "telekinesis_controlled"
 #define TRAIT_NEEDS_QUENCH "Needs Quenching"
 /// Properly wielded two handed item
 #define TRAIT_WIELDED "wielded"
@@ -663,6 +666,7 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_DARKLING 			"Darkling"
 #define TRAIT_WILDMAGIC 		"Wildmagic"
 #define TRAIT_DRUNKMASTER 		"Drunkmaster"
+/// Severs the body's rune bond and makes defeat and revival use lethal rules.
 #define TRAIT_RUNE_SEVERED		"runesevered"
 #define TRAIT_FREEZEHUNGER 		"Freeze Hunger"
 #define TRAIT_EGG_LAYER "vaginal_egg_layer"

@@ -1,0 +1,236 @@
+@use 'admin_palette' as pal;
+
+// Status Effects panel. Same Vanderlin house palette as the other admin windows.
+
+.StatusPanel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: pal.$text;
+
+  &__top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    background: pal.$panel;
+    border: 1px solid pal.$border;
+    box-shadow: inset 0 0 0 1px #141211;
+    flex-shrink: 0;
+  }
+
+  &__topIcon {
+    color: pal.$head;
+  }
+
+  &__target {
+    min-width: 0;
+    line-height: 1.2;
+  }
+
+  &__label {
+    color: pal.$dim;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  &__targetName {
+    color: pal.$head;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__spacer {
+    flex: 1 1 auto;
+  }
+
+  &__notice {
+    flex-shrink: 0;
+    margin-top: 4px;
+    padding: 5px 8px;
+    border: 1px solid pal.$border;
+    background: pal.$panel-dark;
+
+    &--bad {
+      border-color: pal.$bad;
+      color: #f0c4b6;
+      background: #3a1f1a;
+    }
+
+    &--good {
+      border-color: #6a8a35;
+      color: #d7e6a8;
+      background: #232a17;
+    }
+  }
+
+  &__main {
+    display: flex;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: 6px;
+  }
+
+  &__column {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    padding: 6px;
+    background: pal.$panel;
+    border: 1px solid pal.$border;
+
+    &--wide {
+      flex-grow: 1.2;
+    }
+  }
+
+  &__head {
+    color: pal.$head;
+    font-weight: bold;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+  }
+
+  &__bar {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  &__search {
+    flex: 1 1 auto;
+  }
+
+  &__secondsInput {
+    width: 80px;
+    flex-shrink: 0;
+
+    &--bad {
+      border-color: pal.$bad;
+    }
+  }
+
+  &__hint {
+    color: pal.$dim;
+    font-size: 11px;
+    margin: 4px 0;
+    flex-shrink: 0;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+  }
+
+  &__found {
+    margin-left: auto;
+    color: pal.$dim;
+    font-size: 11px;
+  }
+
+  &__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    background: pal.$panel-dark;
+    border: 1px solid pal.$border;
+
+    @include pal.thin-scroll;
+  }
+
+  &__empty {
+    padding: 10px;
+    color: pal.$dim;
+    text-align: center;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-bottom: 1px solid #2f2a25;
+
+    &:hover {
+      background: pal.$hover;
+    }
+  }
+
+  &__rowMain {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__name {
+    color: pal.$gold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__hidden {
+    color: pal.$dim;
+    font-size: 11px;
+  }
+
+  &__path {
+    color: pal.$dim;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__kind {
+    &--buff {
+      color: pal.$good;
+    }
+
+    &--debuff {
+      color: pal.$bad;
+    }
+
+    &--incapacitating {
+      color: #8fa6c9;
+    }
+
+    &--other {
+      color: pal.$dim;
+    }
+  }
+
+  &__time {
+    flex-shrink: 0;
+    min-width: 54px;
+    text-align: right;
+    font-family: monospace;
+    color: pal.$head;
+
+    &--endless {
+      color: pal.$dim;
+    }
+
+    &--default {
+      color: pal.$dim;
+      font-size: 11px;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    flex-shrink: 0;
+  }
+}

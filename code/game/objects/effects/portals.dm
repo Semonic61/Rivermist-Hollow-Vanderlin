@@ -54,6 +54,9 @@
 		return ..()
 	if(isobserver(AM))
 		return ..()
+	// Companions landing with a traveller are not sent back.
+	if(AM.currently_z_moving)
+		return ..()
 	if(linked && (get_turf(oldloc) == get_turf(linked)))
 		return ..()
 	if(!teleport(AM))
@@ -122,12 +125,27 @@
 		no_effect = TRUE
 	else
 		last_effect = world.time
-	if(do_teleport(M, real_target, innate_accuracy_penalty, no_effects = no_effect, channel = teleport_channel))
+	var/teleported
+	if(isliving(M))
+		var/mob/living/traveller = M
+		teleported = traveller.pass_with_company(
+			CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(do_teleport), M, real_target, innate_accuracy_penalty, TRUE, null, null, null, null, no_effect, teleport_channel),
+			CALLBACK(src, PROC_REF(can_bring_through), force),
+		)
+	else
+		teleported = do_teleport(M, real_target, innate_accuracy_penalty, no_effects = no_effect, channel = teleport_channel)
+	if(teleported)
 		if(istype(M, /obj/projectile))
 			var/obj/projectile/P = M
 			P.ignore_source_check = TRUE
 		return TRUE
 	return FALSE
+
+/// Whether a traveller's companion may be brought through with them.
+/obj/effect/portal/proc/can_bring_through(force, atom/movable/companion)
+	if(HAS_TRAIT(companion, TRAIT_NO_TELEPORT))
+		return FALSE
+	return force || allow_anchored || !companion.anchored
 
 /obj/effect/portal/proc/get_link_target_turf()
 	var/turf/real_target

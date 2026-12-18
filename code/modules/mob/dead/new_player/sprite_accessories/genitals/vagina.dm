@@ -14,7 +14,7 @@
 		if(organ.visible_through_clothes == DRAW_ABOVE)
 			draw_above_clothes = TRUE
 		return TRUE
-	return is_human_part_visible(owner, HIDEJUMPSUIT|HIDEUNDIESBOT)
+	return is_human_part_visible(owner, HIDEJUMPSUIT|HIDEUNDIESBOT|HIDECROTCH)
 
 /// A gaping vagina draws the gaping state when the sheet has it; layered states carry the layer suffix.
 /datum/sprite_accessory/genitals/vagina/get_icon_state(obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)

@@ -58,7 +58,7 @@
 
 
 /datum/brewing_recipe/wine/tiefling_wine
-	name = "Tiefling Blood Wine"
+	name = "Young Infernal Bloodwine"
 	reagent_to_brew = /datum/reagent/consumable/ethanol/tiefling
 	needed_reagents = list(/datum/reagent/water = 100, /datum/reagent/blood/tiefling = 60)
 	needed_items = list(/obj/item/reagent_containers/food/snacks/sugar = 1)

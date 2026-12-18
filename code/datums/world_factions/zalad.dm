@@ -59,6 +59,7 @@
 		/datum/supply_pack/tools/poor_sewingkit,
 		/datum/supply_pack/tools/sewingkit,
 		/datum/supply_pack/tools/scroll,
+		/datum/supply_pack/tools/artifact_identify_scroll,
 		/datum/supply_pack/tools/parchment,
 		/datum/supply_pack/tools/sleepingbag,
 		/datum/supply_pack/tools/keyrings,
@@ -173,6 +174,8 @@
 		/datum/supply_pack/seeds/strawberry,
 		// Luxury goods
 		/datum/supply_pack/luxury/chess,
+		/datum/supply_pack/luxury/card_boosters, //RMH EDITED - card games
+		/datum/supply_pack/luxury/playing_cards, //RMH EDITED - card games
 		/datum/supply_pack/narcotics/perfume/random,
 		/datum/supply_pack/narcotics/perfume/lavender,
 		/datum/supply_pack/narcotics/perfume/cherry,

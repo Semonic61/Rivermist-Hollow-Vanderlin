@@ -1,5 +1,26 @@
 #define FACELESS_ONE_JOB_TITLE "Faceless One"
 #define OUTLAW_DECREE_COOLDOWN (5 MINUTES)
+/// Letters of flavour text a wanted poster card shows before cutting off.
+#define WANTED_POSTER_DESC_LIMIT 300
+
+/// TRUE when this outlaw's mob breeding preference lets posters and decrees offer breeding.
+/proc/outlaw_may_be_bred(mob/living/outlaw)
+	if(!istype(outlaw))
+		return FALSE
+	return !!outlaw.get_erp_pref(/datum/erp_preference/boolean/allow_mob_breeding)
+
+/// The terms printed on this outlaw's wanted poster card.
+/proc/outlaw_wanted_terms(mob/living/outlaw)
+	return outlaw_may_be_bred(outlaw) ? "BRED AND ALIVE" : "ALIVE ONLY"
+
+/// The outlaw's flavour text cut to the poster limit by letters, escaped for HTML.
+/proc/wanted_poster_description(mob/living/carbon/human/outlaw)
+	if(!istype(outlaw) || !outlaw.flavortext)
+		return null
+	var/text = "[outlaw.flavortext]"
+	if(length_char(text) > WANTED_POSTER_DESC_LIMIT)
+		text = copytext_char(text, 1, WANTED_POSTER_DESC_LIMIT + 1) + "..."
+	return replacetext(html_encode(text), "\n", " ")
 
 /proc/grant_outlaw_decree(mob/living/carbon/human/recipient)
 	if(!istype(recipient))
@@ -36,12 +57,13 @@
 
 	to_chat(feedback_source, span_warning(failure_text))
 
-/proc/announce_outlaw_status_change(mob/living/carbon/human/authority, target_name, should_declare)
+/proc/announce_outlaw_status_change(mob/living/carbon/human/authority, target_name, should_declare, mob/living/target)
 	if(!istype(authority))
 		return
 
 	if(should_declare)
-		priority_announce("[target_name] has been declared an outlaw and must be captured or bred.", "[authority.real_name], The [authority.get_role_title()] Decrees", 'sound/misc/alert.ogg', "Captain")
+		var/terms = outlaw_may_be_bred(target) ? "captured or bred" : "captured alive"
+		priority_announce("[target_name] has been declared an outlaw and must be [terms].", "[authority.real_name], The [authority.get_role_title()] Decrees", 'sound/misc/alert.ogg', "Captain")
 		return
 
 	priority_announce("[target_name] is no longer an outlaw in Rivermist Hollow lands.", "[authority.real_name], The [authority.get_role_title()] Decrees", 'sound/misc/alert.ogg', "Captain")
@@ -68,7 +90,7 @@
 		return FALSE
 
 	GLOB.outlawed_players |= target_name
-	announce_outlaw_status_change(authority, target_name, TRUE)
+	announce_outlaw_status_change(authority, target_name, TRUE, outlaw_target)
 	return TRUE
 
 /proc/pardon_outlaw_by_name(mob/living/carbon/human/authority, target_name, atom/feedback_source = authority)
@@ -183,4 +205,5 @@
 	return TRUE
 
 #undef OUTLAW_DECREE_COOLDOWN
+#undef WANTED_POSTER_DESC_LIMIT
 #undef FACELESS_ONE_JOB_TITLE

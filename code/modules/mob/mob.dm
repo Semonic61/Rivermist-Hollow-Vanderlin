@@ -44,6 +44,10 @@ GLOBAL_VAR_INIT(mobids, 1)
 		qdel(cc)
 	client_colours = null
 	ghostize(drawskip=TRUE)
+	// Minds outlive their bodies in SSticker.minds; a mind left pointing here keeps us from collecting.
+	if(mind?.current == src)
+		mind.UnregisterSignal(src, COMSIG_MOB_DEATH)
+		mind.current = null
 	..()
 	return QDEL_HINT_HARDDEL
 
@@ -862,10 +866,13 @@ GLOBAL_VAR_INIT(mobids, 1)
 	if(href_list["item"] && usr.can_perform_action(src, FORBID_TELEKINESIS_REACH))
 		var/slot = text2num(href_list["item"])
 		var/hand_index = text2num(href_list["hand_index"])
+		var/ring_index = text2num(href_list["ring_index"])
 		var/obj/item/what
 		if(hand_index)
 			what = get_item_for_held_index(hand_index)
 			slot = list(slot,hand_index)
+		else if(ring_index && slot == ITEM_SLOT_RING)
+			what = get_ring(ring_index)
 		else
 			what = get_item_by_slot(slot)
 		if(what)
@@ -1252,9 +1259,10 @@ GLOBAL_VAR_INIT(mobids, 1)
  * Calling this proc without an oldname will only update the mob and skip updating the pda, id and records ~Carn
  */
 /mob/proc/fully_replace_character_name(oldname, newname)
-	log_message("[src] name changed from [oldname] to [newname]", LOG_OWNERSHIP)
-	if(!newname)
+	// Names are printed unescaped all over chat, examine and admin logs.
+	if(!istext(newname) || !length(newname) || findtext(newname, "<") || findtext(newname, ">"))
 		return FALSE
+	log_message("[src] name changed from [oldname] to [newname]", LOG_OWNERSHIP)
 
 	log_played_names(ckey,newname)
 
@@ -1411,6 +1419,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 	VV_DROPDOWN_OPTION(VV_HK_GIB, "Gib")
 	VV_DROPDOWN_OPTION(VV_HK_GIVE_SPELL, "Give Spell")
 	VV_DROPDOWN_OPTION(VV_HK_REMOVE_SPELL, "Remove Spell")
+	VV_DROPDOWN_OPTION(VV_HK_STATUS_EFFECTS, "Status Effects")
 	VV_DROPDOWN_OPTION(VV_HK_GODMODE, "Toggle Godmode")
 	VV_DROPDOWN_OPTION(VV_HK_DROP_ALL, "Drop Everything")
 	VV_DROPDOWN_OPTION(VV_HK_REGEN_ICONS, "Regenerate Icons")
@@ -1441,6 +1450,10 @@ GLOBAL_VAR_INIT(mobids, 1)
 		if(!check_rights(NONE))
 			return
 		usr.client.remove_spell(src)
+	if(href_list[VV_HK_STATUS_EFFECTS])
+		if(!check_rights(R_FUN))
+			return
+		usr.client.open_status_effect_panel(src)
 	if(href_list[VV_HK_GIB])
 		if(!check_rights(R_FUN))
 			return

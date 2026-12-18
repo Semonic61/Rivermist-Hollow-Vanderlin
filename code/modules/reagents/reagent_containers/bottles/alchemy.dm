@@ -102,6 +102,9 @@
 	return ..()
 
 /obj/item/reagent_containers/glass/bottle/vial/genderpot
+	name = "Gender Potion"
+	desc = "A small vial of bright pink potion that smells of flower nectar. The label shows two linked rings and reads: one dose turns a man into a woman or a woman into a man, body and all. Another dose turns them back."
+	fancy = TRUE
 	list_reagents = list(/datum/reagent/medicine/gender_potion = 5)
 
 /obj/item/reagent_containers/glass/bottle/vial/hairgrowthpot

@@ -51,6 +51,9 @@
 	///A weak reference to the user who triggered this callback
 	var/datum/weakref/user
 
+// An edited object or delegate would run any proc, shelleo included, outside admin checks.
+GENERAL_PROTECT_DATUM(/datum/callback)
+
 /**
  * Create a new callback datum
  *
@@ -89,7 +92,7 @@
  * Calls the registered proc on the registered object, if the user ref
  * can be resolved it also inclues that as an arg
  *
- * If the datum being called on is varedited, the call is wrapped via WrapAdminProcCall
+ * If the datum being called on is varedited, or this runs inside an admin proccall, the call is wrapped via WrapAdminProcCall
  */
 /datum/callback/proc/Invoke(...)
 	if(!usr)
@@ -115,7 +118,7 @@
 			calling_arguments = calling_arguments + args //not += so that it creates a new list so the arguments list stays clean
 		else
 			calling_arguments = args
-	if(datum_flags & DF_VAR_EDITED)
+	if((datum_flags & DF_VAR_EDITED) || (GLOB.AdminProcCallCount && IsAdminAdvancedProcCall()))
 		return WrapAdminProcCall(object, delegate, calling_arguments)
 	if(object == GLOBAL_PROC)
 		return call(delegate)(arglist(calling_arguments))
@@ -127,7 +130,7 @@
  * Calls the registered proc on the registered object, if the user ref
  * can be resolved it also inclues that as an arg
  *
- * If the datum being called on is varedited, the call is wrapped via WrapAdminProcCall
+ * If the datum being called on is varedited, or this runs inside an admin proccall, the call is wrapped via WrapAdminProcCall
  */
 /datum/callback/proc/InvokeAsync(...)
 	set waitfor = FALSE
@@ -150,7 +153,7 @@
 			calling_arguments = calling_arguments + args //not += so that it creates a new list so the arguments list stays clean
 		else
 			calling_arguments = args
-	if(datum_flags & DF_VAR_EDITED)
+	if((datum_flags & DF_VAR_EDITED) || (GLOB.AdminProcCallCount && IsAdminAdvancedProcCall()))
 		return WrapAdminProcCall(object, delegate, calling_arguments)
 	if (object == GLOBAL_PROC)
 		return call(delegate)(arglist(calling_arguments))

@@ -115,22 +115,3 @@
 	sleeved = 'modular_azurepeak/icons/clothing/special/onmob/rosewood.dmi'
 	icon_state = "rosashoes2"
 	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/shoes/sandals/toga
-	sewrepair = /datum/attribute/skill/misc/sewing/mending
-	name = "classical sandals"
-	desc = "A fancy pair of sandals delicately woven in a style that hark back to bygone yils of antiquity."
-	icon = 'modular_azurepeak/icons/clothing/feet.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/feet.dmi'
-	sleeved = null
-	icon_state = "togasandals"
-	item_state = "togasandals"
-	gender = PLURAL
-	salvage_amount = 1
-	salvage_result = /obj/item/natural/cloth
-	ported_clothing = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/shoes/sandals/toga/apply_components()
-	. = ..()
-	AddComponent(/datum/component/storage/concrete/boots)

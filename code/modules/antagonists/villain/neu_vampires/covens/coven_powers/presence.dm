@@ -25,7 +25,7 @@
 
 /datum/coven_power/presence/awe/pre_activation_checks(mob/living/target)
 	var/mypower = GET_MOB_ATTRIBUTE_VALUE(owner, STAT_INTELLIGENCE)
-	var/theirpower = GET_MOB_ATTRIBUTE_VALUE(owner, STAT_INTELLIGENCE) - 5
+	var/theirpower = GET_MOB_ATTRIBUTE_VALUE(target, STAT_INTELLIGENCE) - 5
 	if((theirpower >= mypower))
 		to_chat(owner, span_warning("[target]'s mind is too powerful to sway!"))
 		return FALSE
@@ -71,7 +71,7 @@
 
 /datum/coven_power/presence/dread_gaze/pre_activation_checks(mob/living/target)
 	var/mypower = GET_MOB_ATTRIBUTE_VALUE(owner, STAT_INTELLIGENCE)
-	var/theirpower = GET_MOB_ATTRIBUTE_VALUE(owner, STAT_INTELLIGENCE) - 5
+	var/theirpower = GET_MOB_ATTRIBUTE_VALUE(target, STAT_INTELLIGENCE) - 5
 	if((theirpower >= mypower))
 		to_chat(owner, span_warning("[target]'s mind is too powerful to sway!"))
 		return FALSE
@@ -120,7 +120,7 @@
 
 /datum/coven_power/presence/fall/pre_activation_checks(mob/living/target)
 	var/mypower = GET_MOB_ATTRIBUTE_VALUE(owner, STAT_INTELLIGENCE)
-	var/theirpower = GET_MOB_ATTRIBUTE_VALUE(owner, STAT_INTELLIGENCE) - 5
+	var/theirpower = GET_MOB_ATTRIBUTE_VALUE(target, STAT_INTELLIGENCE) - 5
 	if((theirpower >= mypower))
 		to_chat(owner, span_warning("[target]'s mind is too powerful to sway!"))
 		return FALSE
@@ -163,7 +163,7 @@
 
 /datum/coven_power/presence/summon/pre_activation_checks(mob/living/target)
 	var/mypower = GET_MOB_ATTRIBUTE_VALUE(owner, STAT_INTELLIGENCE)
-	var/theirpower = GET_MOB_ATTRIBUTE_VALUE(owner, STAT_INTELLIGENCE) - 5
+	var/theirpower = GET_MOB_ATTRIBUTE_VALUE(target, STAT_INTELLIGENCE) - 5
 	if((theirpower >= mypower))
 		to_chat(owner, span_warning("[target]'s mind is too powerful to sway!"))
 		return FALSE
@@ -294,7 +294,7 @@
 
 		target.stop_pulling()
 		if(target.cmode)
-			target.cmode = FALSE
+			target.toggle_cmode()
 
 /datum/coven_power/presence/majesty/proc/remove_majesty_effect(mob/living/target)
 	if(!target)
@@ -320,74 +320,95 @@
 	if(!user || user == source)
 		return
 
-	if(!user.has_status_effect(/datum/status_effect/majesty_compulsion))
+	var/datum/status_effect/majesty_compulsion/compulsion = user.has_status_effect(/datum/status_effect/majesty_compulsion)
+	if(compulsion?.get_majesty_user() != source)
 		return
 
 	if(prob(60))
 		to_chat(user, "<span class='warning'>You find yourself unable to bring yourself to harm [source]! Their presence is too overwhelming!</span>")
 		to_chat(source, "<span class='notice'>[user] hesitates, overwhelmed by your majesty.</span>")
+		// A stopped blow skips the attacker's click cooldown, so start it here.
+		user.changeNext_move(CLICK_CD_MELEE)
 		return COMPONENT_NO_AFTERATTACK
 
 /datum/status_effect/majesty_compulsion
 	id = "majesty_compulsion"
 	duration = -1
 	alert_type = /atom/movable/screen/alert/status_effect/majesty_compulsion
-	var/mob/living/majesty_user
+	/// The vampire whose Majesty holds the owner. A weak reference, so a deleted vampire can be garbage collected.
+	var/datum/weakref/majesty_user_ref
 
 /datum/status_effect/majesty_compulsion/on_creation(mob/living/new_owner, mob/living/user)
-	majesty_user = user
+	majesty_user_ref = WEAKREF(user)
 	to_chat(new_owner, span_cultbigbold("You are compelled by an overwhelming presence. You find it nearly impossible to act against them."))
 	return ..()
 
+/datum/status_effect/majesty_compulsion/proc/get_majesty_user()
+	return majesty_user_ref?.resolve()
+
 /datum/status_effect/majesty_compulsion/on_apply()
 	. = ..()
-	RegisterSignal(owner, COMSIG_ITEM_PRE_ATTACK, PROC_REF(on_pre_attack))
-	RegisterSignal(owner, COMSIG_ITEM_PRE_ATTACK_SECONDARY, PROC_REF(on_pre_attack_secondary))
+	// Both attack signals are sent on the attacker. Right-click blows with ordinary weapons also reach the item signal.
+	RegisterSignal(owner, COMSIG_MOB_ITEM_ATTACK, PROC_REF(on_item_attack))
+	RegisterSignal(owner, COMSIG_HUMAN_EARLY_UNARMED_ATTACK, PROC_REF(on_unarmed_attack))
 	RegisterSignal(owner, COMSIG_MOB_SAY, PROC_REF(on_say))
 
 	if(owner.mind)
 		owner.add_stress(/datum/stress_event/majesty_compelled)
 
+/// The compulsion has no duration, and a deleted vampire never deactivates the power, so it ends itself here.
+/datum/status_effect/majesty_compulsion/tick()
+	if(!get_majesty_user())
+		qdel(src)
+
 /datum/status_effect/majesty_compulsion/on_remove()
 	. = ..()
 	UnregisterSignal(owner, list(
-		COMSIG_ITEM_PRE_ATTACK,
-		COMSIG_ITEM_PRE_ATTACK_SECONDARY,
+		COMSIG_MOB_ITEM_ATTACK,
+		COMSIG_HUMAN_EARLY_UNARMED_ATTACK,
 		COMSIG_MOB_SAY
 	))
 
 	if(owner.mind)
 		owner.remove_stress(/datum/stress_event/majesty_compelled)
 
-/datum/status_effect/majesty_compulsion/proc/on_pre_attack(obj/item/source, atom/target, mob/user, list/modifiers)
+/// Rolls against an attack on the vampire. Returns TRUE when the attack is called off.
+/datum/status_effect/majesty_compulsion/proc/refuses_attack_on(atom/target)
+	var/mob/living/majesty_user = get_majesty_user()
+	if(!majesty_user || target != majesty_user || !prob(80))
+		return FALSE
+	to_chat(owner, "<span class='warning'>You cannot bring yourself to attack [majesty_user]! Their presence is too overwhelming!</span>")
+	owner.changeNext_move(CLICK_CD_MELEE)
+	return TRUE
+
+/datum/status_effect/majesty_compulsion/proc/on_item_attack(mob/living/source, mob/living/target, obj/item/weapon)
 	SIGNAL_HANDLER
 
-	if(target != majesty_user || user != owner)
+	if(!weapon?.force)
 		return
+	if(refuses_attack_on(target))
+		return COMPONENT_CANCEL_ATTACK_CHAIN
 
-	if(prob(80))
-		to_chat(user, "<span class='warning'>You cannot bring yourself to attack [majesty_user]! Their presence is too overwhelming!</span>")
-		return COMPONENT_NO_ATTACK
-
-/datum/status_effect/majesty_compulsion/proc/on_pre_attack_secondary(obj/item/source, atom/target, mob/user, list/modifiers)
+/datum/status_effect/majesty_compulsion/proc/on_unarmed_attack(mob/living/source, atom/target, proximity)
 	SIGNAL_HANDLER
 
-	if(target != majesty_user || user != owner)
+	if(source.used_intent?.type == INTENT_HELP)
 		return
-
-	if(prob(80))
-		to_chat(user, "<span class='warning'>You cannot bring yourself to attack [majesty_user]! Their presence is too overwhelming!</span>")
-		return COMPONENT_SECONDARY_CANCEL_ATTACK_CHAIN
+	if(refuses_attack_on(target))
+		return COMPONENT_CANCEL_ATTACK_CHAIN
 
 /datum/status_effect/majesty_compulsion/proc/on_say(mob/source, list/speech_args)
 	SIGNAL_HANDLER
 
+	var/mob/living/majesty_user = get_majesty_user()
+	if(!majesty_user)
+		return
 	var/message = speech_args[SPEECH_MESSAGE]
 
 	if(findtext(message, majesty_user.name) && (findtext(message, "fuck") || findtext(message, "shit") || findtext(message, "damn") || findtext(message, "kill") || findtext(message, "attack")))
 		if(prob(70))
 			to_chat(source, "<span class='warning'>The words die in your throat. You cannot speak ill of [majesty_user]!</span>")
-			return
+			return COMPONENT_SPEECH_CANCEL
 
 /atom/movable/screen/alert/status_effect/majesty_compulsion
 	name = "Overwhelming Presence"

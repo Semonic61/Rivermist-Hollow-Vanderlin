@@ -79,7 +79,7 @@
 	mage_hand_overlay_zone = MAGE_HAND_ZONE_CHEST
 
 /datum/sex_action/masturbate/other/nipples/shows_on_menu(mob/living/user, mob/living/target)
-	if(user == target)
+	if(!reaches_as_partner(user, target))
 		return FALSE
 	return TRUE
 
@@ -87,7 +87,7 @@
 	. = ..()
 	if(!.)
 		return FALSE
-	if(user == target)
+	if(!reaches_as_partner(user, target))
 		return FALSE
 	if(!check_location_accessible(user, target, BODY_ZONE_CHEST, TRUE))
 		return FALSE

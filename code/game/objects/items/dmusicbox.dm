@@ -1,20 +1,10 @@
 
+/// Music box track: plays like a wax device but carries through walls, as it always did.
 /datum/looping_sound/dmusloop
-	mid_sounds = list()
-	mid_length = 2400
+	parent_type = /datum/looping_sound/musloop
 	volume = 100
-	falloff_exponent = 2
 	extra_range = 5
-	var/stress2give = /datum/stress_event/music
-	persistent_loop = TRUE
-	sound_group = /datum/sound_group/instruments
-
-/datum/looping_sound/dmusloop/on_hear_sound(mob/M)
-	. = ..()
-	if(stress2give)
-		if(isliving(M))
-			var/mob/living/carbon/L = M
-			L.add_stress(stress2give)
+	ignore_walls = TRUE
 
 /obj/item/dmusicbox
 	item_weight = 5 KILOGRAMS

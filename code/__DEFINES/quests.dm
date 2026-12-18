@@ -20,6 +20,12 @@
 #define QUEST_FLUID_HARVEST "Fluid Harvest"
 #define QUEST_EGG_HARVEST "Clutch Recovery"
 #define QUEST_SATE_MARK "Sate and Mark"
+#define QUEST_DELVE "Delve"
+
+/// Delve contracts the shared board may hold unclaimed at once.
+#define QUEST_DELVE_BOARD_MAX 2
+/// Rest after collapse for a dungeon entrance named by an open Delve contract.
+#define QUEST_DELVE_ENTRANCE_REST (5 MINUTES)
 
 /// Trait source for gear locked onto quest-spawned mobs.
 #define QUEST_SPAWN_LOCK_TRAIT "quest_spawn_lock"

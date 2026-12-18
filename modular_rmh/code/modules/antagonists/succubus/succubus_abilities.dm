@@ -65,64 +65,20 @@
 		lines += "A mortal vow binds this soul. Corrupting it would be especially sweet."
 	if(HAS_TRAIT(cast_on, TRAIT_VIRGIN))
 		lines += "This soul is untouched. Its first surrender would be potent."
+	lines += get_desire_reading(cast_on)
 	to_chat(owner, span_love(lines.Join("<br>")))
 
-// --- Lust: pointed, essence cost, hard pref gate -------------------------------------------------
-
-/datum/action/cooldown/spell/succubus_lust
-	name = "Lust"
-	desc = "Kindle unbidden desire in a target's heart."
-	has_visual_effects = FALSE
-	antimagic_flags = NONE
-	spell_flags = SPELL_IGNORE_SPELLBLOCK
-	associated_skill = null
-	self_cast_possible = FALSE
-	cast_range = 5
-	charge_required = FALSE
-	cooldown_time = 4 SECONDS
-
-/datum/action/cooldown/spell/succubus_lust/is_valid_target(atom/cast_on)
-	. = ..()
-	if(!.)
-		return FALSE
-	return ishuman(cast_on)
-
-// Gated in before_cast like Detect Desire. Pref check before the essence check, so the caster
-// always gets the warded-soul line regardless of essence.
-/datum/action/cooldown/spell/succubus_lust/before_cast(atom/cast_on)
-	. = ..()
-	if(. & SPELL_CANCEL_CAST)
-		return
-	var/mob/living/carbon/human/target = cast_on
-	if(!istype(target))
-		return
-	var/datum/antagonist/succubus/succubus_antag = IS_SUCCUBUS(owner)
-	if(!succubus_antag)
-		return . | SPELL_CANCEL_CAST
-	if(is_succubus_consecrated(target) || is_succubus_consecrated(owner))
-		to_chat(owner, span_warning("Consecrated ground scatters my magic before it can take hold."))
-		return . | SPELL_CANCEL_CAST
-	if(!succubus_antag.can_target_lewd(target))
-		to_chat(owner, span_notice("I reach for [target.real_name]'s heart... and meet a wall of white flame. This soul is warded against me."))
-		return . | SPELL_CANCEL_CAST
-	if(succubus_antag.essence < SUCCUBUS_COST_LUST)
-		to_chat(owner, span_warning("I don't have the essence to kindle their desire."))
-		return . | SPELL_CANCEL_CAST
-
-/datum/action/cooldown/spell/succubus_lust/cast(mob/living/carbon/human/cast_on)
-	. = ..()
-	if(!istype(cast_on))
-		return
-	var/datum/antagonist/succubus/succubus_antag = IS_SUCCUBUS(owner)
-	if(!succubus_antag)
-		return
-
-	// gates already passed in before_cast
-	succubus_antag.adjust_essence(-SUCCUBUS_COST_LUST)
-	// COMSIG_SEX_ADJUST_AROUSAL: the arousal component handles arousal_frozen internally
-	SEND_SIGNAL(cast_on, COMSIG_SEX_ADJUST_AROUSAL, 15)
-	to_chat(cast_on, span_love("A wave of unbidden heat rolls through me..."))
-	to_chat(owner, span_love("Desire kindles within [cast_on.real_name]."))
+/// Describes the target's arousal in the bands that matter for feeding.
+/datum/action/cooldown/spell/succubus_detect_desire/proc/get_desire_reading(mob/living/carbon/human/target)
+	var/datum/component/arousal/arousal_comp = target.GetComponent(/datum/component/arousal)
+	var/arousal = arousal_comp?.arousal || 0
+	if(arousal >= SUCCUBUS_CONTRACT_HIGH_AROUSAL)
+		return "Their desire is at a fever pitch. A release now would feed me richly."
+	if(arousal >= AROUSAL_DISPLAY_MAX)
+		return "Their desire burns hot, though it could burn hotter still."
+	if(arousal >= VISIBLE_AROUSAL_THRESHOLD)
+		return "Desire stirs in them."
+	return "Their desire lies quiet."
 
 // --- Allure: toggled aura, no cost, slow pulse ----------------------------------------------------
 // cast() toggles a standing status effect; the effect's own tick_interval drives the pulse.
@@ -472,7 +428,6 @@
 	if(!current_mob)
 		return
 	current_mob.add_spell(/datum/action/cooldown/spell/succubus_detect_desire, source = owner)
-	current_mob.add_spell(/datum/action/cooldown/spell/succubus_lust, source = owner)
 	current_mob.add_spell(/datum/action/cooldown/spell/undirected/succubus_allure, source = owner)
 	current_mob.add_spell(/datum/action/cooldown/spell/undirected/succubus_aphrodisiac_kiss, source = owner)
 	current_mob.add_spell(/datum/action/cooldown/spell/succubus_whisper, source = owner)
@@ -481,27 +436,35 @@
 	current_mob.add_spell(/datum/action/cooldown/spell/hypnosis/succubus, source = owner)
 	refresh_succubus_tier_abilities()
 
+/// Spell type -> favor tier that grants it. True-form actions are reconciled separately.
+/datum/antagonist/succubus/proc/get_succubus_tier_spells()
+	var/static/list/tier_spells = list(
+		/datum/action/cooldown/spell/undirected/succubus_beguiling_doubles = SUCCUBUS_BEGUILING_DOUBLES_UNLOCK_TIER,
+		/datum/action/cooldown/spell/succubus_shadow_step = SUCCUBUS_SHADOW_STEP_UNLOCK_TIER,
+		/datum/action/cooldown/spell/succubus_presence/awe = SUCCUBUS_AWE_UNLOCK_TIER,
+		/datum/action/cooldown/spell/undirected/succubus_summon_imp = SUCCUBUS_RETINUE_UNLOCK_TIER,
+		/datum/action/cooldown/spell/undirected/succubus_summon_lusthound = SUCCUBUS_RETINUE_UNLOCK_TIER,
+		/datum/action/cooldown/spell/succubus_infernal_snare = SUCCUBUS_RETINUE_UNLOCK_TIER,
+		/datum/action/cooldown/spell/succubus_fatal_drain = SUCCUBUS_FATAL_DRAIN_UNLOCK_TIER,
+		/datum/action/cooldown/spell/undirected/succubus_infernal_sight = SUCCUBUS_INFERNAL_SIGHT_UNLOCK_TIER,
+		/datum/action/cooldown/spell/succubus_presence/kneel = SUCCUBUS_PRESENCE_UNLOCK_TIER,
+		/datum/action/cooldown/spell/succubus_presence/summon = SUCCUBUS_PRESENCE_UNLOCK_TIER,
+		/datum/action/cooldown/spell/undirected/succubus_majesty = SUCCUBUS_PRESENCE_UNLOCK_TIER,
+	)
+	return tier_spells
+
 /datum/antagonist/succubus/proc/refresh_succubus_tier_abilities()
 	var/mob/living/current_mob = owner?.current
 	if(!current_mob)
 		return
 	var/current_tier = get_succubus_contract_tier()
-	if(current_tier >= SUCCUBUS_BEGUILING_DOUBLES_UNLOCK_TIER)
-		current_mob.add_spell(/datum/action/cooldown/spell/undirected/succubus_beguiling_doubles, source = owner)
-	else
-		current_mob.remove_spell(/datum/action/cooldown/spell/undirected/succubus_beguiling_doubles)
-	if(current_tier >= SUCCUBUS_RETINUE_UNLOCK_TIER)
-		current_mob.add_spell(/datum/action/cooldown/spell/undirected/succubus_summon_imp, source = owner)
-		current_mob.add_spell(/datum/action/cooldown/spell/undirected/succubus_summon_lusthound, source = owner)
-		current_mob.add_spell(/datum/action/cooldown/spell/succubus_infernal_snare, source = owner)
-	else
-		current_mob.remove_spell(/datum/action/cooldown/spell/undirected/succubus_summon_imp)
-		current_mob.remove_spell(/datum/action/cooldown/spell/undirected/succubus_summon_lusthound)
-		current_mob.remove_spell(/datum/action/cooldown/spell/succubus_infernal_snare)
-	if(current_tier >= SUCCUBUS_FATAL_DRAIN_UNLOCK_TIER)
-		current_mob.add_spell(/datum/action/cooldown/spell/succubus_fatal_drain, source = owner)
-	else
-		current_mob.remove_spell(/datum/action/cooldown/spell/succubus_fatal_drain)
+	var/list/tier_spells = get_succubus_tier_spells()
+	for(var/spell_type in tier_spells)
+		if(current_tier >= tier_spells[spell_type])
+			current_mob.add_spell(spell_type, source = owner)
+		else
+			current_mob.remove_spell(spell_type)
+	refresh_succubus_tier_effects(current_mob)
 	refresh_succubus_form_actions()
 
 /datum/antagonist/succubus/proc/remove_succubus_abilities()
@@ -509,18 +472,14 @@
 	if(!current_mob)
 		return
 	current_mob.remove_spell(/datum/action/cooldown/spell/succubus_detect_desire)
-	current_mob.remove_spell(/datum/action/cooldown/spell/succubus_lust)
 	current_mob.remove_spell(/datum/action/cooldown/spell/undirected/succubus_allure)
 	current_mob.remove_spell(/datum/action/cooldown/spell/undirected/succubus_aphrodisiac_kiss)
 	current_mob.remove_spell(/datum/action/cooldown/spell/succubus_whisper)
 	current_mob.remove_spell(/datum/action/cooldown/spell/succubus_charm)
 	current_mob.remove_spell(/datum/action/cooldown/spell/succubus_enthrall)
 	current_mob.remove_spell(/datum/action/cooldown/spell/hypnosis/succubus)
-	current_mob.remove_spell(/datum/action/cooldown/spell/undirected/succubus_beguiling_doubles)
-	current_mob.remove_spell(/datum/action/cooldown/spell/undirected/succubus_summon_imp)
-	current_mob.remove_spell(/datum/action/cooldown/spell/undirected/succubus_summon_lusthound)
-	current_mob.remove_spell(/datum/action/cooldown/spell/succubus_infernal_snare)
-	current_mob.remove_spell(/datum/action/cooldown/spell/succubus_fatal_drain)
+	for(var/spell_type in get_succubus_tier_spells())
+		current_mob.remove_spell(spell_type)
 	remove_true_form_actions(current_mob)
 	// Allure's aura is a separate datum that outlives the spell if stripped mid-pulse
 	if(current_mob.has_status_effect(/datum/status_effect/succubus_allure_aura))

@@ -1,43 +1,9 @@
-//Fog
-/particles/weather/fog
-	icon 				   = 'icons/effects/96x96.dmi'
-	icon_state             = list("smoke-static" = 5)
-	gradient               = list(0,"#a1a1a1e3",100,"#e2dcd8e3","loop")
-	color                  = 0
-	color_change		   = generator("num",0,3)
-	position               = generator("box", list(-500,-256,0), list(500,500,0))
-	gravity                = list(-5 -1, 0.1)
-	drift                  = generator("circle", 0, 3) // Some random movement for variation
-	friction               = 0.3  // shed 30% of velocity and drift every 0.1s
-	//Weather effects, max values
-	maxSpawning           = 120
-	maxSpawning           = 40
-	wind                   = 5
-
-//Fog
-/particles/weather/fog/swamp
-	gradient               = list(0,"#3f5e0fe3",100,"#158832e3","loop")
-
-
-//straight up darkness
-/particles/weather/dark
-	icon 				   = 'icons/effects/96x96.dmi'
-	icon_state             = list("smoke-static" = 5)
-	gradient               = "#a1a1a1e3"
-	color                  = 0
-	color_change		   = generator("num",0,3)
-	position               = generator("box", list(-500,-256,0), list(500,500,0))
-	gravity                = list(-5 -1, 0.1)
-	drift                  = generator("circle", 0, 3) // Some random movement for variation
-	friction               = 0.3  // shed 30% of velocity and drift every 0.1s
-	//Weather effects, max values
-	maxSpawning           = 120
-	maxSpawning           = 40
-	wind                   = 1
+//RMH EDITED - fog particles removed
 
 /obj/effect/fog_parter
 	icon = 'icons/effects/light_overlays/light_288.dmi'
 	icon_state = "light"
+	alpha = 160 //RMH EDITED
 	plane = PLANE_FOG_CUTTER
 	invisibility = INVISIBILITY_LIGHTING
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
@@ -78,7 +44,18 @@
 /datum/particle_weather/fog
 	name = "Fog"
 	desc = "Gentle fog, la la description."
-	particleEffectType = /particles/weather/fog
+	//RMH EDITED START
+	weather_icon = 'modular_rmh/icons/effects/weather_fog.dmi'
+	weather_icon_state = "fog"
+	weather_visual_color = "#ffffff"
+	weather_scroll_y = 0
+	weather_scroll_time = 480
+	weather_alpha_min = 132
+	weather_alpha_max = 205
+	weather_tile_count = 3
+	parallax_weather = TRUE
+	weather_parallax_speed = 32
+	//RMH EDITED END
 
 	scale_vol_with_severity = TRUE
 	weather_sounds = /datum/looping_sound/rain
@@ -91,44 +68,26 @@
 	severitySteps = 5
 	immunity_type = TRAIT_RAINSTORM_IMMUNE
 	probability = 1
-	target_trait = PARTICLEWEATHER_RAIN
+	target_trait = PARTICLEWEATHER_FOG //RMH EDITED
 	forecast_tag = "fog"
-	#ifndef  SPACEMAN_DMM
-	filter_type = filter(type="alpha", render_source = O_LIGHTING_VISUAL_RENDER_TARGET, flags = MASK_INVERSE)
-	secondary_filter_type = filter(type="alpha", render_source = FOG_RENDER_TARGET, flags = MASK_INVERSE)
-	#endif
+	//RMH EDITED START
+	// Lit spots and fog parters cut holes in the fog.
+	filter_type = list("type" = "alpha", "render_source" = O_LIGHTING_VISUAL_RENDER_TARGET, "flags" = MASK_INVERSE)
+	secondary_filter_type = list("type" = "alpha", "render_source" = FOG_RENDER_TARGET, "flags" = MASK_INVERSE)
+	//RMH EDITED END
 
-	var/old_plane
-
-/datum/particle_weather/fog/start()
-	. = ..()
-	for(var/area/area as anything in GLOB.areas)
-		if(area.outdoors)
-			if(!old_plane)
-				old_plane = area.plane
-			area.icon = 'icons/effects/weather_overlay.dmi'
-			area.icon_state = "weather_overlay"
-			area.plane = WEATHER_OVERLAY_PLANE
-			area.blend_mode = BLEND_OVERLAY
-			area.invisibility = INVISIBILITY_LIGHTING
-
-/datum/particle_weather/fog/end()
-	. = ..()
-	for(var/area/area as anything in GLOB.areas)
-		if(area.outdoors)
-			area.icon = initial(area.icon)
-			area.icon_state = ""
-			area.plane = old_plane
-			area.blend_mode = initial(area.blend_mode)
-			area.invisibility = initial(area.invisibility)
-	old_plane = null
+//RMH EDITED - outdoor area repaint on start() and end() removed
 
 /datum/particle_weather/fog/swamp
 	name = "Swamp Fog"
-	particleEffectType = /particles/weather/fog/swamp
+	weather_visual_color = "#7cc572" //RMH EDITED
 
 /datum/particle_weather/fog/darkness
 	name = "Omen of Darkness Fog"
-	particleEffectType = /particles/weather/dark
+	//RMH EDITED START
+	weather_visual_color = "#55505f"
+	weather_alpha_min = 155
+	weather_alpha_max = 220
+	//RMH EDITED END
 
 

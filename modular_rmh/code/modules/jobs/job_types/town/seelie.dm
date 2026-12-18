@@ -13,10 +13,10 @@
 	)
 
 /datum/job/seelie
-	title = "Seelie"
+	title = "Pixie"
 	tutorial = "You are a tiny fae wanderer welcome in town so long as your tricks stay kind. \
 	Your wings carry you where others cannot go, and your small store of magic is best spent helping, meddling, and surviving. \
-	Because seelies arrive as itinerant visitors, this role is intended as a latejoin option."
+	Because pixies arrive as itinerant visitors, this role is intended as a latejoin option."
 	department_flag = TOWN
 	faction = FACTION_TOWN
 	total_positions = 1
@@ -50,7 +50,7 @@
 	outfit = /datum/outfit/seelie
 
 /datum/outfit/seelie
-	name = "Seelie"
+	name = "Pixie"
 	head = null
 	mask = null
 	neck = null

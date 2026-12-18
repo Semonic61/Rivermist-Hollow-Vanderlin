@@ -33,7 +33,13 @@
 		S.set_up(1, 1, front)
 		S.start()
 
+// A flint never strikes at a bag: storage takes it, or nothing happens.
+/obj/item/flint/is_storage_fire_source()
+	return TRUE
+
 /obj/item/flint/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	if(isitem(interacting_with) && SEND_SIGNAL(interacting_with, COMSIG_CONTAINS_STORAGE))
+		return NONE
 	if(!COOLDOWN_FINISHED(src, flintcd))
 		return NONE
 

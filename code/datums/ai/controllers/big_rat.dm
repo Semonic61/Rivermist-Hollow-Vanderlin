@@ -1,4 +1,5 @@
 /datum/ai_controller/big_rat
+	horny_profile_type = /datum/horny_family_profile/beasts/rat
 	movement_delay = 0.5 SECONDS
 
 	ai_movement = /datum/ai_movement/hybrid_pathing
@@ -14,6 +15,7 @@
 		/datum/ai_planning_subtree/pet_planning,
 		/datum/ai_planning_subtree/flee_target,
 
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
 		/datum/ai_planning_subtree/simple_find_horny,
 		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/simple_find_target/rat,
@@ -25,3 +27,8 @@
 	)
 
 	idle_behavior = /datum/idle_behavior/idle_random_walk
+
+/// The dragon clone runs the rat's hunt, but as a dragon.
+/datum/ai_controller/big_rat/dragon_clone
+	horny_pref_family_flag = HORNY_MOB_TYPE_LIZARDS
+	horny_profile_type = /datum/horny_family_profile/lizards/dragon

@@ -9,71 +9,54 @@ SUBSYSTEM_DEF(ParticleWeather)
 	var/datum/weather_effect/weather_special_effect
 	// var/list/next_hit = list() //Used by barometers to know when the next storm is coming
 
-	var/particles/weather/particleEffect
-	var/obj/weatherEffect
+	//RMH EDITED - particleEffect and weatherEffect removed; visuals live on each weather plane master
 
-	var/list/turfs_to_process = list()
+	//RMH EDITED - turfs_to_process removed; special effects pick turfs from weathered_turfs at random
 	var/list/weathered_turfs = list()
 
 	var/datum/forecast/selected_forecast
 
-/datum/controller/subsystem/ParticleWeather/fire()
+	/// Mobs left to process this fire; carried over when the subsystem pauses.
+	var/list/currentrun_mobs = list()
+	/// Objects from weather_act_upon_list left to process this fire; carried over when the subsystem pauses.
+	var/list/currentrun_objs = list()
+
+/datum/controller/subsystem/ParticleWeather/fire(resumed = FALSE)
 	// process active weather
 	if(runningWeather)
 		if(runningWeather.running)
-			update_weather_viewers()
-			runningWeather.tick()
-			for(var/mob/act_on as anything in GLOB.mob_living_list) //yikes. this should probably be a client scan not all mobs. it already checks for minds
-				runningWeather.try_weather_act(act_on)
-			for(var/obj/act_on as anything in GLOB.weather_act_upon_list)
-				runningWeather.weather_obj_act(act_on)
+			if(!resumed)
+				refresh_weather_render() //RMH EDITED
+				runningWeather.tick()
+				currentrun_mobs = GLOB.mob_living_list.Copy() //yikes. this should probably be a client scan not all mobs. it already checks for minds
+				currentrun_objs = GLOB.weather_act_upon_list.Copy()
+				effect_attempts_left = SNOW_PLACE_ATTEMPTS_PER_FIRE //RMH EDITED
+				effect_piles_left = weather_special_effect ? weather_special_effect.piles_per_fire : 0 //RMH EDITED
 
+			var/list/mobs_left = currentrun_mobs
+			while(length(mobs_left))
+				var/mob/living/act_on = mobs_left[length(mobs_left)]
+				mobs_left.len--
+				if(!QDELETED(act_on))
+					runningWeather.try_weather_act(act_on)
+				if(MC_TICK_CHECK)
+					return
+
+			var/list/objs_left = currentrun_objs
+			while(length(objs_left))
+				var/obj/act_on = objs_left[length(objs_left)]
+				objs_left.len--
+				if(!QDELETED(act_on))
+					runningWeather.weather_obj_act(act_on)
+				if(MC_TICK_CHECK)
+					return
+
+			//RMH EDITED START
 			if(weather_special_effect)
-				if(!length(turfs_to_process))
-					if(!weathered_turfs)
-						return
-					turfs_to_process = weathered_turfs.Copy()
-				for(var/turf/turf in turfs_to_process)
-					if(QDELETED(weather_special_effect))
-						break
-					turfs_to_process -= turf
-					if(prob(weather_special_effect.probability))
-						turf.apply_weather_effect(weather_special_effect)
-					CHECK_TICK_LOW
+				run_special_effect()
+			//RMH EDITED END
 
-/// Extra tiles around a view searched for open sky, so rain starts before outdoor turfs scroll in.
-#define WEATHER_VIEW_MARGIN 3
-
-/// Gives the particle object only to clients that can see a weather-exposed turf; masked particles still cost full client CPU.
-/datum/controller/subsystem/ParticleWeather/proc/update_weather_viewers()
-	var/obj/effect = getweatherEffect()
-	for(var/client/viewer as anything in GLOB.clients)
-		var/datum/hud/viewer_hud = viewer?.mob?.hud_used
-		if(!viewer_hud)
-			continue
-		var/atom/movable/screen/plane_master/weather_effect/plane = viewer_hud.plane_masters["[WEATHER_EFFECT_PLANE]"]
-		if(!plane)
-			continue
-		var/wanted = client_sees_weather(viewer)
-		if(wanted == (effect in plane.vis_contents))
-			continue
-		plane.vis_contents = wanted ? list(effect) : list()
-
-/datum/controller/subsystem/ParticleWeather/proc/client_sees_weather(client/viewer)
-	var/turf/center = get_turf(viewer.eye)
-	if(!center)
-		return FALSE
-	if(center.outdoor_effect && !center.outdoor_effect.weatherproof)
-		return TRUE
-	var/list/view_size = getviewsize(viewer.view)
-	var/half_width = round(view_size[1] / 2) + WEATHER_VIEW_MARGIN
-	var/half_height = round(view_size[2] / 2) + WEATHER_VIEW_MARGIN
-	for(var/turf/seen as anything in block(max(1, center.x - half_width), max(1, center.y - half_height), center.z, min(world.maxx, center.x + half_width), min(world.maxy, center.y + half_height), center.z))
-		if(seen.outdoor_effect && !seen.outdoor_effect.weatherproof)
-			return TRUE
-	return FALSE
-
-#undef WEATHER_VIEW_MARGIN
+//RMH EDITED - update_weather_viewers() and client_sees_weather() removed; every client keeps its masked weather visual
 
 //This has been mangled - currently only supports 1 weather effect serverwide so I can finish this
 /datum/controller/subsystem/ParticleWeather/Initialize(start_timeofday)
@@ -90,7 +73,8 @@ SUBSYSTEM_DEF(ParticleWeather)
 		if("Rosewood")
 			selected_forecast = new /datum/forecast/rosewood()
 		else
-			selected_forecast = new /datum/forecast/vanderlin()
+			var/seasonal_type = get_seasonal_forecast_type(get_current_season()) //RMH EDITED
+			selected_forecast = new seasonal_type() //RMH EDITED
 	selected_forecast.set_ambient_temperature(SSnightshift.current_tod ? SSnightshift.current_tod : settod())
 	return ..()
 
@@ -114,8 +98,14 @@ SUBSYSTEM_DEF(ParticleWeather)
 	if(force)
 		runningWeather.start()
 	else
-		var/randTime = rand(0, 6000) + initial(runningWeather.weather_duration_upper)
-		addtimer(CALLBACK(runningWeather, TYPE_PROC_REF(/datum/particle_weather, start)), randTime, TIMER_UNIQUE|TIMER_STOPPABLE) //Around 0-10 minutes between weathers
+		//RMH EDITED START
+		var/start_delay = rand(WEATHER_FORECAST_DELAY_MIN, WEATHER_FORECAST_DELAY_MAX)
+		runningWeather.next_hit_time = world.time + start_delay
+		runningWeather.send_forecast_notice()
+		if(start_delay > WEATHER_LATE_NOTICE_TIME)
+			addtimer(CALLBACK(runningWeather, TYPE_PROC_REF(/datum/particle_weather, send_forecast_notice), TRUE), start_delay - WEATHER_LATE_NOTICE_TIME)
+		addtimer(CALLBACK(runningWeather, TYPE_PROC_REF(/datum/particle_weather, start)), start_delay, TIMER_UNIQUE|TIMER_STOPPABLE)
+		//RMH EDITED END
 
 /datum/controller/subsystem/ParticleWeather/proc/end_current_weather()
 	runningWeather?.end()
@@ -127,45 +117,28 @@ SUBSYSTEM_DEF(ParticleWeather)
 	elligble_weather = possible_weather
 // 	next_hit = null
 
-/datum/controller/subsystem/ParticleWeather/proc/getweatherEffect()
-	if(!weatherEffect)
-		weatherEffect = new /obj()
-		weatherEffect.particles = particleEffect
-		weatherEffect.filters += filter(type="alpha", render_source=WEATHER_RENDER_TARGET)
-		weatherEffect.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	return weatherEffect
-
-/datum/controller/subsystem/ParticleWeather/proc/SetparticleEffect(particles/P, blend_type, filter_type, secondary_filter_type)
-	particleEffect = P
-	weatherEffect.particles = particleEffect
-	if(!blend_type)
-		weatherEffect.blend_mode = BLEND_DEFAULT
-	else
-		weatherEffect.blend_mode = blend_type
-	weatherEffect.filters = list()
-	weatherEffect.filters += filter(type="alpha", render_source=WEATHER_RENDER_TARGET)
-	if(filter_type)
-		weatherEffect.filters += filter_type
-	if(secondary_filter_type)
-		weatherEffect.filters += secondary_filter_type
+//RMH EDITED - getweatherEffect() and SetparticleEffect() removed
 
 /datum/controller/subsystem/ParticleWeather/proc/stopWeather()
+	stop_weather_visuals() //RMH EDITED
 	for(var/obj/act_on as anything in GLOB.weather_act_upon_list)
 		act_on.weather = FALSE
-	weatherEffect.particles = null
 	QDEL_NULL(runningWeather)
-	particleEffect = null
 	QDEL_NULL(weather_special_effect)
 
 /datum/controller/subsystem/ParticleWeather/proc/check_forecast(time_of_day)
+	update_seasonal_forecast() //RMH EDITED
 	if(GLOB.forecast)
 		GLOB.forecast = null
 		return
 	var/datum/particle_weather/weather = selected_forecast.pick_weather(time_of_day)
 	if(!weather)
 		return
-	if(runningWeather && runningWeather.target_trait == initial(weather.target_trait))
+	//RMH EDITED START
+	// run_weather() refuses while any weather is queued or running, so the forecast would not come true.
+	if(runningWeather)
 		return
+	//RMH EDITED END
 	GLOB.forecast = initial(weather.forecast_tag)
 	run_weather(weather)
 

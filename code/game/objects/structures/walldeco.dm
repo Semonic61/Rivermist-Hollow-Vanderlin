@@ -38,29 +38,36 @@
 		else
 			to_chat(user, span_warning("I need to get closer to see the scoundrels' faces!"))
 
-/obj/structure/fluff/walldeco/wantedposter/proc/show_outlaw_headshot(mob/living/carbon/human/user)
+/// One card's data per living outlaw; a missing portrait leaves the icon null for the placeholder sketch.
+/obj/structure/fluff/walldeco/wantedposter/proc/collect_outlaws()
 	var/list/outlaws = list()
-
 	for(var/mob/living/carbon/human/outlaw in GLOB.human_list)
-		if(outlaw.real_name in GLOB.outlawed_players)
-			var/icon/credit_icon = SScrediticons.get_credit_icon(outlaw, TRUE)
-			if(credit_icon)
-				var/reason
-				if(outlaw.get_quirk(/datum/quirk/negative/wanted))
-					var/datum/quirk/negative/wanted/w_quirk = outlaw.get_quirk(/datum/quirk/negative/wanted)
-					reason = w_quirk.customization_value
-				outlaws += list(list(
-					"name" = outlaw.real_name,
-					"icon" = credit_icon,
-					"reason" = reason
-				))
+		if(outlaw.stat == DEAD || !(outlaw.real_name in GLOB.outlawed_players))
+			continue
+		var/reason
+		var/datum/quirk/negative/wanted/w_quirk = outlaw.get_quirk(/datum/quirk/negative/wanted)
+		if(w_quirk)
+			reason = w_quirk.customization_value
+		outlaws += list(list(
+			"name" = outlaw.real_name,
+			"icon" = SScrediticons.get_credit_icon(outlaw, TRUE),
+			"reason" = reason,
+			"footer" = outlaw_wanted_terms(outlaw),
+			"description" = wanted_poster_description(outlaw),
+		))
+	return outlaws
+
+/obj/structure/fluff/walldeco/wantedposter/proc/show_outlaw_headshot(mob/living/carbon/human/user)
+	var/list/outlaws = collect_outlaws()
 
 	if(!length(outlaws))
 		to_chat(user, span_warning("There are no wanted criminals at the moment..."))
 		return
 
 	if(user.real_name in GLOB.outlawed_players)
-		var/list/funny = list("Yup. My face is on there.", "Wait a minute... That's me!", "Look at that handsome devil...", "At least I am wanted by someone...", "Why am I naked?", "WHAT DO YOU MEAN BRED?")
+		var/list/funny = list("Yup. My face is on there.", "Wait a minute... That's me!", "Look at that handsome devil...", "At least I am wanted by someone...", "Why am I naked?")
+		if(user.get_erp_pref(/datum/erp_preference/boolean/allow_mob_breeding))
+			funny += "WHAT DO YOU MEAN BRED?"
 		to_chat(user, span_notice("[pick(funny)]"))
 		if(!HAS_CHARACTER_TRAIT(user, TRAIT_KNOWBANDITS))
 			ADD_TRAIT(user.mind, TRAIT_KNOWBANDITS, TRAIT_GENERIC)
@@ -81,7 +88,7 @@
 		}
 		.wanted-poster {
 			width: 175px;
-			height: 228px;
+			min-height: 228px;
 			border: 3px double #5c2c0f;
 			background-color: #f5e7d0;
 			padding: 8px;
@@ -145,6 +152,14 @@
 			-webkit-line-clamp: 3;
 			-webkit-box-orient: vertical;
 		}
+		.wanted-desc {
+			color: #2b1a0e;
+			font-size: 12px;
+			font-style: italic;
+			text-align: center;
+			margin-top: 4px;
+			word-break: break-word;
+		}
 	</style>
 	<div class='wanted-container'>
 	"}
@@ -159,20 +174,24 @@
 
 		var/o_reason = "Suspicious activity."
 		if(outlaw_data["reason"])
-			o_reason = outlaw_data["reason"]
+			o_reason = html_encode(outlaw_data["reason"])
+		var/desc_html = ""
+		if(outlaw_data["description"])
+			desc_html = "<div class='wanted-desc'>[outlaw_data["description"]]</div>"
 
 		dat += {"
 		<div class='wanted-poster'>
 			<div class='wanted-header'>WANTED</div>
 			<div class='wanted-divider'></div>
-			<div class='wanted-footer'>BRED AND ALIVE ONLY</div>
+			<div class='wanted-footer'>[outlaw_data["footer"]]</div>
 			<div class='wanted-footer'>REASON: [o_reason]</div>
 			<div class='wanted-icon-container'>
 				[icon_html]
 			</div>
 			<div class='wanted-name-container'>
-				<div class='wanted-name'>[outlaw_data["name"]]</div>
+				<div class='wanted-name'>[html_encode(outlaw_data["name"])]</div>
 			</div>
+			[desc_html]
 		</div>
 		"}
 
@@ -320,7 +339,7 @@
 	icon_state = "chains[rand(1,8)]"
 
 /obj/structure/fluff/walldeco/customflag
-	name = "vanderlin flag"
+	name = "rivermist flag"
 	desc = ""
 	icon_state = "wallflag"
 	uses_lord_coloring = LORD_PRIMARY | LORD_SECONDARY

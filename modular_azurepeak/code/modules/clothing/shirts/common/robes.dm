@@ -42,7 +42,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/shirt/toga/dress
-	name = "toga"
+	name = "classical toga"
 	desc = "The ancestral predecessor to Faerun's many tabards, worn by the townsfolk, heroes, and villains of antiquity."
 	icon = 'modular_azurepeak/icons/clothing/cloaks.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/cloaks.dmi'

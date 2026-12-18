@@ -1,6 +1,6 @@
 /obj/item/clothing/pants/platelegs/aasimar
 	name = "aasimari plated chausses"
-	desc = "Plated chausses of polished gilbranze, unfettered by Aeon's grasp. It has been meticulously sculpted to only fit the physique of its wearer; one of Lathander's divine legionnaires."
+	desc = "Plated chausses of polished gilt bronze, untouched by the ages. It has been meticulously sculpted to only fit the physique of its wearer; one of Lathander's divine legionnaires."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_pants.dmi'

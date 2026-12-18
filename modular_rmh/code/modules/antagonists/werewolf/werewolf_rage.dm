@@ -4,7 +4,7 @@
 	rage_change_on_life = -0.5
 	/// Base rage gain multiplier from stress
 	var/stress_rage_multiplier = 0.1
-	/// Sniff Mark action, bound to the mind once this wolf has marked a partner.
+	/// Sniff Mark action, bound to the mind; follows bred mates and players marked for werewolves.
 	var/datum/action/innate/werewolf_sniff_mark/sniff_mark_action
 
 /datum/rage/werewolf/New()
@@ -32,6 +32,7 @@
 	RegisterSignal(holder_mob, COMSIG_ATOM_WAS_ATTACKED, PROC_REF(upon_attacked))
 	RegisterSignal(holder_mob, COMSIG_MOB_HUD_CREATED, PROC_REF(on_hud_created))
 	RegisterSignal(holder_mob, COMSIG_SEX_ACTION_TICK, PROC_REF(on_sex_action_tick))
+	grant_sniff_mark_action(holder_mob)
 
 /datum/rage/werewolf/remove_holder()
 	// The parent forgets tier abilities, so take them off the beast first.

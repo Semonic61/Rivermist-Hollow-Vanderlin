@@ -2,7 +2,7 @@
 	name = "ladylike longcloak"
 	desc = "Ermine trimmed, dusted with fyritus. A siege mage's mantle is <i>traditionally</i> cermeonial, but that seldom keeps the more fashion-minded from flaunting their Darkholdian silks at any given opportunity."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
+	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_sleeves_armor.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/donor_sleeves_armor.dmi'
 	icon_state = "rhynncloak"
 	item_state = "rhynncloak"
@@ -20,6 +20,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/cloak/stabard/surcoat/sofiavest
+	allowed_sex = list(FEMALE)
 	name = "Darkholdian mages vest"
 	desc = "A vest often worn by those of the Darkholdian mages college."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'

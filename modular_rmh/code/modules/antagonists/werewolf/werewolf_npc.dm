@@ -30,7 +30,7 @@
 	robust_searching = TRUE
 	stat_attack = UNCONSCIOUS
 	footstep_type = FOOTSTEP_MOB_HEAVY
-	ai_controller = /datum/ai_controller/troll
+	ai_controller = /datum/ai_controller/troll/werewolf
 	penis_organ = /obj/item/organ/genitals/penis/knotted/big
 	/// Shares the player beast's art set.
 	var/form_look_id = WEREWOLF_LOOK_LEAN
@@ -99,3 +99,7 @@
 	damage_overlay.alpha = damage_alpha
 	overlays_standing[DAMAGE_LAYER] = damage_overlay
 	apply_overlay(DAMAGE_LAYER)
+
+/// Hunts like a troll, but belongs with the lycans among the ERP mob families.
+/datum/ai_controller/troll/werewolf
+	horny_pref_family_flag = HORNY_MOB_TYPE_LYCANS

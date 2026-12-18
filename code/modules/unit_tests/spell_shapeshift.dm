@@ -85,3 +85,23 @@
 		TEST_ASSERT(!injury.is_bleeding(), "Changing back should stop the caster's bleeding")
 
 	qdel(crow_form)
+
+/// Deleting the stored caster deletes its form once, without qdel'ing the caster a second time.
+/datum/unit_test/shapeshift_caster_deletion_ends_form
+
+/datum/unit_test/shapeshift_caster_deletion_ends_form/Run()
+	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)
+	caster.mind_initialize()
+
+	var/datum/action/cooldown/spell/undirected/shapeshift/rat/rat_form = new(caster.mind)
+	rat_form.Grant(caster)
+	rat_form.shapeshift_type = /mob/living/simple_animal/hostile/retaliate/bigrat
+
+	var/mob/living/shifted_form = rat_form.do_shapeshift(caster)
+	TEST_ASSERT_NOTNULL(shifted_form, "Rat Form failed to create the rat body for the test.")
+	TEST_ASSERT_EQUAL(caster.loc, shifted_form, "The caster should be stored inside the form.")
+
+	qdel(caster)
+	TEST_ASSERT(QDELETED(shifted_form), "Deleting the stored caster should delete its form.")
+
+	qdel(rat_form)

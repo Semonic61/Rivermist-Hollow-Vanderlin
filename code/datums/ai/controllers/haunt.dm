@@ -1,4 +1,6 @@
 /datum/ai_controller/haunt
+	horny_pref_family_flag = HORNY_MOB_TYPE_UNDEAD
+	horny_profile_type = /datum/horny_family_profile/undead/spirit
 	movement_delay = 0.5 SECONDS
 
 	ai_movement = /datum/ai_movement/hybrid_pathing
@@ -11,6 +13,9 @@
 	planning_subtrees = list(
 		/datum/ai_planning_subtree/defend_bonepile,
 		/datum/ai_planning_subtree/aggro_find_target,
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
+		/datum/ai_planning_subtree/simple_find_horny,
+		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/basic_melee_attack_subtree,
 
 		///datum/ai_planning_subtree/find_dead_bodies,

@@ -1,4 +1,5 @@
 /mob/living/simple_animal/hostile/skeleton
+	penis_organ = /obj/item/organ/genitals/penis/funny_bone
 	name = "Skeleton"
 	desc = ""
 	icon = 'icons/roguetown/mob/monster/skeletons.dmi'
@@ -36,7 +37,7 @@
 	footstep_type = FOOTSTEP_MOB_BAREFOOT
 	del_on_death = TRUE
 
-	ai_controller = /datum/ai_controller/orc
+	ai_controller = /datum/ai_controller/orc/skeleton
 
 /mob/living/simple_animal/hostile/skeleton/axe
 	name = "Skeleton"
@@ -95,7 +96,7 @@
 		/obj/item/ammo_casing/caseless/arrow
 	)
 
-	ai_controller = /datum/ai_controller/orc_ranged
+	ai_controller = /datum/ai_controller/orc_ranged/skeleton
 
 /mob/living/simple_animal/hostile/skeleton/get_sound(input)
 	switch(input)

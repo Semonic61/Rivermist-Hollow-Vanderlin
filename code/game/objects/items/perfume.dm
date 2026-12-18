@@ -1,3 +1,6 @@
+/// Liquid levels a perfume bottle shows
+#define PERFUME_LIQUID_LEVELS 3
+
 /obj/item/perfume
 	item_weight = 275 GRAMS
 	name = "perfume bottle"
@@ -40,7 +43,9 @@
 		liquid_underlay = null
 	if(!uses_remaining)
 		return
-	liquid_underlay = mutable_appearance(icon, "perfume-bottle-liquid")
+	// Three levels: "perfume-bottle-liquid1", "perfume-bottle-liquid2", then the full "perfume-bottle-liquid".
+	var/level = clamp(CEILING(PERFUME_LIQUID_LEVELS * uses_remaining / initial(uses_remaining), 1), 1, PERFUME_LIQUID_LEVELS)
+	liquid_underlay = mutable_appearance(icon, level == PERFUME_LIQUID_LEVELS ? "perfume-bottle-liquid" : "perfume-bottle-liquid[level]")
 	liquid_underlay.color = fragrance_color
 	underlays += liquid_underlay
 
@@ -181,3 +186,5 @@
 /obj/item/perfume/strawberry
 	name = "strawberry perfume"
 	fragrance_type = /datum/pollutant/fragrance/strawberry
+
+#undef PERFUME_LIQUID_LEVELS

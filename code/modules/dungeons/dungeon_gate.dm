@@ -309,28 +309,20 @@
 	if(!entry_turf)
 		return FALSE
 
-	// Bring along whatever the user is dragging - mobs, crates, corpses, anything.
-	var/list/atom/movable/dragged = list()
-	if(user.pulling && !QDELETED(user.pulling))
-		dragged += user.pulling
-	for(var/obj/item/grabbing/grab_item in user.held_items)
-		if(grab_item.grabbed && !QDELETED(grab_item.grabbed) && ismovable(grab_item.grabbed))
-			dragged |= grab_item.grabbed
-
-	user.forceMove(entry_turf)
+	// Bring along whatever the user pulls, holds in a grab or carries - mobs, crates, corpses, anything.
+	var/list/atom/movable/dragged = user.get_passage_company()
+	user.pass_with_company(CALLBACK(user, TYPE_PROC_REF(/atom/movable, forceMove), entry_turf), company = dragged)
 	if(get_turf(user) != entry_turf)
 		return FALSE
 	if(source_room && !QDELETED(source_room) && source_room.current_trait)
 		source_room.current_trait.on_mob_exited(source_room, user)
-	for(var/atom/movable/cargo as anything in dragged)
-		var/turf/drop_turf = target_room.get_drop_turf(cargo) || entry_turf
-		cargo.forceMove(drop_turf)
-		if(isliving(cargo))
-			var/mob/living/dragged_living = cargo
-			if(!owning_run.is_run_participant(dragged_living))
-				owning_run.add_forced_entrant(dragged_living)
-			source_room?.current_trait?.on_mob_exited(source_room, dragged_living)
-			owning_run.on_member_entered_room(target_room, dragged_living)
+	for(var/mob/living/dragged_living in dragged)
+		if(QDELETED(dragged_living) || !target_room.contains_turf(get_turf(dragged_living)))
+			continue
+		if(!owning_run.is_run_participant(dragged_living))
+			owning_run.add_forced_entrant(dragged_living)
+		source_room?.current_trait?.on_mob_exited(source_room, dragged_living)
+		owning_run.on_member_entered_room(target_room, dragged_living)
 	target_room.touch()
 	source_room?.touch()
 	owning_run.on_room_entered(target_room, user)

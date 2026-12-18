@@ -46,7 +46,7 @@
 	user.visible_message(span_info("[user] begins bottling [LOWER_TEXT(name_to_use)]."))
 	if(!do_after(user, 5 SECONDS, source))
 		return FALSE
-	return TRUE
+	return !QDELETED(user) && !QDELETED(attacked_item) && !QDELETED(source) && user.is_holding(attacked_item)
 
 /datum/brewing_recipe/proc/create_items(mob/user, obj/item/attacked_item, atom/source, number_of_repeats)
 	var/obj/structure/fermentation_keg/source_keg = source
@@ -58,7 +58,7 @@
 
 	for(var/i in 1 to (brewed_amount * number_of_repeats))
 		var/obj/item/reagent_containers/glass/bottle/brewing_bottle/bottle_made = new /obj/item/reagent_containers/glass/bottle/brewing_bottle(get_turf(source))
-		bottle_made.icon_state = "[bottle_kit.glass_colour]"
+		bottle_kit.configure_bottle(bottle_made)
 		bottle_made.name = "brewer's bottle of [bottle_name]"
 		bottle_made.desc = "A bottle of locally-brewed [SSmapping.config.map_name] [bottle_name]."
 

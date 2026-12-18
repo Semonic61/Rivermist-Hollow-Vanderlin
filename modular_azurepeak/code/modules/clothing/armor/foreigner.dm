@@ -11,8 +11,8 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/armor/gambeson/heavy/hierophant/civilian
-	name = "shawl"
-	desc = "Thick and protective while remaining light and breezy; the perfect garb for protecting one from the hot sun and the harsh sands of Chult."
+	name = "desert shawl"
+	desc = "Thick and protective while remaining light and breezy; the perfect garb for protecting one from the hot sun and the harsh sands of Zakhara."
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_armor.dmi'

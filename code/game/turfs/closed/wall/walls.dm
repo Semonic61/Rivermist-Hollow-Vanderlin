@@ -286,7 +286,7 @@
 /turf/closed/wall/mineral/tent/noc
 	icon_state = "tent_noc"
 	name = "decorated navy tent wall"
-	desc = "A colourful tent wall embossed with silver, popular amongst Noccites."
+	desc = "A colourful tent wall embossed with silver, popular amongst Mystrans." //RMH EDITED
 
 /turf/closed/wall/mineral/wooddark
 	name = "dark wood wall"

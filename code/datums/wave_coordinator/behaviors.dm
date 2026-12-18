@@ -22,6 +22,11 @@
 	if(coordinator.wave_state != WAVE_ADVANCING)
 		finish_action(controller, TRUE, target_key)
 		return
+	// The wave moved on while this pawn still walked to an old point; replan rather than advance the wave again.
+	var/atom/current_point = coordinator.get_current_point()
+	if(target_point != current_point || controller.current_movement_target != current_point)
+		finish_action(controller, TRUE, target_key)
+		return
 
 	var/datum/ai_movement/hybrid_pathing/wave_defense/wave_movement = controller.ai_movement
 	var/at_breaching_frontier = FALSE
@@ -55,7 +60,7 @@
 	var/static/datum/targetting_datum/basic/allow_structures/structure_targetting = new
 
 	for(var/mob/living/enemy in oview(radius, point))
-		if(current_targetting?.can_engage_target(pawn, enemy))
+		if(current_targetting?.can_engage_target(pawn, enemy) && !wave_participant_ignores(controller, enemy))
 			return enemy
 	if(!allow_structures)
 		return null
@@ -137,7 +142,7 @@
 	var/mob/living/pawn = controller.pawn
 	var/datum/targetting_datum/current_targetting = controller.blackboard[BB_TARGETTING_DATUM]
 	for(var/mob/living/enemy in oview(3, pawn))
-		if(current_targetting?.can_engage_target(pawn, enemy))
+		if(current_targetting?.can_engage_target(pawn, enemy) && !wave_participant_ignores(controller, enemy))
 			var/datum/component/ai_aggro_system/aggro_component = pawn.GetComponent(/datum/component/ai_aggro_system)
 			if(aggro_component)
 				aggro_component.add_threat_to_mob_capped(enemy, 15, 15)

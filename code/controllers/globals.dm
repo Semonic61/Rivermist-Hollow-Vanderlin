@@ -33,12 +33,20 @@ GLOBAL_REAL(GLOB, /datum/controller/global_vars)
 	msg = "Edit"
 	return msg
 
+/datum/controller/global_vars/can_vv_get(var_name)
+	// The protected list is kept by reference; reading it out allows editing it.
+	if(var_name == NAMEOF(src, gvars_datum_protected_varlist))
+		return FALSE
+	return ..()
+
 /datum/controller/global_vars/vv_edit_var(var_name, var_value)
 	if(gvars_datum_protected_varlist[var_name])
 		return FALSE
 	return ..()
 
 /datum/controller/global_vars/vv_get_var(var_name)
+	if(!can_vv_get(var_name))
+		return
 	switch(var_name)
 		if (NAMEOF(src, vars))
 			return debug_variable(var_name, list(), 0, src)

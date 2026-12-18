@@ -34,6 +34,8 @@
 #define COMSIG_ITEM_POST_ATTACK_SIMPLE "item_post_attack_simple"
 
 #define COMSIG_ITEM_EQUIPPED "item_equip"						//from base of obj/item/equipped(): (/mob/equipper, slot)
+/// Before held sprites are added to the wearer's overlays: (mutable_appearance/front, mutable_appearance/back).
+#define COMSIG_ITEM_INHAND_APPEARANCES "item_inhand_appearances"
 
 /// Sent after an item is consumed: (mob/living/eater)
 #define COMSIG_ITEM_EATEN "item_eaten"
@@ -53,3 +55,6 @@
 #define COMSIG_SECURE_SPOT_ACTIVATED "secure_spot_activated"
 /// Sent to an item when it leaves a secure relic spot: (secure_id)
 #define COMSIG_SECURE_SPOT_DEACTIVATED "secure_spot_deactivated"
+
+/// Sent to a standalone dungeon entrance when its dungeon's last guardian falls: (datum/pocket_dimension/dungeon/instance, mob/living/last_guardian, list/mob/living/clearers)
+#define COMSIG_DUNGEON_ENTRANCE_CLEARED "dungeon_entrance_cleared"

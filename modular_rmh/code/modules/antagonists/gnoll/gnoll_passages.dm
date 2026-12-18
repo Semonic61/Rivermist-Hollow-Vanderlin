@@ -32,6 +32,10 @@
 /obj/structure/fluff/traveltile/gnoll_hunt_rift/get_other_end_turf(return_travel = FALSE)
 	return used ? null : destination_ref?.resolve()
 
+/// Whether a traveller's companion may come along through the rift.
+/obj/structure/fluff/traveltile/gnoll_hunt_rift/proc/can_bring_through(atom/movable/companion)
+	return !HAS_TRAIT(companion, TRAIT_NO_TELEPORT)
+
 /obj/structure/fluff/traveltile/gnoll_hunt_rift/user_try_travel(mob/living/user)
 	var/turf/destination = destination_ref?.resolve()
 	if(used || !destination || !user.Adjacent(src) || !can_go(user) || user.incapacitated() || leashed_by_other(user))
@@ -40,7 +44,11 @@
 		return
 	if(QDELETED(src) || QDELETED(user) || used || destination_ref?.resolve() != destination || !user.Adjacent(src) || !can_go(user) || user.incapacitated() || leashed_by_other(user))
 		return
-	if(do_teleport(user, destination, no_effects = TRUE))
+	var/list/atom/movable/company = user.get_passage_company()
+	if(user.pass_with_company(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(do_teleport), user, destination, null, TRUE, null, null, null, null, TRUE), CALLBACK(src, PROC_REF(can_bring_through)), company = company))
 		used = TRUE
+		for(var/atom/movable/companion as anything in company)
+			if(get_turf(companion) == get_turf(user))
+				companion.recent_travel = world.time
 		user.recent_travel = world.time
 		qdel(src)

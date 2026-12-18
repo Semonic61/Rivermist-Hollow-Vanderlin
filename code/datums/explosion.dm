@@ -57,6 +57,7 @@ GLOBAL_LIST_EMPTY(explosions)
 	var/orig_light_range = light_impact_range
 
 	var/orig_max_distance = max(devastation_range, heavy_impact_range, light_impact_range, flash_range, flame_range)
+	phobia_broadcast_event(PHOBIA_EVENT_EXPLOSION, epicenter, max(orig_max_distance * 2, 10)) // RMH EDIT - phobias of explosions
 
 	//Zlevel specific bomb cap multiplier
 	var/cap_multiplier = SSmapping.level_trait(epicenter.z, ZTRAIT_BOMBCAP_MULTIPLIER)

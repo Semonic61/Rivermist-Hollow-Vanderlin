@@ -37,7 +37,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/shirt/dress/funkydress
-	name = "padded dress"
+	name = "trimmed dress"
 	desc = "A trimmed down version of a would be protective dress."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
@@ -73,25 +73,6 @@
 	allowed_sex = list(FEMALE)
 	ported_clothing = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/shirt/dress/blue
-	name = "light blue dress"
-	desc = "A simple light blue dress, tailored to flatter the figure."
-	icon = 'modular_azurepeak/icons/clothing/shirts.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/shirts.dmi'
-	sleeved = null
-	icon_state = "bluedress"
-	item_state = "bluedress"
-	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
-	sleevetype = null
-	r_sleeve_status = SLEEVE_NOMOD
-	l_sleeve_status = SLEEVE_NOMOD
-	boobed = TRUE
-	detail_tag = "_detail"
-	color = "#ADD8E6"
-	detail_color = "#996633"
-	dyeable = TRUE
-	ported_clothing = TRUE
 
 /obj/item/clothing/shirt/dress/green
 	name = "light green dress"

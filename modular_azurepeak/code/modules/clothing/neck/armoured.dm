@@ -28,8 +28,8 @@
 	adj_sound = 'sound/items/visor.ogg'
 
 /obj/item/clothing/neck/bevor/zizo
-	name = "avantyne bevor"
-	desc = "An avantyne neckguard cut for the medium rite, still protective without becoming impossible to remove."
+	name = "darksteel bevor"
+	desc = "A darksteel neckguard cut for the medium rite, still protective without becoming impossible to remove."
 	icon = 'modular_azurepeak/icons/clothing/neck_2.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/neck.dmi'
 	sleeved = null

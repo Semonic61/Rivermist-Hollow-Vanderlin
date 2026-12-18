@@ -218,6 +218,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/longcoat/wyrd_cloak
+	allowed_sex = list(FEMALE)
 	name = "Cloak of the Wyrd"
 	desc = "Sewn by ways unknown to the land, what may have been garbs fitting for royalty once now lays aged beyond measure. However, it would surely provide much needed warmth for the cold and uncaring bog..."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
@@ -473,6 +474,7 @@
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 /obj/item/clothing/armor/gambeson/heavy/strudels
+	allowed_sex = list(FEMALE)
 	name = "form-fitting padded gambeson"
 	desc = "A normal looking padded gambeson that seems to have been custom fitted to a specific body for more comfort."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
@@ -506,17 +508,6 @@
 	dyeable = TRUE
 	ported_clothing = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/armor/gambeson/shadowrobe/donator_sanshoom
-	name = "thin prowler robe"
-	desc = "Crimson silk, flowing outwards like entrails from a gouged belly. As light as it may be, it'll never unburden those shackles of sin 'pon thine wrists."
-	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/donor_sleeves_armor.dmi'
-	icon_state = "sanshoom_prowlerrobe"
-	ported_clothing = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
-	allowed_race = SPECIES_BASE_BODY
 
 /obj/item/clothing/armor/leather/heavy/donator_cuirass
 	name = "heroic leather cuirass"
@@ -607,7 +598,7 @@
 
 /obj/item/clothing/armor/cuirass/aasimar
 	name = "aasimari cuirass"
-	desc = "A cuirass of polished gilbranze, tasseted and pauldroned. It has been meticulously sculpted to only fitthe physique of its wearer; one of Lathander's divine legionnaires."
+	desc = "A cuirass of polished gilt bronze, tasseted and pauldroned. It has been meticulously sculpted to only fitthe physique of its wearer; one of Lathander's divine legionnaires."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_armor.dmi'
@@ -723,7 +714,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/plate/full/donator_triheartfelt
-	name = "Duskmarian plate armor"
+	name = "Baldurian plate armor"
 	desc = "A complete set of Baldurian-styled plate armor, decorated with a furred coif and a silk robe that's been dyed with dried duskbloom powder. Most intimately associated with Duskmar's diplomats and champions, these suits are traditionally restricted to the battlefields of garish noble courtrooms and balls."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
@@ -846,30 +837,6 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 	allowed_race = SPECIES_BASE_BODY
 
-/obj/item/clothing/armor/leather/heavy/coat/donator_squidqueen
-	name = "ragged longcoat"
-	desc = "A longcoat that has been languishing without proper care for longer than you'd dare to imagine. It's hard to tell whether those brown splotches were born from sullied dyes or disturbed soil."
-	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/donor_sleeves_armor.dmi'
-	icon_state = "squid_grimecoat"
-	item_state = "squid_grimecoat"
-	allowed_sex = list(FEMALE)
-	color = null
-	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/armor/leather/heavy/coat/donator_squidqueen_alt
-	name = "frayed longcoat"
-	desc = "A longcoat that has been languishing without proper care for longer than you'd dare to imagine. </br>'Had I tried to be your friend, would it have made a difference?'"
-	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/donor_sleeves_armor.dmi'
-	icon_state = "squid_fraycoat"
-	item_state = "squid_fraycoat"
-	allowed_sex = list(FEMALE)
-	color = null
-	misc_flags = CRAFTING_TEST_EXCLUDE
-
 /obj/item/clothing/armor/leather/studded/psyaltrist/donator_cuirass
 	name = "heroic leather cuirass"
 	desc = "A flexible vest, stitched together from lengths of cured leather. It hugs the wearer's form, gifting them a mimicked form of a sculpted physique - or maybe that's just a byproduct of it being so damn tight."
@@ -915,7 +882,7 @@
 
 /obj/item/clothing/armor/cuirass/ornate/aasimar
 	name = "aasimari cuirass"
-	desc = "A cuirass of polished gilbranze, tasseted and pauldroned. It has been meticulously sculpted to only fitthe physique of its wearer; one of Lathander's divine legionnaires."
+	desc = "A cuirass of polished gilt bronze, tasseted and pauldroned. It has been meticulously sculpted to only fitthe physique of its wearer; one of Lathander's divine legionnaires."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_armor.dmi'

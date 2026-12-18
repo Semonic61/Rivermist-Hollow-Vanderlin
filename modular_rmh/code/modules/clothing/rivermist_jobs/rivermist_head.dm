@@ -16,8 +16,8 @@
 /obj/item/clothing/head/helmet/kettle/slit/atarms/town_watch
 	name = "sergeant kettle"
 	desc = "A lightweight steel helmet decorated for the sergeant of the town watch."
-	misc_flags = CRAFTING_TEST_EXCLUDE
 	social_cues = list("faction:town_watch" = 5, "rank:town_watch:sergant" = 5)
+	misc_flags = NONE // craftable; the parent type is excluded
 
 /obj/item/clothing/head/helmet/townwatch/town_warden
 	name = "warden helmet"
@@ -54,4 +54,16 @@
 	desc = "A luxurious diadem forged out of silver, etched with lunar sigils and blessed under moonlight. Worn by priests of Selune as a symbol of guidance, mercy, and quiet vigilance in the dark."
 	icon_state = "diadem_s"
 	sellprice = VALUE_SILVER_ITEM
-	misc_flags = CRAFTING_TEST_EXCLUDE
+
+// Recipes
+
+/datum/anvil_recipe/armor/steel/sergeant_kettle
+	name = "Sergeant Kettle (+Cloth)"
+	recipe_name = "a sergeant's kettle helmet"
+	additional_items = list(/obj/item/natural/cloth)
+	created_item = /obj/item/clothing/head/helmet/kettle/slit/atarms/town_watch
+
+/datum/anvil_recipe/valuables/silver/moon_diadem
+	name = "Lunar Silver Diadem"
+	recipe_name = "a silver diadem etched with lunar sigils"
+	created_item = /obj/item/clothing/head/crown/circlet/silverdiadem/moon_priest

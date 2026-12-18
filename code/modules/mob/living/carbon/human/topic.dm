@@ -3,6 +3,12 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 
 /mob/living/carbon/human/Topic(href, href_list)
 
+	//RMH EDITED START - strip panel link that takes an item out of the worn bra
+	if(href_list["bra_item"] && usr.can_perform_action(src, FORBID_TELEKINESIS_REACH))
+		strip_from_bra(usr, locate(href_list["bra_item"]), text2num(href_list["extra_only"]))
+		return
+	//RMH EDITED END
+
 	if(href_list["task"] == "view_flavor_text")// && (isobserver(usr) || usr.can_perform_action(src, NEED_LIGHT)))
 		if(!ismob(usr))
 			return

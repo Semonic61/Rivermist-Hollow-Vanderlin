@@ -21,4 +21,13 @@
 	armor_type = /datum/armor/rmh/druid
 
 	salvage_result = /obj/item/natural/hide/cured
-	misc_flags = CRAFTING_TEST_EXCLUDE
+
+/datum/repeatable_crafting_recipe/leather/druid_armor
+	name = "druid armor"
+	output = /obj/item/clothing/armor/leather/advanced/druid
+	requirements = list(/obj/item/natural/hide/cured = 2,
+				/obj/item/natural/fibers = 2,
+				/obj/item/grown/log/tree/stick = 2,
+				/obj/item/reagent_containers/food/snacks/tallow = 1)
+	craftdiff = 5
+	category = "Armor"

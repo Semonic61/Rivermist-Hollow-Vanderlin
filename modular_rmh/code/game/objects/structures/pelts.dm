@@ -5,6 +5,11 @@
 	icon_state = "fox"
 	density = FALSE
 	anchored = TRUE
+	layer = ABOVE_OPEN_TURF_LAYER
+
+/obj/structure/foxpelt/Initialize()
+	. = ..()
+	AddElement(/datum/element/floor_rug)
 
 /obj/structure/bobcatpelt
 	name = "Lynxpelt"
@@ -13,6 +18,11 @@
 	icon_state = "bobcat"
 	density = FALSE
 	anchored = TRUE
+	layer = ABOVE_OPEN_TURF_LAYER
+
+/obj/structure/bobcatpelt/Initialize()
+	. = ..()
+	AddElement(/datum/element/floor_rug)
 
 /////item carpets
 

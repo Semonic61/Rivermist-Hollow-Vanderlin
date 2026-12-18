@@ -291,6 +291,7 @@ All foods are distributed among various categories. Use common sense.
 		return TRUE
 	if(!ismob(loc) && loc)
 		var/obj/item/reagent_containers/NU = new become_rot_type(loc)
+		NU.inherit_city_trade_origin(src)
 		reagents.trans_to(NU.reagents, reagents.maximum_volume)
 		qdel(src)
 		record_round_statistic(STATS_FOOD_ROTTED)
@@ -354,40 +355,7 @@ All foods are distributed among various categories. Use common sense.
 	if(ishuman(eater))
 		var/mob/living/carbon/human/human_eater = eater
 
-		if(human_eater.culinary_preferences)
-			var/favorite_food_type = human_eater.culinary_preferences[CULINARY_FAVOURITE_FOOD]
-			if(favorite_food_type == type)
-				if(human_eater.add_stress(/datum/stress_event/favourite_food))
-					to_chat(human_eater, span_green("Yum! My favorite food!"))
-			else if(ispath(type, favorite_food_type))
-				var/obj/item/reagent_containers/food/snacks/favorite_food_instance = favorite_food_type
-				var/favorite_food_name = initial(favorite_food_instance.name)
-				if(favorite_food_name == name)
-					if(human_eater.add_stress(/datum/stress_event/favourite_food))
-						to_chat(human_eater, span_green("Yum! My favorite food!"))
-			else
-				var/obj/item/reagent_containers/food/snacks/favorite_food_instance = favorite_food_type
-				var/slice_path = initial(favorite_food_instance.slice_path)
-				if(slice_path && type == slice_path)
-					if(human_eater.add_stress(/datum/stress_event/favourite_food))
-						to_chat(human_eater, span_green("Yum! My favorite food!"))
-
-			var/hated_food_type = human_eater.culinary_preferences[CULINARY_HATED_FOOD]
-			if(hated_food_type == type)
-				if(human_eater.add_stress(/datum/stress_event/hated_food))
-					to_chat(human_eater, span_red("Yuck! My hated food!"))
-			else if(ispath(type, hated_food_type))
-				var/obj/item/reagent_containers/food/snacks/hated_food_instance = hated_food_type
-				var/hated_food_name = initial(hated_food_instance.name)
-				if(hated_food_name == name)
-					if(human_eater.add_stress(/datum/stress_event/hated_food))
-						to_chat(human_eater, span_red("Yuck! My hated food!"))
-			else
-				var/obj/item/reagent_containers/food/snacks/hated_food_instance = hated_food_type
-				var/slice_path = initial(hated_food_instance.slice_path)
-				if(slice_path && type == slice_path)
-					if(human_eater.add_stress(/datum/stress_event/hated_food))
-						to_chat(human_eater, span_red("Yuck! My hated food!"))
+		human_eater.culinary_react_to_food(dish_type, faretype)
 
 		if (!HAS_TRAIT(human_eater, TRAIT_NASTY_EATER))
 			if (human_eater.is_noble())
@@ -466,7 +434,7 @@ All foods are distributed among various categories. Use common sense.
 
 	if(isanimal(interacting_with))
 		var/mob/living/simple_animal/animal = interacting_with
-		if(!animal.eat_food(src))
+		if(!animal.eat_food(src, user))
 			return ITEM_INTERACT_BLOCKING
 		return ITEM_INTERACT_SUCCESS
 
@@ -498,7 +466,9 @@ All foods are distributed among various categories. Use common sense.
 				faretype += 1
 
 	if(eater == user)
-		switch(eater.nutrition)
+		if(eater.refuses_swallow(reagents, user))
+			return ITEM_INTERACT_BLOCKING
+		switch(eater.get_projected_nutrition())
 			if(NUTRITION_LEVEL_FAT to INFINITY)
 				user.visible_message("<span class='notice'>[user] forces [eater.p_them()]self to eat \the [src].</span>", "<span class='notice'>I force myself to eat \the [src].</span>")
 			if(NUTRITION_LEVEL_STARVING to NUTRITION_LEVEL_FAT)
@@ -511,20 +481,12 @@ All foods are distributed among various categories. Use common sense.
 			to_chat(user, "<span class='warning'>[eater] doesn't seem to have a mouth!</span>")
 			return ITEM_INTERACT_BLOCKING
 
-		if(eater.nutrition in NUTRITION_LEVEL_FAT to INFINITY)
-			eater.visible_message("<span class='warning'>[user] cannot force any more of [src] down [eater]'s throat!</span>", \
-								"<span class='warning'>[user] cannot force any more of [src] down your throat!</span>")
-			return ITEM_INTERACT_BLOCKING
+		if(eater.get_projected_nutrition() >= NUTRITION_LEVEL_FAT)
+			eater.visible_message("<span class='danger'>[user] tries to force [src] down [eater]'s throat!</span>", \
+								"<span class='danger'>[user] tries to force [src] down my throat!</span>")
 		else
 			eater.visible_message("<span class='danger'>[user] tries to feed [eater] [src].</span>", \
 								"<span class='danger'>[user] tries to feed me [src].</span>")
-		if(iscarbon(eater))
-			var/mob/living/carbon/C = eater
-			var/obj/item/bodypart/CH = C.get_bodypart(BODY_ZONE_HEAD)
-			if(C.cmode)
-				if(!CH.grabbedby)
-					to_chat(user, "<span class='info'>[C.p_they(TRUE)] steals [C.p_their()] face from it.</span>")
-					return ITEM_INTERACT_BLOCKING
 
 		if(!do_after(user, 3 SECONDS, eater))
 			return ITEM_INTERACT_BLOCKING
@@ -606,6 +568,9 @@ All foods are distributed among various categories. Use common sense.
 					qdel(particle_spewer)
 				plate_check.update_appearance(UPDATE_OVERLAYS)
 		qdel(src)
+
+	if(eater == user && !QDELETED(src))
+		start_auto_eating(user)
 
 	return ITEM_INTERACT_SUCCESS
 
@@ -712,6 +677,7 @@ All foods are distributed among various categories. Use common sense.
 	return TRUE
 
 /obj/item/reagent_containers/food/snacks/proc/initialize_slice(obj/item/reagent_containers/food/snacks/slice, reagents_per_slice)
+	slice.inherit_city_trade_origin(src)
 	slice.create_reagents(slice.volume)
 	reagents.trans_to(slice,reagents_per_slice)
 	slice.filling_color = filling_color
@@ -771,10 +737,10 @@ All foods are distributed among various categories. Use common sense.
 			if(bitecount == 0 || prob(50))
 				M.emote("me", 1, "nibbles away at \the [src]")
 			bitecount++
-			SEND_SIGNAL(L, COMSIG_MOB_FEED, src, 30)
 			playsound(L, 'sound/misc/eat.ogg', 25, TRUE)
 			L.taste(reagents) // why should carbons get all the fun?
 			if(bitecount >= 5)
+				SEND_SIGNAL(L, COMSIG_MOB_FEED, src, 30) //RMH EDITED - the whole snack is one meal, fed on the last bite
 				var/sattisfaction_text = pick("burps from enjoyment", "meows for more", "looks at the area where \the [src] was")
 				if(sattisfaction_text)
 					M.emote("me", 1, "[sattisfaction_text]")

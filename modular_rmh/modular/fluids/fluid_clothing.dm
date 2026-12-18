@@ -18,6 +18,8 @@
 #define FLUID_SCENT_INTERVAL (1 MINUTES)
 #define FLUID_SCENT_AMOUNT 15
 #define FLUID_SCENT_CAP 20
+/// A dry garment stops smelling this long after it dried.
+#define FLUID_SCENT_FADE_TIME (30 MINUTES)
 #define FLUID_WRING_TIME (2 SECONDS)
 #define FLUID_DIP_TIME (1 SECONDS)
 /// Time to lick a held garment; pressing it to someone else's mouth takes twice as long.
@@ -61,7 +63,11 @@
 
 /// Makes sure the garment can take fluid poured straight into it, such as a climax.
 /obj/item/clothing/proc/prepare_fluid_holder()
-	return can_soak_fluid() ? LoadComponent(/datum/component/fluid_soaked) : null
+	if(!can_soak_fluid())
+		return null
+	var/datum/component/fluid_soaked/soak = LoadComponent(/datum/component/fluid_soaked)
+	soak.wake()
+	return soak
 
 /obj/item/clothing/proc/has_soaked_fluid()
 	return reagents?.total_volume > 0 && GetComponent(/datum/component/fluid_soaked)
@@ -194,7 +200,7 @@
 	if(istype(heels) && heels.is_squelching())
 		. += "[capitalize(P[THEIR])] heels squelch wetly."
 
-/// Body fluid held by a garment: it dries slowly, leaves a smelly stain until washed, and draws a grey wet spot.
+/// Body fluid in a garment: dries slowly, stains until washed, smells for a while after drying, draws a wet spot.
 /datum/component/fluid_soaked
 	dupe_mode = COMPONENT_DUPE_UNIQUE
 	/// Zones that show a wet spot while the garment is wet.
@@ -203,8 +209,10 @@
 	var/stain_level = 0
 	/// Name of the main fluid, kept as a dried stain until washed.
 	var/residue_name
-	/// Smell given off until washed.
+	/// Smell of the wet fluid; cleared once the garment has been dry for FLUID_SCENT_FADE_TIME.
 	var/datum/pollutant/residue_scent
+	/// world.time the garment last dried out, 0 while wet.
+	var/dried_at = 0
 	/// Semen globs drawn now: 0 none, 1 light or dried, 2 heavy.
 	var/coat_level = 0
 	/// Which glob pattern this garment uses, so it keeps its look between redraws.
@@ -245,7 +253,12 @@
 	LAZYOR(stain_zones, stain_zone)
 	note_main_fluid()
 	update_stain()
+	wake()
 	return amount
+
+/// Resumes drying and smelling after a dry, scentless stain stopped processing.
+/datum/component/fluid_soaked/proc/wake()
+	START_PROCESSING(SSobj, src)
 
 /// Remembers the main fluid, so its stain and smell outlast the drying.
 /datum/component/fluid_soaked/proc/note_main_fluid()
@@ -272,11 +285,23 @@
 		note_main_fluid()
 	evaporate(FLUID_EVAPORATION_PER_SECOND * delta_time)
 	update_stain()
+	var/wet = garment.reagents.total_volume > 0
+	if(wet)
+		dried_at = 0
+	else if(!dried_at)
+		dried_at = max(world.time, 1)
+	else if(residue_scent && world.time - dried_at >= FLUID_SCENT_FADE_TIME)
+		residue_scent = null
 	if(residue_scent && COOLDOWN_FINISHED(src, scent_cooldown))
 		COOLDOWN_START(src, scent_cooldown, FLUID_SCENT_INTERVAL)
 		var/turf/garment_turf = get_turf(garment)
-		garment_turf?.pollute_turf(residue_scent, FLUID_SCENT_AMOUNT, FLUID_SCENT_CAP)
-	if(!garment.reagents.total_volume && !residue_scent)
+		garment_turf?.pollute_turf(wet ? residue_scent : get_dried_fluid_scent(residue_scent), FLUID_SCENT_AMOUNT, FLUID_SCENT_CAP)
+	if(wet || residue_scent)
+		return
+	// A dry stain with no smell left waits for a wash or new fluid.
+	if(residue_name || had_semen)
+		STOP_PROCESSING(SSobj, src)
+	else
 		qdel(src)
 
 /// Redraws the garment when its wet spot or semen coat changes.
@@ -396,6 +421,12 @@
 		return /datum/pollutant/body_fluid/nectar
 	return /datum/pollutant/body_fluid/stale
 
+/// The smell a garment gives off once its fluid has dried; most fluids smell the same wet or dry.
+/proc/get_dried_fluid_scent(datum/pollutant/wet_scent)
+	if(wet_scent == /datum/pollutant/body_fluid/milk)
+		return /datum/pollutant/body_fluid/dried_milk
+	return wet_scent
+
 /// Smells left by body fluid on unwashed clothes; plain smells, so nobody's mood changes.
 /datum/pollutant/body_fluid
 	pollutant_flags = POLLUTANT_SMELL
@@ -403,8 +434,12 @@
 	descriptor = SCENT_DESC_SMELL
 
 /datum/pollutant/body_fluid/milk
-	name = "stale milk"
-	scent = "stale milk"
+	name = "milk"
+	scent = "milk"
+
+/datum/pollutant/body_fluid/dried_milk
+	name = "faintly milky"
+	scent = "something faintly milky"
 
 /datum/pollutant/body_fluid/seed
 	name = "musky seed"
@@ -430,6 +465,7 @@
 #undef FLUID_SCENT_INTERVAL
 #undef FLUID_SCENT_AMOUNT
 #undef FLUID_SCENT_CAP
+#undef FLUID_SCENT_FADE_TIME
 #undef FLUID_WRING_TIME
 #undef FLUID_DIP_TIME
 #undef FLUID_LICK_TIME

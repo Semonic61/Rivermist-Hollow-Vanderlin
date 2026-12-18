@@ -1,6 +1,6 @@
 /obj/item/clothing/face/facemask/goldmask/radiant
 	name = "radiant gold mask"
-	desc = "A ceremonial mask that mimics Lathander's solar might. Relics like these were once commonplace across the Holy See's plains, as garments to be worn by village-acolytes during the summer solstice's many festivals. Nowadaes, they're a rare sight to see - at least, beyond the hands of wandering zealots and priests."
+	desc = "A ceremonial mask that mimics Lathander's solar might. Relics like these were once commonplace across the temple lands of old, as garments to be worn by village-acolytes during the summer solstice's many festivals. Nowadaes, they're a rare sight to see - at least, beyond the hands of wandering zealots and priests."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = null
@@ -53,15 +53,6 @@
 	item_state = "xylix_weathered"
 	max_integrity = 200
 	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/face/facemask/steel/ancient/rosemask
-	name = "rosestone mask"
-	desc = "A rosestone mask that both conceals and protects the face. It mimics the guise of a contemplative monk."
-	icon = 'modular_azurepeak/icons/clothing/masks_2.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/masks.dmi'
-	sleeved = null
-	icon_state = "mask_rose"
-	ported_clothing = TRUE
 
 /obj/item/clothing/face/facemask/steel/visor/cleric
 	name = "clerical helmetless visor"

@@ -1,0 +1,316 @@
+[
+  {
+    "id": "first_dusk",
+    "title": "First Dusk",
+    "desc": "The first day of the year. By tradition one clears out the house from the rafters to the root cellar, and the town huddles together in the biggest, warmest hall it has for a midday feast and drinks, then goes home to smaller and more private gatherings. Waterdeep calls the day Wintershield and spends it over hot cider, planning the year ahead. The Hollow does much the same and never saw the need for a second name.\n\nAt sunset, the first dusk of the year, the Lords and Ladies of the Dusk Spire come down to the temple and swear before the old rune to keep Duskmar and its people for another year, as the lords of the Spire have sworn for longer than the temple has kept records. Each household then pays the year's tithe, a coin and a few drops of blood pricked from the thumb into the temple's bowl. The priests of Ilmater say the rune requires it, and the lords have never said otherwise.\n\nIt is said that a child born on this day is blessed, and many couples try for one. For some odd reason most of those children arrive two or three months late. Elven couples don't usually bother.",
+    "reminder": "The year has turned! Clean your house, feast with your neighbors, and be at the temple by sunset.",
+    "recur_month": 1,
+    "recur_day": 1,
+    "duration_days": 1,
+    "color_tag": "#c98a2a"
+  },
+  {
+    "id": "stormbidding",
+    "title": "The Stormbidding",
+    "desc": "During the Stormbidding, sailors and fishermen carry the last days' catch back to the water and release it alive, and cast in ropes, salt and offerings of food from the land. The same prayers are said at wells and on the river banks, to calm Umberlee's wrath before the winter storms. For all three days it is forbidden to catch fish, to give them time to recover.",
+    "reminder": "Release a fish unto the water! Do not fish, lest you provoke the Queen of the Depths' wrath.",
+    "recur_month": 1,
+    "recur_day": 3,
+    "duration_days": 3,
+    "color_tag": "#2e4a78"
+  },
+  {
+    "id": "drinkhale",
+    "title": "Drinkhale",
+    "desc": "On Drinkhale, drinkers go from house to house sharing a bowl of spiced wine and singing, while the clergy bless the fruit trees for the next year's crop. Blessed cider and wine (cider for the fruit trees, wine for the vines) are carried in a large silver bowl, and a new brew is added to it at every household visited. A goblet is dipped, toasted against the trees or the vines of each field, and drunk on the spot. To avoid excessive drunkenness more than one priest usually takes part, and the drink is shared with anyone who asks. By the last house the bowl is a chaos of a hundred houses' own brews.",
+    "reminder": "Take a bowl and walk house to house for wines and brews. Bless the orchards and make merry!",
+    "recur_month": 1,
+    "recur_day": 22,
+    "duration_days": 1,
+    "color_tag": "#5a3a8a"
+  },
+  {
+    "id": "midwinter",
+    "title": "Midwinter",
+    "desc": "The festival day between Hammer and Alturiak. Lords and rulers across Faerûn call it the High Festival of Winter and use it to make alliances or renew them, and the Dusk Spire receives envoys from Murann and beyond at the manor. Common folk call it Deadwinter Day. They count what is left in the cellar and work out whether it will last until Greengrass.",
+    "reminder": "Deadwinter Day! Count your stores, for winter is only half done.",
+    "recur_month": 1,
+    "recur_day": 31,
+    "duration_days": 1,
+    "color_tag": "#c98a2a"
+  },
+  {
+    "id": "day_of_pardons",
+    "title": "Day of Pardons",
+    "desc": "On the first day of Alturiak the Lords of the Dusk Spire and the clergy hold a mass pardon for those guilty of petty offenses. Commutations are offered for greater crimes, and to have a great crime forgiven or commuted is an act of mercy not to be forgotten. It is also the day when weregild for a killing is offered to the family of the bereaved, so that they can pardon the killer with the assent of the clergy. Debts older than seven years and no larger than two hundred amna are forgiven, should the debtor stand at the temple from dawn to dusk for forgiveness.",
+    "reminder": "By the mercy of the Spire, some may receive pardons today, have their debts cleared, or settle their killings with weregild.",
+    "recur_month": 2,
+    "recur_day": 1,
+    "duration_days": 1,
+    "color_tag": "#3b6a35"
+  },
+  {
+    "id": "candle_day",
+    "title": "Candle Day",
+    "desc": "On Candle Day the Lords of the Dusk Spire pay for one candle or one pot of tallow for each household, no less than half a pound, and it is delivered to the door. The candle is lit at sunset and kept burning until midnight, and the people pray for the good health of the clergy and the lords, in the hope that the days keep growing longer and the nights shorter. The lords have looked the same for as long as anyone can remember, so the prayers are thought to work. Sweet fried bread is the traditional dinner.",
+    "reminder": "Light a candle at sunset and keep it burning till midnight. Pray for the lords' good health and for the days to lengthen.",
+    "recur_month": 2,
+    "recur_day": 14,
+    "duration_days": 1,
+    "color_tag": "#caaa4a"
+  },
+  {
+    "id": "first_furrow",
+    "title": "First Furrow",
+    "desc": "A simple festival to mark the first ploughing of the year. Before daylight (for no one wishes to miss furrow time for ceremony) a plough is dragged to the temple and blessed by a priest, then driven through one symbolic furrow. Then the real ploughing begins in earnest. Village elders pour ale, beer or wine into the freshly cut earth, and the Burgmeister recites two prayers in honor of Lathander and Silvanus, asking for a good year of harvest. A peasant is dressed up to follow the plough and asks the onlookers for coins.",
+    "reminder": "'Tis time for the priests to bless the ploughs!",
+    "recur_month": 3,
+    "recur_day": 15,
+    "duration_days": 1,
+    "color_tag": "#7a5a2a"
+  },
+  {
+    "id": "spring_equinox",
+    "title": "Spring Equinox",
+    "desc": "Day and night are of equal length, and from tomorrow the day is the longer. Lathander's faithful gather at the temple before sunrise to sing the Song of Dawn, loudly enough that the houses nearby are up for it as well. Farmers count it the last respectable day to still have seed in the sack.",
+    "reminder": "Day and night stand equal. The Song of Dawn is sung at the temple at sunrise!",
+    "recur_month": 3,
+    "recur_day": 19,
+    "duration_days": 1,
+    "color_tag": "#a86a2a"
+  },
+  {
+    "id": "wedding_tenday",
+    "title": "The Wedding Tenday",
+    "desc": "The second tenday of Tarsakh is when most couples wed and dowries are exchanged, by brides and grooms alike. Couples-to-be trade gifts of various sorts, and even platonic friends do the same.\n\nMany realms of Faerûn pass dowries in both directions, Duskmar among them. The two are of equal value if the pair are of roughly the same class and situation. Otherwise those of higher class or more wealth give more than they receive, and so do those who belong to a longer-lived race (much more in the case of an elf marrying a human, which seems rather common). Common dowry gifts are land, livestock, cheese, wine and household goods.\n\nAmong the burghers and notables, chocolate and sugared candies have become popular gifts. For the commoner such indulgences are out of reach. One book recommends that you can fascinate a lover-to-be with a wreath of wild calendula, a block of aged cheese, a dozen and one eggs preserved in alkaline clay, and a piece of durable bronze cookware, like a pot.",
+    "reminder": "Wed thy beloved and trade gifts!",
+    "recur_month": 4,
+    "recur_day": 11,
+    "duration_days": 10,
+    "color_tag": "#b94a6a"
+  },
+  {
+    "id": "greengrass",
+    "title": "Greengrass",
+    "desc": "The festival day between Tarsakh and Mirtul, and the first day of spring by everyone's reckoning. Those with gardens or coin bring out flowers and give them to those with neither. The flowers are worn in the hair or strewn on the ground to call the summer in, and nobody works past noon.\n\nSune's faithful spend the day out of doors, and it is thought rude to go looking for them. The druids and others who follow Silvanus break something made of wood and bury it where it lies as an offering.",
+    "reminder": "Greengrass! Spring is here. Give flowers to your neighbors and wear the ones you are given.",
+    "recur_month": 4,
+    "recur_day": 31,
+    "duration_days": 1,
+    "color_tag": "#c98a2a"
+  },
+  {
+    "id": "great_hunt",
+    "title": "The Great Hunt",
+    "desc": "The Great Hunt takes up three days in the last tenday of Mirtul. On the first morning the Lords of the Dusk Spire open their own hunting grounds to common folk, while wardens watch that no one misuses Silvanus's blessing. The usual quota is one deer for a party of twenty, one boar for a party of ten, or four birds or two hares for those who live alone.\n\nMummers and druids in stag masks, or in a stag's own shape, parade through the villages and press their antlers against small children, who hang wreaths on them or feed them early fruit and jam. Druids bless the hunters' bows, and the morning's first kill is presented to them as an offering, one tenth of it fresh and the rest preserved in salt or fat. In the evening there is a feast of game, sometimes paid for by the lords. Only the meat of game is supposed to be eaten on these days. Fish do not count. Fish can be eaten every day, and so can barnacle geese, which are a type of fish.\n\nExcluding war and extraordinary acts of the gods, these three days see more nobles killed by accident and then eaten by wild animals than any others in the year, after which there is little left to resurrect.",
+    "reminder": "'Tis a good day to hunt and feast on Silvanus's bounty!",
+    "recur_month": 5,
+    "recur_day": 22,
+    "duration_days": 3,
+    "color_tag": "#5a8a3a"
+  },
+  {
+    "id": "summer_solstice",
+    "title": "Summer Solstice",
+    "desc": "The longest day of the year. Work stops early and supper is eaten outdoors, and the young stay out until the light is gone, which takes most of the evening. Bonfires are lit on the hills once it finally gets dark.",
+    "reminder": "The longest day of the year! Finish your work early and sup outdoors.",
+    "recur_month": 6,
+    "recur_day": 20,
+    "duration_days": 1,
+    "color_tag": "#a86a2a"
+  },
+  {
+    "id": "shearing",
+    "title": "The Shearing",
+    "desc": "For the Shearing, flocks of sheep and goats are brought down from the hills surrounding the Hollow. They are sheared and counted, and their wool is sold. Sheep too old for another year, and those that did not come through winter well, are slaughtered, and a feast of mutton and cheese is served halfway through. A lot of ale and wine is drunk around this time.",
+    "reminder": "'Tis a good time for woolen clothes and mutton stews!",
+    "recur_month": 6,
+    "recur_day": 22,
+    "duration_days": 7,
+    "color_tag": "#c8b878"
+  },
+  {
+    "id": "fools_fair",
+    "title": "Fool's Fair",
+    "desc": "On these two days a fool, a drunk or a traveller is crowned Lord of the Day, and their decrees must be obeyed until sundown (so long as they are harmless and not contrary to morals). In some traditions lords and servants change places: the servants still cook the food, but the lords do the serving. The custom has changed quite a bit since, and now they take turns pouring and serving each other.",
+    "reminder": "Let us crown a fool and obey their decrees until sundown!",
+    "recur_month": 7,
+    "recur_day": 16,
+    "duration_days": 2,
+    "color_tag": "#7a4aa2"
+  },
+  {
+    "id": "midsummer",
+    "title": "Midsummer",
+    "desc": "The festival day between Flamerule and Eleasis, given over to feasting, music and dancing, much of it out in the woods. Courtships that have dragged on all year tend to end in a betrothal before morning, and parents count their sons and daughters at breakfast. Rain on Midsummer night is taken as a very bad omen for the year to come.\n\nLathander's faithful open the day with the Song of Dawn at sunrise. Tymora's spend it looking for something reckless to do, and Sune's and Silvanus's keep the night, in the gardens and in the forest.\n\nEvery fourth year the day after Midsummer is Shieldmeet, a day of open council, fairs and contests. The next falls in 1504 DR.",
+    "reminder": "Midsummer! Feast, dance and court whom you will. Many a betrothal is made tonight.",
+    "recur_month": 7,
+    "recur_day": 31,
+    "duration_days": 1,
+    "color_tag": "#c98a2a"
+  },
+  {
+    "id": "first_harvest",
+    "title": "First Harvest",
+    "desc": "The first wheat is traditionally harvested around this day, and the first loaf of the year is baked. The first summer tournament is held with it, on hearty stew, bread and ale, food suitable for warriors and hardy farmers alike. It lasts three days, and the winner of each day's event is given the honor of the first knead of the breads and pies made from the finest flour. A fattened animal is slaughtered by the winner next and its meat cooked. Both are carried to the temple and offered to the gods: the first slice of bread and the first cut of meat are halved between the highest ranking priest and the winner, and the rest is shared among the clergy and then the common folk.\n\nIn the Hollow the three days are archery, to honor elven tradition, then magic, then the melee. The melee is by far the most popular, and every year someone proposes giving it all three days.",
+    "reminders": [
+      "It is harvest season, m'lord! Time for archery contests!",
+      "'Tis the season of magic, m'lord! Time for mages' duels!",
+      "Feast! Melee! Cold steel! More feasting!"
+    ],
+    "recur_month": 8,
+    "recur_day": 1,
+    "duration_days": 3,
+    "color_tag": "#8b2020"
+  },
+  {
+    "id": "levy_day",
+    "title": "Levy Day",
+    "desc": "On Levy Day the lords' men ride out through Duskmar to pick the fittest men and women who have not yet been taken into the Spire's service. Knights follow behind them and choose the most promising of the young, noble and peasant alike, as squires, and mages and clergy often trail the procession looking for apprentices. Though it is called Levy Day, the day only marks their setting out, and the circuit takes the next two tendays. It was called Squire's Day before the levy was added to it.\n\nIt is a day both loved and hated. A peasant's child may rise to knighthood, or to Mystra's learning, or be provided for by the temple. The same day sends others to an early meeting with Jergal.",
+    "reminder": "The lords' men ride out today. All who are fit must serve the realm!",
+    "recur_month": 8,
+    "recur_day": 14,
+    "duration_days": 1,
+    "color_tag": "#6a2020"
+  },
+  {
+    "id": "vinefest",
+    "title": "Vinefest",
+    "desc": "A traditional festival of autumn, dating back hundreds if not thousands of years. Grapes and apples are brought in for pressing, and last year's vintage is drunk and shared. Common folk brew their own ale, mead, cider and wine, Duskmar having an abundance of every kind, while nobles celebrate with spirits or imported vintages. The Spire sends a few casks of its own red down to the town each year. Drunkenness, and a bit of disorderliness, is tolerated throughout the realm, even among the clergy. On the last day of Vinefest it is said that one will have good fortune if they go to sleep with their stomach full and their head light.",
+    "reminder": "Drink and be merry! Even the clergy can get drunk today!",
+    "recur_month": 9,
+    "recur_day": 15,
+    "duration_days": 3,
+    "color_tag": "#722a4a"
+  },
+  {
+    "id": "autumn_equinox",
+    "title": "Autumn Equinox",
+    "desc": "Day and night are of equal length again, and from tomorrow the night is the longer. Lathander's faithful sing the Song of Dawn at sunrise as they did in spring, with rather less cheer. Most households take it as the day to bring the winter blankets down and air them.",
+    "reminder": "Day and night stand equal. The Song of Dawn is sung at the temple at sunrise!",
+    "recur_month": 9,
+    "recur_day": 21,
+    "duration_days": 1,
+    "color_tag": "#a86a2a"
+  },
+  {
+    "id": "highharvestide",
+    "title": "Highharvestide",
+    "desc": "The festival day between Eleint and Marpenoth, held when the harvest is in. Most of the feasting is communal, with contests for the best pie, the best cheese and the strongest cider, and the finest loaves go to the nobles' table. One loaf from the best wheat is kept back in every house, to be shared by the family alone. Taxes fall due on the same day and the Burgmeister holds open court, so the feast is merrier for some than for others.\n\nBy old custom the last sheaf of wheat is made into a doll and given a little dress of rags. Those who farm keep her until the first sowing of spring, when she is ploughed into the ground. Those who don't farm throw her down a well and make a wish. Silvanus's faithful break and bury a wooden offering, as at Greengrass.\n\nAnyone with a long road ahead sets out in the next few days, before snow closes the passes.",
+    "reminder": "The harvest is in! Bake bread and share it with your neighbors, pay what you owe, and start your journeys before the snow.",
+    "recur_month": 9,
+    "recur_day": 31,
+    "duration_days": 1,
+    "color_tag": "#c98a2a"
+  },
+  {
+    "id": "second_herring",
+    "title": "Second Herring",
+    "desc": "In the second tenday of Marpenoth sea herring crowd onto the shore near the Hollow to spawn, while the young river herring swim down to the estuary. They are caught in their thousands, and salt is brought down from the mountains by the barrel so the catch can be salted on the shore. The port fills with foreign ships buying herring for provisions. Smoked herring on bread is eaten at every meal, and the nobles dine on pickled roe and barnacle goose.",
+    "reminder": "The herring run! Oh goodness, there are so many fishes!",
+    "recur_month": 10,
+    "recur_day": 12,
+    "duration_days": 5,
+    "color_tag": "#3a6a78"
+  },
+  {
+    "id": "gods_day",
+    "title": "Gods' Day",
+    "desc": "The anniversary of the end of the Time of Troubles, when the gods, cast down to walk the world as mortals, were let back into their own realms. The custom came from Waterdeep with the merchants. The day is kept quietly, with prayers at whichever altar one favors and as little spellcasting as one can manage, in memory of a year when magic could not be trusted. The few who pray to Ao hold that the day is his and will say so at length.",
+    "reminder": "Gods' Day. Say your prayers quietly, and leave your spells uncast if you can.",
+    "recur_month": 10,
+    "recur_day": 15,
+    "duration_days": 1,
+    "color_tag": "#5a4a7a"
+  },
+  {
+    "id": "starfall",
+    "title": "Starfall",
+    "desc": "A holy day of Tymora. Her clergy gather after dark, and those among them who have risen in rank during the year are named before the faithful and cheered. In the Hollow the cheering moves on to the tavern, where the newly raised are expected to buy the drinks and then lose the price of them back at dice.",
+    "reminder": "Starfall! Lady Luck's clergy honor their own tonight.",
+    "recur_month": 10,
+    "recur_day": 22,
+    "duration_days": 1,
+    "color_tag": "#5a4a7a"
+  },
+  {
+    "id": "liars_night",
+    "title": "Liar's Night",
+    "desc": "A night of masks and costumes, kept along the Sword Coast in honor of Mask and of Leira, the lady of illusions. Pumpkins are hollowed out and carved into lanterns, and children go about in disguise playing tricks on anyone who looks as if they deserve it. Custom forbids taking offense at a prank played tonight, and forbids believing anything one is told. The watch doubles its patrols all the same, since the cutpurses keep it as a holy day too.",
+    "reminder": "Liar's Night! Put on a mask, carve a pumpkin, and believe nothing you are told.",
+    "recur_month": 10,
+    "recur_day": 30,
+    "duration_days": 1,
+    "color_tag": "#c96a1a"
+  },
+  {
+    "id": "gharfektaaz",
+    "title": "Gharfek'taaz",
+    "desc": "The last day of Marpenoth is holy to Gruumsh. Among the orcs who keep his rites, those who would be shamans fight for the right today, and the winners are ordained in the blood of the duel and of the sacrifice that follows. Most of the Hollow knows the day only by the drums in the hills.",
+    "reminder": "The orcs keep Gharfek'taaz tonight. Listen for the drums in the hills!",
+    "recur_month": 10,
+    "recur_day": 30,
+    "duration_days": 1,
+    "color_tag": "#6a2020"
+  },
+  {
+    "id": "memorial_tournament",
+    "title": "Memorial Tournament",
+    "desc": "Held in the last days of Uktar, in memory of those who have fallen in Duskmar's service. The first bout starts at dawn, and everyone who enters names one of the fallen and fights for them. Those fortunate enough to have lost no family or close friends in battle dedicate themselves to the dead of a particular war, or to dead warriors generally. Naming no one is a faux pas and a mark of great shame. Rather than silence and mourning, the tournament celebrates the deeds of the dead through lively battle.\n\nThere are always four cohorts: knights and squires, in honor of those whose life's goal is to fight; armed clergy and templars, in honor of those who pray and fight; levymen and men-at-arms, in honor of those who work, pray and still fight; and of course mercenaries and adventurers, who fight, fight, and die. An archery contest is held alongside for those less inclined toward the melee.\n\nEvery day, after the fighting ends in mid-afternoon, there is a feast at the manor on the Dusk Spire. Unlike most feasts in the Hollow, invitations go only to those who fought. But with the abundance of armed adventurers and the general rule of bringing your friends, spouse and servants along, these feasts end up just as big and merry as the others.",
+    "reminder": "Tournament! Honor one of the fallen and fight in their name!",
+    "recur_month": 11,
+    "recur_day": 25,
+    "duration_days": 4,
+    "color_tag": "#6a4a3a"
+  },
+  {
+    "id": "feast_of_the_moon",
+    "title": "The Feast of the Moon",
+    "desc": "The festival day between Uktar and Nightal, when winter is held to begin. Families go out to the graves of their ancestors to bless them and tidy them, and those who lost someone with no grave to visit tie a black ribbon on their door. After dark the tales start, first of the family's own dead and then of old heroes, and they go on late into the night.\n\nTempus's priests walk the streets in the March of the Dead, chanting the names of those who fell in battle. The Lords and Ladies of the Dusk Spire walk behind them every year and add names of their own, some of them older than the town.",
+    "reminder": "Bless the graves of your dead today, and tell their tales tonight.",
+    "recur_month": 11,
+    "recur_day": 31,
+    "duration_days": 1,
+    "color_tag": "#c98a2a"
+  },
+  {
+    "id": "induction_day",
+    "title": "Induction Day",
+    "desc": "Induction Day is the traditional day on which new students and apprentices are inducted into their school or guild. They arrive at the end of the harvest, and after they settle in and learn the first of their craft, their masters formally declare them apprentices on this day, draping laurels and sashes over them. To have your coat ripped from you on Induction Day is a great dishonor, for it means being driven home in shame in the middle of winter. It is a drastic measure reserved for the most disobedient and incompetent, and even a disappointing apprentice is usually housed and kept until spring for a chance to make good.",
+    "reminder": "Time to take in new apprentices and students.",
+    "recur_month": 12,
+    "recur_day": 15,
+    "duration_days": 1,
+    "color_tag": "#5a4a7a"
+  },
+  {
+    "id": "longnight",
+    "title": "Longnight",
+    "desc": "The winter solstice, the longest night of the year, and the feast the Hollow looks forward to most. Further north on the Sword Coast the night is called Simril and is spent outdoors by a fire, picking out the stars one's family holds lucky. Duskmar keeps it as the night the Dusk Spire comes down to the town.\n\nFor days beforehand every house hangs garlands of colored lamps and sets a lantern in its window, and a fir is put up in the square and dressed with ribbons. At sunset the Lords and Ladies come down from the manor with their whole household and stay until just before first light. Beggars and nobles alike sit down to hearty stew with potatoes and salted pork, river fish roasted, grilled and stewed, meat pies, dried tangerines and jam, and the Spire's red wine for anyone who holds out a cup. The lords carve and pour for their neighbors all night and are seldom seen to eat much themselves.\n\nSometime during the night a gift is left at every door: sweets and toys where there are children, and firewood, a ham or a warm coat where a household is short of them. Children try every year to catch the Spire's servants delivering them, and none has managed it yet. In thanks a cup of mulled wine is left on the windowsill for the Spire, and is found empty in the morning.\n\nBefore bed a pinch of the last harvest's wheat is thrown into the hearth for luck. The lamps stay up until First Dusk.",
+    "reminder": "Longnight! Hang your lamps and leave a cup on the sill. The Spire comes down at sunset!",
+    "recur_month": 12,
+    "recur_day": 20,
+    "duration_days": 1,
+    "color_tag": "#c98a2a"
+  },
+  {
+    "id": "headsmans_day",
+    "title": "Headsman's Day",
+    "desc": "Headsman's Day falls in the last days of the year. Capital sentences not carried out earlier in the year are carried out at once, with the guilty walked to the execution field to be beheaded or otherwise executed. Should there be too many of them, the most skilled of the wandering swordsmen are hired as executioners to hurry it up. It is a bad omen to start a year with an execution, so surviving Headsman's Day usually means living another year, or having the sentence commuted to imprisonment. Families of the condemned conspire to have the paperwork delayed, or the executioner drunk and passed out on the day.",
+    "reminder": "Let us be rid of criminals and traitors before the new year begins. No blood shed after midnight!",
+    "recur_month": 12,
+    "recur_day": 28,
+    "duration_days": 1,
+    "color_tag": "#5a1a1a"
+  },
+  {
+    "id": "night_of_another_year",
+    "title": "The Night of Another Year",
+    "desc": "The last night of the year belongs to Jergal, the scribe of the dead. His clerks put down their pens for this one night, open the year's scrolls in the old part of the temple, and read aloud the name of every person whose death they recorded. In a bad year it takes until morning. A fair number of the names on the Hollow's scrolls have a second entry beside them in a different hand, noting that the rune sent the person back. Those are read out too, and anyone present to hear their own name is expected to buy the drinks. The reading ends with a cry of 'One year closer!' and the scrolls are filed away.",
+    "reminder": "Tonight Jergal's scribes read out the year's dead. Come and hear the names.",
+    "recur_month": 12,
+    "recur_day": 30,
+    "duration_days": 1,
+    "color_tag": "#4a3a5a"
+  }
+]

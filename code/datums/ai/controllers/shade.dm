@@ -1,4 +1,6 @@
 /datum/ai_controller/shade
+	horny_pref_family_flag = HORNY_MOB_TYPE_UNDEAD
+	horny_profile_type = /datum/horny_family_profile/undead/spirit
 	movement_delay = 0.2 SECONDS
 
 	blackboard = list(
@@ -13,6 +15,9 @@
 		/datum/ai_planning_subtree/flee_target,
 
 		/datum/ai_planning_subtree/aggro_find_target,
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
+		/datum/ai_planning_subtree/simple_find_horny,
+		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/basic_melee_attack_subtree/no_flee,
 	)
 

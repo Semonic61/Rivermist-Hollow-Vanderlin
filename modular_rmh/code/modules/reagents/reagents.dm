@@ -15,7 +15,7 @@
 	glass_name = "glass of semen"
 	glass_desc = ""
 	// As filling as milk; it costs more to make than it gives back, so nobody lives off their own.
-	nutriment_factor = 1 * REAGENTS_METABOLISM
+	nutriment_factor = 3 * REAGENTS_METABOLISM
 	hydration_factor = 2
 	var/virile = TRUE
 	var/triggers_embryo_pregnancy = FALSE

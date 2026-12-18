@@ -318,13 +318,13 @@
 			if(!instance)
 				to_chat(user, span_warning("The folded space sputters and refuses to open."))
 				return FALSE
-			if(!instance.enter_mob(user, return_turf, return_anchor))
+			if(!instance.enter_mob_with_company(user, return_turf, return_anchor, CALLBACK(src, PROC_REF(can_companion_enter), instance)))
 				to_chat(user, span_warning("The folded space sputters and refuses to open."))
 				return FALSE
 			keep_parent_outside_pocket(instance, return_turf)
 
 		if(POCKET_ACTION_LEAVE)
-			if(!instance?.exit_mob(user))
+			if(!instance?.exit_mob_with_company(user))
 				to_chat(user, span_warning("The way back slips out of reach."))
 				return FALSE
 
@@ -344,6 +344,14 @@
 			return FALSE
 
 	SEND_SIGNAL(parent, COMSIG_POCKET_ACCESS_PERFORMED_ACTION, user, action, src, instance)
+	return TRUE
+
+/// Whether a companion of an entering user may come into instance as well.
+/datum/component/pocket_access/proc/can_companion_enter(datum/pocket_dimension/instance, atom/movable/companion)
+	if(companion == parent || !instance.can_companion_enter(companion))
+		return FALSE
+	if(ismob(companion))
+		return can_perform_action(companion, POCKET_ACTION_ENTER, instance, FALSE)
 	return TRUE
 
 /datum/component/pocket_access/proc/get_management_actions(mob/user, datum/pocket_dimension/instance, inside_pocket)

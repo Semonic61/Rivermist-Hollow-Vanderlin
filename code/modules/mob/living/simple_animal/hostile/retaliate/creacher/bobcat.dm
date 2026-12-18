@@ -45,7 +45,7 @@
 
 	dodgetime = 17
 
-	ai_controller = /datum/ai_controller/volf
+	ai_controller = /datum/ai_controller/volf/bobcat
 
 /obj/effect/decal/remains/bobcat
 	icon = 'icons/roguetown/mob/monster/bobcat.dmi'

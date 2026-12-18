@@ -29,9 +29,10 @@
 	RegisterSignal(parent, COMSIG_SEX_CLIMAX, PROC_REF(on_climax))
 	RegisterSignal(parent, COMSIG_LIVING_DEFEAT_RESCUED, PROC_REF(on_defeat_rescued))
 	RegisterSignal(parent, COMSIG_LIVING_DEFEATED, PROC_REF(on_defeated))
+	RegisterSignal(parent, COMSIG_LIVING_HUNTED, PROC_REF(on_hunted))
 
 /datum/component/defeat_monitor/UnregisterFromParent()
-	UnregisterSignal(parent, list(COMSIG_LIVING_HEALTH_UPDATE, COMSIG_SEX_CLIMAX, COMSIG_LIVING_DEFEAT_RESCUED, COMSIG_LIVING_DEFEATED))
+	UnregisterSignal(parent, list(COMSIG_LIVING_HEALTH_UPDATE, COMSIG_SEX_CLIMAX, COMSIG_LIVING_DEFEAT_RESCUED, COMSIG_LIVING_DEFEATED, COMSIG_LIVING_HUNTED))
 
 /datum/component/defeat_monitor/proc/is_defeat_eligible()
 	var/mob/living/living_parent = parent
@@ -170,6 +171,16 @@
 	SIGNAL_HANDLER
 	reset_shock_defeat_window()
 
+/// A horny mob hunts or uses the parent: offer the "Give in" alert. A null phase ends that hunt.
+/datum/component/defeat_monitor/proc/on_hunted(datum/source, mob/living/hunter, new_phase)
+	SIGNAL_HANDLER
+	var/mob/living/living_parent = parent
+	if(!istype(living_parent))
+		return
+	if(!isnull(new_phase) && !living_parent.defeat_system_is_eligible())
+		return
+	living_parent.note_horny_hunt(hunter, new_phase)
+
 /// A holy character (TRAIT_HOLY) bringing a downed victim to climax frees them - the design's
 /// "ERP with the saints" rescue (section 3.1). A holy one who is actively harming the victim
 /// (aggressive grab / recent attacker) is blocked by defeat_can_be_rescued_by, so only a tender act frees.
@@ -203,6 +214,9 @@
 		return FALSE
 	if(living_parent.has_status_effect(/datum/status_effect/mob_horny_knockout))
 		return FALSE
+	// Giving in on the spot spares the defeat: these climaxes do not count.
+	if(living_parent.is_given_in_to_horny())
+		return FALSE
 	if(source != living_parent)
 		return FALSE
 	if(action_receiver != living_parent)
@@ -233,6 +247,10 @@
 		if(HAS_TRAIT(living_parent, TRAIT_LUSTFUL_STAMINA))
 			horny_defeat_climax_threshold *= SUCCUBUS_HORNY_KO_MULT
 			horny_defeat_climax_threshold_source += " Lust-fed stamina multiplies this threshold by [SUCCUBUS_HORNY_KO_MULT]."
+		// RMH EDIT - a Philia for the instigator makes the encounter harder to resist.
+		if(phobia_has_philia_for(living_parent, instigator))
+			horny_defeat_climax_threshold = max(1, round(horny_defeat_climax_threshold * PHOBIA_PHILIA_DEFEAT_MULT))
+			horny_defeat_climax_threshold_source += " A Philia for them multiplies this threshold by [PHOBIA_PHILIA_DEFEAT_MULT]."
 	else if(!horny_defeat_climax_threshold_source)
 		horny_defeat_climax_threshold_source = "Threshold source: explicitly cached for this encounter."
 	horny_defeat_climax_count = min(horny_defeat_climax_count + 1, horny_defeat_climax_threshold)

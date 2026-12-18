@@ -1,6 +1,6 @@
 /obj/item/clothing/neck/bevor/aasimar
 	name = "aasimari gorget"
-	desc = "Chiseled lips of polished gilbranze, forever curled to mimic an expression you can't quite parse."
+	desc = "Chiseled lips of polished gilt bronze, forever curled to mimic an expression you can't quite parse."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = null
@@ -125,25 +125,6 @@
 			H.update_inv_neck()
 			H.update_inv_head()
 
-/obj/item/clothing/neck/coif/padded
-	name = "padded coif"
-	desc = "A gambeson's coif, hewn from cloth. It can either be worn beneath a helmet to cushion one's skull from punishment, or worn on its own to keep one's cheeks warm in more frigid climates."
-	icon = 'modular_azurepeak/icons/clothing/neck_2.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/neck.dmi'
-	sleeved = null
-	icon_state = "ccoif"
-	item_state = "ccoif"
-	color = "#ad977d"
-	flags_inv = HIDEEARS|HIDEHAIR
-	slot_flags = ITEM_SLOT_NECK|ITEM_SLOT_HEAD
-	blocksound = SOFTHIT
-	body_parts_covered = NECK|HAIR|EARS|HEAD
-	armor_type = /datum/armor/ported/padded
-	adjustable = CAN_CADJUST
-	toggle_icon_state = TRUE
-	sewrepair = TRUE
-	ported_clothing = TRUE
-
 /obj/item/clothing/neck/gorget/bronze
 	name = "bronze neckguard"
 	desc = "An interlinked veil of bronze plates, shielding the throat from terrible wounds since the dawn of tyme. Piercing blows may sunder the plate, but - as long as the alloy persists - so shall you."
@@ -158,7 +139,7 @@
 
 /obj/item/clothing/neck/gorget/steel
 	name = "steel gorget"
-	desc = "A series of steel plates designed to protect the neck, traditionally worn atop a jacket or cuirass. It bears a mammon-sized divet along its right flank; the certification of its 'proofedness' against a longbow's strike."
+	desc = "A series of steel plates designed to protect the neck, traditionally worn atop a jacket or cuirass. It bears a coin-sized dent along its right flank; the certification of its 'proofedness' against a longbow's strike."
 	icon = 'modular_azurepeak/icons/clothing/neck_2.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/neck.dmi'
 	sleeved = null

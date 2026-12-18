@@ -38,6 +38,7 @@ SUBSYSTEM_DEF(statpanels)
 			"Server Time: [time2text(world.timeofday, "YYYY-MM-DD hh:mm:ss", world.timezone)]",
 			"Round Time: [ROUND_TIME()]",
 			"In-Character Time: [station_time_timestamp()]",
+			list("Date: ", get_ic_date_as_string(), "statbrowser_calendar=1"), //RMH EDITED
 			"Time of Day: [GLOB.tod]",
 			"Time Dilation: [round(SStime_track.time_dilation_current,1)]% AVG:([round(SStime_track.time_dilation_avg_fast,1)]%, [round(SStime_track.time_dilation_avg,1)]%, [round(SStime_track.time_dilation_avg_slow,1)]%)",
 		)
@@ -72,19 +73,21 @@ SUBSYSTEM_DEF(statpanels)
 		if(!target.holder)
 			target.stat_panel.send_message("remove_admin_tabs")
 		else
-			if(!("MC" in target.panel_tabs) || !("Tickets" in target.panel_tabs))
-				target.stat_panel.send_message("add_admin_tabs", target.holder.href_token)
+			// With the new Admin Menu only the Tickets tab stays on the panel: MC and SDQL2 live in the menu.
+			var/classic_admin_tabs = !target.uses_admin_menu()
+			if(!("Tickets" in target.panel_tabs) || (classic_admin_tabs && !("MC" in target.panel_tabs)))
+				target.stat_panel.send_message("add_admin_tabs", list("token" = target.holder.href_token, "classic" = classic_admin_tabs))
 
-			if(target.stat_tab == "MC" && ((num_fires % mc_wait == 0)))
+			if(classic_admin_tabs && target.stat_tab == "MC" && ((num_fires % mc_wait == 0)))
 				set_MC_tab(target)
 
 			if(target.stat_tab == "Tickets" && num_fires % default_wait == 0)
 				set_tickets_tab(target)
 
-			if(!length(GLOB.sdql2_queries) && ("SDQL2" in target.panel_tabs))
+			if((!classic_admin_tabs || !length(GLOB.sdql2_queries)) && ("SDQL2" in target.panel_tabs))
 				target.stat_panel.send_message("remove_sdql2")
 
-			else if(length(GLOB.sdql2_queries) && (target.stat_tab == "SDQL2" || !("SDQL2" in target.panel_tabs)) && num_fires % default_wait == 0)
+			else if(classic_admin_tabs && length(GLOB.sdql2_queries) && (target.stat_tab == "SDQL2" || !("SDQL2" in target.panel_tabs)) && num_fires % default_wait == 0)
 				set_SDQL2_tab(target)
 
 		if(target.mob)
@@ -206,7 +209,8 @@ SUBSYSTEM_DEF(statpanels)
 	if(!target.holder)
 		return FALSE
 
-	if(target.stat_tab == "MC")
+	var/classic_admin_tabs = !target.uses_admin_menu()
+	if(target.stat_tab == "MC" && classic_admin_tabs)
 		set_MC_tab(target)
 		return TRUE
 
@@ -217,7 +221,7 @@ SUBSYSTEM_DEF(statpanels)
 	if(!length(GLOB.sdql2_queries) && ("SDQL2" in target.panel_tabs))
 		target.stat_panel.send_message("remove_sdql2")
 
-	else if(length(GLOB.sdql2_queries) && target.stat_tab == "SDQL2")
+	else if(classic_admin_tabs && length(GLOB.sdql2_queries) && target.stat_tab == "SDQL2")
 		set_SDQL2_tab(target)
 
 /// Stat panel window declaration

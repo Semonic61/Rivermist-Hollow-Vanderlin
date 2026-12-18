@@ -1,7 +1,17 @@
 //----------------- INFAREDBARON SPRITEWORK/ARMOR.DM ---------------------
 
+// Path-only bases for the items below, not items themselves.
 /obj/item/clothing/suit
-	misc_flags = CRAFTING_TEST_EXCLUDE
+	abstract_type = /obj/item/clothing/suit
+
+/obj/item/clothing/suit/roguetown
+	abstract_type = /obj/item/clothing/suit/roguetown
+
+/obj/item/clothing/suit/roguetown/armor
+	abstract_type = /obj/item/clothing/suit/roguetown/armor
+
+/obj/item/clothing/suit/roguetown/armor/leather
+	abstract_type = /obj/item/clothing/suit/roguetown/armor/leather
 
 /obj/item/clothing/suit/roguetown/armor/guildguard
 	name = "guild guard cuirass"
@@ -161,3 +171,75 @@
 	nodismemsleeves = TRUE
 	sleevetype = null
 	sleeved = null
+
+// Recipes
+
+/datum/anvil_recipe/armor/steel/guildguard_cuirass
+	name = "Guild Guard Cuirass (+Bar, +Cloth)"
+	recipe_name = "a guild guard cuirass"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/cloth)
+	created_item = /obj/item/clothing/suit/roguetown/armor/guildguard
+	craftdiff = 3
+
+/datum/repeatable_crafting_recipe/sewing/weaving/duchess_gown
+	name = "duchess' court gown"
+	output = /obj/item/clothing/suit/roguetown/armor/leather/duchess
+	requirements = list(/obj/item/natural/cloth = 3,
+				/obj/item/natural/silk = 4)
+	craftdiff = 5
+	category = "Dress"
+
+/datum/repeatable_crafting_recipe/leather/marshall_uniform
+	name = "marshall uniform"
+	output = /obj/item/clothing/suit/roguetown/armor/leather/marshall
+	requirements = list(/obj/item/natural/hide/cured = 3,
+				/obj/item/natural/cloth = 2,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 4
+	category = "Armor"
+
+/datum/repeatable_crafting_recipe/sewing/weaving/burgmeister_vestments
+	name = "burgmeister's civic vestments"
+	output = /obj/item/clothing/suit/roguetown/armor/leather/burgmeister
+	requirements = list(/obj/item/natural/cloth = 3,
+				/obj/item/natural/silk = 3)
+	craftdiff = 5
+
+/datum/repeatable_crafting_recipe/sewing/weaving/adjutant_uniform
+	name = "councilor's uniform"
+	output = /obj/item/clothing/suit/roguetown/armor/leather/adjutant
+	requirements = list(/obj/item/natural/cloth = 3,
+				/obj/item/natural/silk = 1,
+				/obj/item/natural/hide/cured = 1)
+	craftdiff = 4
+	category = "Armor"
+
+/datum/repeatable_crafting_recipe/sewing/weaving/clerk_attire
+	name = "council clerk attire"
+	output = /obj/item/clothing/suit/roguetown/armor/leather/heiress
+	requirements = list(/obj/item/natural/cloth = 3,
+				/obj/item/natural/silk = 1)
+	craftdiff = 4
+	category = "Dress"
+
+/datum/repeatable_crafting_recipe/sewing/weaving/councillor_attire
+	name = "councilor's formal attire"
+	output = /obj/item/clothing/suit/roguetown/armor/councillor
+	requirements = list(/obj/item/natural/cloth = 4,
+				/obj/item/natural/silk = 2)
+	craftdiff = 5
+	category = "Armor"
+
+/datum/repeatable_crafting_recipe/sewing/weaving/magos_robes
+	name = "magos-administrator robes"
+	output = /obj/item/clothing/suit/roguetown/armor/leather/magos
+	requirements = list(/obj/item/natural/cloth = 3,
+				/obj/item/natural/silk = 2)
+	craftdiff = 4
+
+/datum/repeatable_crafting_recipe/sewing/weaving/banker_suit
+	name = "guild banker's suit"
+	output = /obj/item/clothing/suit/roguetown/armor/leather/banker
+	requirements = list(/obj/item/natural/cloth = 3,
+				/obj/item/natural/silk = 2)
+	craftdiff = 5

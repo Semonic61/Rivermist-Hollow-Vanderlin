@@ -26,7 +26,7 @@
 
 /obj/item/clothing/neck/gorget/steel/gold
 	name = "gold-plated gorget"
-	desc = "A series of steel plates designed to protect the neck, traditionally worn atop a jacket or cuirass. It bears a mammon-sized divet along its right flank; the certification of its 'proofedness' against a longbow's strike. This one is covered in a thin layer of gold."
+	desc = "A series of steel plates designed to protect the neck, traditionally worn atop a jacket or cuirass. It bears a coin-sized dent along its right flank; the certification of its 'proofedness' against a longbow's strike. This one is covered in a thin layer of gold."
 	icon = 'modular_azurepeak/icons/clothing/neck_2.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/neck.dmi'
 	sleeved = null

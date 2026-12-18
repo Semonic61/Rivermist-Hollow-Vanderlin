@@ -5,11 +5,10 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = null
 	icon_state = "shadedhat"
+	art_raised_first = TRUE
 	item_state = "shadedhat"
 	color = null
-	body_parts_covered = HEAD|HAIR
 	block2add = null
-	flags_inv = HIDEHAIR
 	ported_clothing = TRUE
 	hint_decorate = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE
@@ -63,31 +62,11 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null
 	icon_state = "abyssorhood"
+	art_raised_first = TRUE
 	item_state = "abyssorhood"
 	color = null
 	body_parts_covered = NECK
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
-	dynamic_hair_suffix = ""
-	edelay_type = 1
-	adjustable = CAN_CADJUST
-	toggle_icon_state = TRUE
-	max_integrity = 180
-	salvage_result = /obj/item/natural/cloth
-	salvage_amount = 1
-	ported_clothing = TRUE
-
-/obj/item/clothing/head/roguehood/eorahood
-	name = "opera hood"
-	desc = "An opera mask worn by the faithful of Sune, usually during their rituals. Comes with a hood that can be pulled up for warmth."
-	icon = 'modular_azurepeak/icons/clothing/head.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/64x64/head.dmi'
-	sleeved = null
-	icon_state = "eorahood"
-	color = null
-	bloody_icon_state = "helmetblood"
-	worn_x_dimension = 64
-	worn_y_dimension = 64
-	resistance_flags = FIRE_PROOF
 	dynamic_hair_suffix = ""
 	edelay_type = 1
 	adjustable = CAN_CADJUST
@@ -104,6 +83,7 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null
 	icon_state = "hijab"
+	art_raised_first = TRUE
 	item_state = "hijab"
 	max_integrity = ARMOR_INT_HELMET_LEATHER
 	armor_type = /datum/armor/ported/leather
@@ -120,6 +100,7 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null
 	icon_state = "monkhood"
+	art_raised_first = TRUE
 	item_state = "monkhood"
 	max_integrity = ARMOR_INT_HELMET_LEATHER
 	armor_type = /datum/armor/ported/leather
@@ -136,13 +117,13 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null
 	icon_state = "psydonhood"
+	art_raised_first = TRUE
 	item_state = "psydonhood"
 	color = null
 	blocksound = SOFTHIT
 	break_sound = 'sound/foley/cloth_rip.ogg'
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
-	body_parts_covered = NECK | HEAD | HAIR
-	flags_inv = HIDEEARS|HIDEFACE|HIDEHAIR|HIDEFACIALHAIR
+	body_parts_covered = NECK
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
 	armor_type = /datum/armor/ported/leather
 	dynamic_hair_suffix = ""
@@ -162,11 +143,11 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null
 	icon_state = "ravoxhood"
+	art_raised_first = TRUE
 	item_state = "ravoxhood"
 	color = null
 	body_parts_covered = NECK
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
-	flags_inv = HIDEEARS|HIDEHAIR|HIDEFACIALHAIR
 	block2add = null
 	dynamic_hair_suffix = ""
 	edelay_type = 1
@@ -197,17 +178,17 @@
 	adjustable = CANT_CADJUST
 
 /obj/item/clothing/head/roguehood/undividedcleric
-	name = "undivided clerical hood"
+	name = "pantheon clerical hood"
 	desc = "A hood worn by those who guide the faithful of the whole pantheon across Faerun."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
 	sleeved = null
 	icon_state = "monkhood"
+	art_raised_first = TRUE
 	item_state = "monkhood"
 	color = "#999999"
 	body_parts_covered = NECK
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
-	flags_inv = HIDEEARS|HIDEHAIR|HIDEFACIALHAIR
 	block2add = null
 	dynamic_hair_suffix = ""
 	edelay_type = 1
@@ -294,22 +275,6 @@
 			return
 	return ..()
 
-/obj/item/clothing/head/necramask
-	name = "death mask"
-	desc = "A hood with a decorated jaw bone at the chin, normally worn by some followers of Jergal as a form of devotion."
-	icon = 'modular_azurepeak/icons/clothing/head.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/head.dmi'
-	sleeved = null
-	icon_state = "deathface"
-	item_state = "deathface"
-	color = null
-	body_parts_covered = NECK|MOUTH
-	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
-	flags_inv = HIDEEARS|HIDEHAIR|HIDEFACIALHAIR
-	dynamic_hair_suffix = ""
-	sewrepair = TRUE
-	ported_clothing = TRUE
-
 /obj/item/clothing/head/roguehood/abyssor_painter
 	name = "quicksilver hood"
 	desc = "A hood worn by the followers of Umberlee, with a unique spiral wrapping. How do they even see out of this? It's said out of the many pigments of the dream, the most potent resembles quicksilver. Hoods like these are designed to capture the fumes that are given off by the silvery paint... after completing certain rites."
@@ -317,6 +282,7 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/special/onmob/abyssor.dmi'
 	sleeved = null
 	icon_state = "silverhood"
+	art_raised_first = TRUE
 	item_state = "silverhood"
 	color = null
 	body_parts_covered = NECK

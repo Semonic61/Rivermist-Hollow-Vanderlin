@@ -1,4 +1,5 @@
 /obj/item/clothing/shirt/undershirt/artificer/donator_thistle
+	allowed_race = list(SPEC_ID_DWARF)
 	name = "underdwelling artificer's shirt"
 	desc = "Soft fabrics, interwoven to cradle both the bosom and neck. Colloquially termed as a 'turtleneck', both due to its coverage and the fact that only those of shorter stature can properly wear it. It almost feels like wearing nothing at all.. <i>nothing at all!</i>"
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
@@ -33,7 +34,7 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/shirt/freifechter/loadout
-	name = "aesthetic fencing shirt"
+	name = "plain fencing shirt"
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_armor.dmi'

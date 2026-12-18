@@ -90,11 +90,34 @@
 /obj/item/organ/genitals/penis
 	/// Length in centimetres; zero derives one from the visual size bucket.
 	var/length_cm = 0
+	/// Shrinks along with an owner in a shrunken form; toys keep their size.
+	var/follows_owner_size = TRUE
 
-/obj/item/organ/genitals/penis/proc/get_length_cm()
+/obj/item/organ/genitals/penis/strapon
+	follows_owner_size = FALSE
+
+/// The chosen length, never scaled by the owner's form.
+/obj/item/organ/genitals/penis/proc/get_chosen_length_cm()
 	if(length_cm > 0)
 		return length_cm
 	return get_penis_length_for_size(organ_size)
+
+/// The length as it is now: the chosen length scaled by the owner's current form.
+/obj/item/organ/genitals/penis/proc/get_length_cm()
+	return get_chosen_length_cm() * get_owner_size_scale()
+
+/// Scale the owner's form puts on this penis; 1 at full size.
+/obj/item/organ/genitals/penis/proc/get_owner_size_scale()
+	if(!follows_owner_size || !ishuman(owner))
+		return 1
+	var/mob/living/carbon/human/human_owner = owner
+	return human_owner.get_genital_size_scale()
+
+/// Sprite size bucket as shown now; a shrunken form can drop it to a smaller bucket.
+/obj/item/organ/genitals/penis/proc/get_shown_organ_size()
+	if(get_owner_size_scale() >= 1)
+		return organ_size
+	return min(organ_size, get_penis_visual_size(get_length_cm()))
 
 /obj/item/organ/genitals/penis/get_insert_girth()
 	return get_length_cm() * get_penis_girth_ratio(penis_type)

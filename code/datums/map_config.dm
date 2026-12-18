@@ -72,6 +72,17 @@
 		qdel(config)
 		return load_default_map_config()
 
+	//RMH EDITED START - the saved map choice is a copy of a map json and goes stale when that json changes
+	if(filename == PATH_TO_NEXT_MAP_JSON)
+		var/newer_json = find_newer_map_json()
+		var/datum/map_config/newer = newer_json ? load_default_map_config() : null
+		if(newer?.LoadConfig(newer_json, TRUE))
+			log_world("[PATH_TO_NEXT_MAP_JSON] was an outdated copy of [newer_json]. Loading [newer_json] and saving it as the map choice.")
+			fcopy(newer_json, PATH_TO_NEXT_MAP_JSON)
+			qdel(config)
+			return newer
+	//RMH EDITED END
+
 	return config
 
 #define CHECK_EXISTS(X) if(!istext(json[X])) { log_world("[##X] missing from json!"); return; }

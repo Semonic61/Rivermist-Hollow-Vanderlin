@@ -13,6 +13,11 @@
 #define ACCENT_HALFLING "No Swearing!"
 #define ACCENT_KOBOLD "Scale-thing!"
 
+/// Species and picked accents rewrite speech only while this is TRUE.
+GLOBAL_VAR_INIT(speech_accents_enabled, FALSE)
+/// The spelling autocorrect and its warning to the speaker run only while this is TRUE.
+GLOBAL_VAR_INIT(speech_autocorrect_enabled, FALSE)
+
 GLOBAL_LIST_INIT(accent_list, list(
 	ACCENT_NONE = list(),
 	ACCENT_DEFAULT = list(),

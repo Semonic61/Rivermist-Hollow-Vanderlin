@@ -91,6 +91,11 @@
 	cost = 45
 	contains = /obj/item/clothing/head/helmet/ironpot/lakkariancap
 
+/datum/supply_pack/armor/iron/kettle_iron
+	name = "Iron Kettle Helmet"
+	cost = 25
+	contains = /obj/item/clothing/head/helmet/kettle/iron
+
 /datum/supply_pack/armor/iron/coppergatehelm
 	name = "Watch coppergate helm"
 	cost = 150
@@ -107,6 +112,11 @@
 	name = "Iron Chain Coif"
 	cost = 25
 	contains = /obj/item/clothing/neck/chaincoif/iron
+
+/datum/supply_pack/armor/iron/gorget
+	name = "Iron Gorget"
+	cost = 25
+	contains = /obj/item/clothing/neck/gorget
 
 // ARMOR
 
@@ -159,6 +169,11 @@
 	cost = 25
 	contains = /obj/item/clothing/gloves/chain/iron
 
+/datum/supply_pack/armor/iron/plate_gloves_iron
+	name = "Iron Plate Gauntlets"
+	cost = 25
+	contains = /obj/item/clothing/gloves/plate/iron
+
 // PANTS
 
 /datum/supply_pack/armor/iron/chainlegs_iron
@@ -171,12 +186,22 @@
 	cost = 25
 	contains = /obj/item/clothing/pants/chainlegs/kilt/iron
 
+/datum/supply_pack/armor/iron/platelegs_iron
+	name = "Iron Plated Chausses"
+	cost = 30
+	contains = /obj/item/clothing/pants/platelegs/iron
+
 // BOOTS
 
 /datum/supply_pack/armor/iron/light_armor_boots
 	name = "Iron Boots"
 	cost = 25
 	contains = /obj/item/clothing/shoes/boots/armor/light
+
+/datum/supply_pack/armor/iron/maille_boots_iron
+	name = "Iron Chainmail Boots"
+	cost = 25
+	contains = /obj/item/clothing/shoes/boots/armor/ironmaille
 //RMH EDITED END
 
 // STEEL GEAR
@@ -326,7 +351,7 @@
 /datum/supply_pack/armor/steel/zplategloves
 	name = "Zakhara Plate Gloves"
 	cost = 55
-	contains = /obj/item/clothing/armor/rare/zaladplate
+	contains = /obj/item/clothing/gloves/rare/zaladplate
 
 /datum/supply_pack/armor/steel/plate_gloves
 	name = "Heavy Plate Gloves"

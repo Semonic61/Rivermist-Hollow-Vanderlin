@@ -683,7 +683,7 @@
 	name = "Summonable Extra Genitals"
 	desc = "I can summon, customize, and dismiss an extra penis and testicles. Requires a vagina and no existing penis or testicles."
 	incompatible_quirks = list(/datum/quirk/neutral/extra_genitals)
-	point_value = -4
+	point_value = 0
 
 /datum/quirk/positive/summonable_extra_genitals/on_spawn()
 	. = ..()

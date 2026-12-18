@@ -10,6 +10,7 @@ import {
   type ReactNode,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
 } from 'react';
 import { type Box, KeyListener } from 'tgui-core/components';
@@ -38,24 +39,45 @@ type Props = Partial<{
   buttons: ReactNode;
   canClose: BooleanLike;
   height: number;
+  hideStatusIcon: boolean;
+  /** Reopen at the size the user last gave this window. */
+  rememberSize: boolean;
+  /** RMH: always open at the centre of the screen. */
+  centered: boolean;
   theme: string;
   title: string;
   width: number;
 }> &
   PropsWithChildren;
 
+/** No theme or the house theme follows the player's window style, sent in config. */
+export function resolveWindowTheme(
+  requested: string | undefined,
+  playerStyle: string | undefined,
+): string | undefined {
+  if (requested && requested !== 'vanderlin') {
+    return requested;
+  }
+  return playerStyle || requested;
+}
+
 export function Window(props: Props) {
   const { config, suspended, debug } = useBackend();
 
   const {
     canClose = true,
-    theme = config.window?.theme,
+    theme: requestedTheme,
     title,
     children,
     buttons,
     width,
     height,
+    hideStatusIcon,
+    rememberSize = false,
+    centered = false,
   } = props;
+
+  const theme = resolveWindowTheme(requestedTheme, config.window?.theme);
 
   const [isReadyToRender, setIsReadyToRender] = useState(false);
 
@@ -69,6 +91,9 @@ export function Window(props: Props) {
   }, []);
 
   const { scale } = config?.window || false;
+  // RMH: a centered window is centered once; later size changes keep the
+  // place the user dragged it to.
+  const placed = useRef(false);
 
   useEffect(() => {
     if (!suspended && isReadyToRender) {
@@ -76,6 +101,9 @@ export function Window(props: Props) {
         const options = {
           ...config.window,
           size: DEFAULT_SIZE,
+          rememberSize,
+          centered: centered && !placed.current,
+          keepPosition: centered && placed.current,
         };
 
         if (width && height) {
@@ -85,6 +113,7 @@ export function Window(props: Props) {
           setWindowKey(config.window.key);
         }
         recallWindowGeometry(options);
+        placed.current = true;
         Byond.winset(Byond.windowId, {
           'is-visible': true,
         });
@@ -100,7 +129,7 @@ export function Window(props: Props) {
     return () => {
       logger.log('unmounting');
     };
-  }, [isReadyToRender, width, height, scale]);
+  }, [isReadyToRender, width, height, scale, rememberSize, centered]);
 
   // Determine when to show dimmer
   const showDimmer =
@@ -114,6 +143,7 @@ export function Window(props: Props) {
       <TitleBar
         title={title || decodeHtmlEntities(config.title)}
         status={config.status}
+        hideStatusIcon={hideStatusIcon}
         onDragStart={dragStartHandler}
         onClose={suspendStart}
         canClose={canClose}

@@ -7,7 +7,7 @@
 
 /datum/component/storage/concrete/grid/messkit/New(datum/P, ...)
 	. = ..()
-	can_hold = typecacheof(list(/obj/item/kitchen, /obj/item/folding_table_stored, /obj/item/cooking, /obj/item/reagent_containers/food/snacks, /obj/item/reagent_containers, /obj/item/mobilestove))
+	can_hold = typecacheof(list(/obj/item/kitchen, /obj/item/folding_table_stored, /obj/item/cooking, /obj/item/reagent_containers/food/snacks, /obj/item/reagent_containers, /obj/item/mobilestove, /obj/item/plate))
 
 /obj/item/storage/messkit
 	item_weight = 750 GRAMS

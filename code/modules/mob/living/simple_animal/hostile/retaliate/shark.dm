@@ -20,7 +20,7 @@
 	melee_damage_lower = 18
 	melee_damage_upper = 24
 
-	ai_controller = /datum/ai_controller/volf // Laziness
+	ai_controller = /datum/ai_controller/volf/shark
 
 /mob/living/simple_animal/hostile/retaliate/shark/Initialize()
 	. = ..()

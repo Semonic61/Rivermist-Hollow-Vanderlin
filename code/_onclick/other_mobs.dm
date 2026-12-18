@@ -213,7 +213,7 @@
 		var/used_limb = src.find_used_grab_limb(user, accurate = TRUE)
 		B.name = "[src]'s [parse_zone(used_limb)]"
 		var/obj/item/bodypart/BP = get_bodypart(check_zone(used_limb))
-		BP.grabbedby += B
+		LAZYADD(BP.grabbedby, B)
 		B.grabbed = src
 		B.grabbee = user
 		B.limb_grabbed = BP
@@ -322,6 +322,12 @@
 			if(iscarbon(src))
 				var/mob/living/carbon/C = src
 				if(C.mouth)
+					// A bite already held on this target chews into it, as the mouth icon does.
+					var/obj/item/grabbing/bite/held_bite = C.mouth
+					if(istype(held_bite) && held_bite.grabbed == A)
+						if(held_bite.valid_check())
+							held_bite.bitelimb(C)
+						return
 					to_chat(src, span_warning("My mouth has something in it."))
 					return
 			changeNext_move(mmb_intent.clickcd)
@@ -489,8 +495,7 @@
 								stealpos.Add(victim.get_item_by_slot(ITEM_SLOT_BELT_L))
 					//RMH EDITED END
 					if(BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_PRECISE_L_HAND)
-						if (victim.get_item_by_slot(ITEM_SLOT_RING))
-							stealpos.Add(victim.get_item_by_slot(ITEM_SLOT_RING))
+						stealpos += victim.get_items_by_slot(ITEM_SLOT_RING)
 				if(length(stealpos) > 0)
 					var/obj/item/picked = pick(stealpos)
 					if(HAS_TRAIT(picked, TRAIT_HARD_TO_STEAL))
@@ -633,7 +638,7 @@
 		animate(src, pixel_z = pixel_z + 6, time = 1, flags = ANIMATION_PARALLEL)
 		animate(pixel_z = prev_pixel_z, transform = turn(transform, pick(-12, 0, 12)), time=2)
 		animate(transform = prev_transform, time = 0)
-		throw_at(target, 1, 1, spin = FALSE)
+		throw_at(target, 1, 1, spin = FALSE, callback = CALLBACK(src, PROC_REF(jump_landed)))
 
 /mob/living/proc/jump_ended(extra_tile)
 	if(QDELETED(src) || isopenspace(loc))
@@ -644,12 +649,22 @@
 			playsound(landing_turf, landing_turf.landsound, 100, FALSE)
 	if(extra_tile && isturf(loc))
 		addtimer(CALLBACK(src, PROC_REF(jump_extra_step), loc), 0.1 SECONDS)
+		return
+	jump_landed()
 
 /// Let the first throw finish cleanup before beginning the running jump's final step.
 /mob/living/proc/jump_extra_step(turf/landing_turf)
 	if(QDELETED(src) || throwing || loc != landing_turf)
 		return
-	throw_at(get_step(src, dir), 1, 1, spin = FALSE)
+	throw_at(get_step(src, dir), 1, 1, spin = FALSE, callback = CALLBACK(src, PROC_REF(jump_landed)))
+
+/// The jump's last touchdown: heeled shoes may make the jumper fall.
+/mob/living/proc/jump_landed()
+	if(QDELETED(src) || isopenspace(loc))
+		return
+	var/obj/item/clothing/shoes/worn_shoes = get_item_by_slot(ITEM_SLOT_SHOES)
+	if(istype(worn_shoes))
+		worn_shoes.roll_heel_jump_fall(src)
 
 #undef FLIP_DIRECTION_CLOCKWISE
 #undef FLIP_DIRECTION_ANTICLOCKWISE

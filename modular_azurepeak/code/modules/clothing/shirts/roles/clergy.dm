@@ -13,20 +13,6 @@
 	dyeable = TRUE
 	ported_clothing = TRUE
 
-/obj/item/clothing/shirt/robe/lunar
-	name = "moonlit robe"
-	desc = "A moon-silver robe that catches the glint of Mystra's light."
-	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/shirts.dmi'
-	icon_state = "lunarrobe"
-	item_state = "lunarrobe"
-	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
-	r_sleeve_status = SLEEVE_NORMAL
-	l_sleeve_status = SLEEVE_NORMAL
-	color = null
-	ported_clothing = TRUE
-
 /obj/item/clothing/shirt/robe/pointfex
 	name = "pontifex's qaba"
 	desc = "A slimmed down, tighter fitting robe made of fine silks and fabrics. Somehow you feel more mobile in it than in the nude. Despite the light fabric, it offers decent protection."
@@ -60,8 +46,8 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/shirt/robe/undividedcleric
-	name = "undivided clerical robe"
-	desc = "Undivided, we walk - a Pantheon of Many, guiding Faerun's wanderers towards providence."
+	name = "pantheon clerical robe"
+	desc = "United, we walk - a Pantheon of Many, guiding Faerun's wanderers towards providence."
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
 	sleeved = null
@@ -75,7 +61,7 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/shirt/robe/hierophant/loadout
-	name = "aesthetic hierophant's kandys"
+	name = "plain hierophant's kandys"
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_armor.dmi'
@@ -110,7 +96,7 @@
 	to_chat(user, span_notice("I must lay down my robes and rest; even God's chosen must rest.."))
 
 /obj/item/clothing/shirt/robe/pointfex/loadout
-	name = "aesthetic pontifex's qaba"
+	name = "plain pontifex's qaba"
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_armor.dmi'
@@ -165,7 +151,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/shirt/robe/abyssor_painter_sea
-	name = "sea robe"
+	name = "storm-painter's robe"
 	desc = "A long robe formed of many layers of thin, light fabric, designed not to grow heavy while waterlogged. Worn by Umberlants who follow the path of the storm-painters, dyed in a pattern that resembles the waves of the Trackless Sea."
 	icon = 'modular_azurepeak/icons/clothing/special/abyssor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/special/onmob/abyssor.dmi'

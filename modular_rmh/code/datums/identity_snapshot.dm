@@ -81,10 +81,82 @@
 	var/facial_hair_color
 	var/eye_color_right
 	var/eye_color_left
+	/// Field lists for every appearance feature on the source, rebuilt by restore_appearance_features().
+	/// A species change wipes and re-rolls these features, so apply() always restores the captured set.
+	var/list/appearance_features
+	/// Occupation this face claims on examine while worn as a disguise. Not captured; disguise owners set it.
+	var/cover_title
 
 /datum/identity_snapshot/Destroy()
 	QDEL_NULL(dna)
+	appearance_features = null
 	return ..()
+
+/// Hair of every kind, face details and accessories carry no state beyond their look.
+/datum/identity_snapshot/proc/is_appearance_feature(datum/bodypart_feature/feature)
+	return istype(feature, /datum/bodypart_feature/hair) || istype(feature, /datum/bodypart_feature/face_detail) || istype(feature, /datum/bodypart_feature/accessory)
+
+/datum/identity_snapshot/proc/capture_appearance_features(mob/living/carbon/human/source)
+	appearance_features = list()
+	for(var/obj/item/bodypart/bodypart as anything in source.bodyparts)
+		for(var/datum/bodypart_feature/feature as anything in bodypart.bodypart_features)
+			if(!is_appearance_feature(feature))
+				continue
+			var/list/feature_colors = feature.accessory_colors
+			var/list/fields = list(
+				"type" = feature.type,
+				"accessory_type" = feature.accessory_type,
+				"accessory_colors" = islist(feature_colors) ? feature_colors.Copy() : feature_colors,
+			)
+			if(istype(feature, /datum/bodypart_feature/hair))
+				var/datum/bodypart_feature/hair/hair_feature = feature
+				fields["hair_color"] = hair_feature.hair_color
+				fields["natural_color"] = hair_feature.natural_color
+				fields["natural_gradient"] = hair_feature.natural_gradient
+				fields["hair_dye_color"] = hair_feature.hair_dye_color
+				fields["hair_dye_gradient"] = hair_feature.hair_dye_gradient
+				fields["natural_accessory_type"] = hair_feature.natural_accessory_type
+			if(istype(feature, /datum/bodypart_feature/hair/body_hair))
+				var/datum/bodypart_feature/hair/body_hair/body_hair = feature
+				fields["current_level"] = body_hair.current_level
+				fields["target_level"] = body_hair.target_level
+				fields["growth_enabled"] = body_hair.growth_enabled
+				fields["material"] = body_hair.material
+			appearance_features += list(fields)
+
+/// Replaces the target's appearance features with the captured ones, so features the source lacked are removed.
+/// Returns FALSE for a snapshot that never captured features.
+/datum/identity_snapshot/proc/restore_appearance_features(mob/living/carbon/human/target)
+	if(!islist(appearance_features))
+		return FALSE
+	for(var/obj/item/bodypart/bodypart as anything in target.bodyparts)
+		for(var/datum/bodypart_feature/feature as anything in LAZYCOPY(bodypart.bodypart_features))
+			if(!is_appearance_feature(feature))
+				continue
+			bodypart.bodypart_features -= feature
+			qdel(feature)
+	for(var/list/fields as anything in appearance_features)
+		var/feature_type = fields["type"]
+		var/datum/bodypart_feature/feature = new feature_type()
+		feature.accessory_type = fields["accessory_type"]
+		var/list/colors = fields["accessory_colors"]
+		feature.accessory_colors = islist(colors) ? colors.Copy() : colors
+		if(istype(feature, /datum/bodypart_feature/hair))
+			var/datum/bodypart_feature/hair/hair_feature = feature
+			hair_feature.hair_color = fields["hair_color"]
+			hair_feature.natural_color = fields["natural_color"]
+			hair_feature.natural_gradient = fields["natural_gradient"]
+			hair_feature.hair_dye_color = fields["hair_dye_color"]
+			hair_feature.hair_dye_gradient = fields["hair_dye_gradient"]
+			hair_feature.natural_accessory_type = fields["natural_accessory_type"]
+		if(istype(feature, /datum/bodypart_feature/hair/body_hair))
+			var/datum/bodypart_feature/hair/body_hair/body_hair = feature
+			body_hair.current_level = fields["current_level"]
+			body_hair.target_level = fields["target_level"]
+			body_hair.growth_enabled = fields["growth_enabled"]
+			body_hair.material = fields["material"]
+		target.add_bodypart_feature(feature)
+	return TRUE
 
 /// Rebuilds one DNA datum from a body's live organs without sharing organ-DNA references.
 /datum/identity_snapshot/proc/capture_organ_dna(mob/living/carbon/human/source, datum/dna/target_dna)
@@ -123,6 +195,7 @@
 	facial_hair_color = source.get_facial_hair_color()
 	eye_color_right = source.get_eye_color(RIGHT_SIDE)
 	eye_color_left = source.get_eye_color(LEFT_SIDE)
+	capture_appearance_features(source)
 	return src
 
 /// Applies this snapshot to a live human's current body. Returns TRUE on success.
@@ -145,10 +218,13 @@
 	target.voice_color = voice_color
 	target.honorary = honorary
 	target.honorary_suffix = honorary_suffix
-	target.set_hair_color(hair_color, FALSE)
-	target.set_hair_style(hair_style_type, FALSE)
-	target.set_facial_hair_color(facial_hair_color, FALSE)
-	target.set_facial_hair_style(facial_hair_style_type, FALSE)
+	// The species swap re-rolled hair and other features for the body's old gender. Rebuild them
+	// exactly, including removing a beard the source never had.
+	if(!restore_appearance_features(target))
+		target.set_hair_color(hair_color, FALSE)
+		target.set_hair_style(hair_style_type, FALSE)
+		target.set_facial_hair_color(facial_hair_color, FALSE)
+		target.set_facial_hair_style(facial_hair_style_type, FALSE)
 	target.set_eye_color(eye_color_right, eye_color_left, FALSE)
 	// Organ sprites cache their colors from skin tone at build time; rebuild after the swap
 	target.update_organ_colors()

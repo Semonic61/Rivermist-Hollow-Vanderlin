@@ -23,7 +23,7 @@
 	if(controller.can_move() && prob(walk_chance) && !HAS_TRAIT(living_pawn, TRAIT_IMMOBILIZED) && isturf(living_pawn.loc) && !living_pawn.pulledby)
 		var/move_dir = pick(GLOB.alldirs)
 		var/turf/step_turf = get_step(living_pawn, move_dir)
-		if(ai_turf_is_hazardous(step_turf))
+		if(ai_turf_is_hazardous(step_turf, null, living_pawn))
 			return
 		living_pawn.Move(step_turf, move_dir)
 

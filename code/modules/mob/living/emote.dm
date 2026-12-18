@@ -358,6 +358,8 @@
 	nomsg = TRUE
 	only_forced_audio = TRUE
 	ignore_silent = TRUE
+	// Unconscious drowners still gulp; only code can trigger it, never the player.
+	stat_allowed = HARD_CRIT
 
 // ............... E ..................
 /datum/emote/living/embed
@@ -633,7 +635,7 @@
 		return
 	if(ishuman(target))
 		var/mob/living/carbon/human/H = target
-		playsound(target, pick('sound/vo/hug.ogg'), 100, FALSE, -1)
+		playsound(target, 'modular_rmh/sound/emotes/headpat.ogg', 100, FALSE, -1)
 		H.try_ear_flick()
 		if(israkshari(H))
 			if(prob(10))
@@ -702,8 +704,9 @@
 			to_chat(E, "<span class='warning'>I feel inexplicably repelled!</span>")
 			E.cursed_freak_out()
 
-		if(H.zone_selected == BODY_ZONE_PRECISE_EARS && E.dna.species?.id == "elf" && !E.cmode)
+		if(H.zone_selected == BODY_ZONE_PRECISE_EARS && E.has_sensitive_ears() && !E.cmode)
 			to_chat(target, span_love("It tickles..."))
+			E.try_ear_flick()
 		H.leave_lipstick_kiss(E, H.zone_selected)
 	playsound(target, pick('sound/vo/kiss (1).ogg','sound/vo/kiss (2).ogg'), 100, FALSE, -1)
 	if(user.mind)
@@ -1153,6 +1156,22 @@
 	emote_type = EMOTE_AUDIBLE
 	stat_allowed = UNCONSCIOUS
 	snd_range = -4
+
+/// Snores nobody typed play their sound without a chat line.
+/datum/emote/living/snore/run_emote(mob/user, params, type_override, intentional, targetted)
+	if(intentional)
+		return ..()
+	var/old_nomsg = nomsg
+	nomsg = TRUE
+	. = ..()
+	nomsg = old_nomsg
+
+/// A sleeper's own snore, skipped when the character has snoring turned off.
+/mob/living/proc/auto_snore()
+	if(!snore_while_asleep || health <= crit_threshold)
+		return FALSE
+	emote("snore")
+	return TRUE
 
 /datum/emote/living/stare
 	key = "stare"

@@ -1,0 +1,2 @@
+clock_tick.ogg is from Ratwood-2.0 (sound/ambience/point/clock.ogg, re-mastered in Ratwood commit 424245c375),
+licensed CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) per Ratwood's README. Copied unchanged.

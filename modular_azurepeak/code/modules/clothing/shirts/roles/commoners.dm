@@ -10,8 +10,8 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/shirt/robe/undivided
-	name = "undivided robe"
-	desc = "Undivided, we stand - a Pantheon of Many, shepherding Faerun's flock towards providence."
+	name = "pantheon robe"
+	desc = "United, we stand - a Pantheon of Many, shepherding Faerun's flock towards providence."
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
 	sleeved = null

@@ -14,6 +14,7 @@ GLOBAL_LIST_INIT(global_quest_registry, list(
 	QUEST_FLUID_HARVEST = /datum/quest/kill/carnal/fluid,
 	QUEST_EGG_HARVEST = /datum/quest/kill/carnal/eggs,
 	QUEST_SATE_MARK = /datum/quest/kill/carnal/sate,
+	QUEST_DELVE = /datum/quest/delve,
 ))
 
 /// TRUE when the contract type spawns creatures to track, which gives it target previews.

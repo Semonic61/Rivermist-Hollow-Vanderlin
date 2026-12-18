@@ -20,21 +20,21 @@
 	pages_to_mastery = 7
 	remarks = list("Recall that place of white and black, so cold after its season of heat...",
 	"Time slips away as I devour each pictograph and sigil...",
-	"Noc is a shrewd God, and his followers’ writings are no different...",
+	"Mystra is a shrewd Goddess, and her followers’ writings are no different...", //RMH EDITED
 	"The smell of wet rain fills the room with every turned page...",
 	"Helical text spans the page like a winding puzzle...",
 	"Tracing a finger over one rune renders  my hand paralyzed, if only for a moment...",
 	"This page clearly details the benefits of swampweed on one's capacity to conceptualize the arcyne...",
 	"Conceptualize. Theorize. Feel. Flow. Manifest...",
 	"Passion. Strength. Power. Victory. The tenets through which we break the chains of reality...",
-	"Magick is to be kept close, a guarded secret. Noc changed the rules again. I need to catch up...",
+	"Magick is to be kept close, a guarded secret. Mystra changed the rules again. I need to catch up...", //RMH EDITED
 	"Didn’t I just read this page...?",
-	"A lone illustration of Noc’s visage fills this page, his stony gaze boring into my soul...",
+	"A lone illustration of Mystra’s visage fills this page, her stony gaze boring into my soul...", //RMH EDITED
 	"My eyes begin to lid as I finish this chapter. These symbols cast a heavy fog over my mind...",
 	"Silver. Blade. Mana. Blood. These are the ingredients I’ll need to imbibe the very ground with arcyne abilities...",
 	"Elysium incants speak to me in an extinct tongue immortalized on parchment...",
 	"My mind wanders and waves. Z's temptations draw close, but I weather through as I finally finish this chapter...",
-	"I close my eye's for but a moment, and the competing visages of Noc and Z stare into my very soul. I see them blink, and my eyelids open...",
+	"I close my eye's for but a moment, and the competing visages of Mystra and Z stare into my very soul. I see them blink, and my eyelids open...", //RMH EDITED
 	"I am the Root. The Root is me. I must reach it, and the Tree...",
 	"I feel the arcyne circuits running through my body, empowered with each word I read...",
 	"Am I reading? Are these words, symbols or inane scribbles? I cannot be sure, yet with each one my eyes glaze over, I can feel the arcyne pulse within me...",

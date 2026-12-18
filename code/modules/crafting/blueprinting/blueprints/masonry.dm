@@ -81,8 +81,8 @@
 	craftdiff = 0
 
 /datum/blueprint_recipe/masonry/noc
-	name = "statue of Noc"
-	desc = "Noc, the Moon Prince, reigns over magic. Scholars bow to their command of the weave."
+	name = "statue of Mystra" //RMH EDITED
+	desc = "Mystra, the Lady of Mysteries, reigns over magic. Scholars bow to her command of the Weave." //RMH EDITED
 	required_materials = list(
 		/obj/item/ingot/silver = 1,
 		/obj/item/natural/stone = 2
@@ -93,8 +93,8 @@
 	craftdiff = 3
 
 /datum/blueprint_recipe/masonry/noc/tall
-	name = "standing statue of Noc"
-	desc = "Noc, the Moon Prince, reigns over magic. Scholars bow to their command of the weave."
+	name = "standing statue of Mystra" //RMH EDITED
+	desc = "Mystra, the Lady of Mysteries, reigns over magic. Scholars bow to her command of the Weave." //RMH EDITED
 	required_materials = list(
 		/obj/item/ingot/silver = 1,
 		/obj/item/natural/stone = 2

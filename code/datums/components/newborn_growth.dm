@@ -24,15 +24,25 @@
 		setup_temporary_family_faction(protected_parent)
 
 	apply_scale(start_scale)
+	// Young for the whole growth: follows the mother, flees, suckles, never hunts or breeds.
+	newborn_start_young_stage(growing_mob, protected_parent)
+	RegisterSignal(growing_mob, COMSIG_ATOM_WAS_ATTACKED, PROC_REF(on_young_attacked))
 	START_PROCESSING(SSmob_functions, src)
 	return ..()
 
 /datum/component/newborn_growth/Destroy(force)
+	if(growing_mob)
+		UnregisterSignal(growing_mob, COMSIG_ATOM_WAS_ATTACKED)
+		newborn_end_young_stage(growing_mob)
 	clear_temporary_family_faction()
 	STOP_PROCESSING(SSmob_functions, src)
 	protected_parent_ref = null
 	growing_mob = null
 	return ..()
+
+/datum/component/newborn_growth/proc/on_young_attacked(datum/source, atom/attacker, damage)
+	SIGNAL_HANDLER
+	newborn_note_attacker(growing_mob, attacker)
 
 /datum/component/newborn_growth/process()
 	if(!growing_mob)
@@ -89,8 +99,13 @@
 	var/mob/living/protected_parent = protected_parent_ref?.resolve()
 	if(protected_parent)
 		protected_parent.remove_ally(temporary_family_faction)
-		protected_parent.ai_controller?.remove_thing_from_blackboard_key(BB_FRIENDS_LIST, growing_mob)
+		//The friends list may already be cleared; removing a missing entry crashes
+		var/list/parent_friends = protected_parent.ai_controller?.blackboard[BB_FRIENDS_LIST]
+		if(growing_mob && islist(parent_friends) && (growing_mob in parent_friends))
+			protected_parent.ai_controller.remove_thing_from_blackboard_key(BB_FRIENDS_LIST, growing_mob)
 
 	if(protected_parent)
-		growing_mob?.ai_controller?.remove_thing_from_blackboard_key(BB_FRIENDS_LIST, protected_parent)
+		var/list/growing_friends = growing_mob?.ai_controller?.blackboard[BB_FRIENDS_LIST]
+		if(islist(growing_friends) && (protected_parent in growing_friends))
+			growing_mob.ai_controller.remove_thing_from_blackboard_key(BB_FRIENDS_LIST, protected_parent)
 	temporary_family_faction = null

@@ -7,33 +7,42 @@
 
 //Bottle - subtype of glass bottle
 /obj/item/reagent_containers/glass/bottle/claybottle
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	name = "clay vessel"
 	desc = "A ceramic bottle." //The sprite was anything but small
 	icon = 'modular_rmh/icons/obj/items/cooking.dmi'
 	icon_state = "claybottlecook"
 	volume = 65 // Larger than glass bottle
 	sellprice = 6
-	reagent_flags = OPENCONTAINER	//So it doesn't appear through
+	reagent_flags = NONE
 
 
 /obj/item/reagent_containers/glass/bottle/clayvase
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	name = "ceramic vase"
 	desc = "A large sized ceramic vase."
 	icon = 'modular_rmh/icons/obj/items/cooking.dmi'
 	icon_state = "clayvasecook"
 	volume = 65 // Larger than glass bottle
 	sellprice = 9
-	reagent_flags = OPENCONTAINER	//So it doesn't appear through
+	reagent_flags = NONE
 
 
 /obj/item/reagent_containers/glass/bottle/clayfancyvase
+	custom_icon = TRUE
+	fill_icon_thresholds = null
+	fancy = TRUE
 	name = "fancy ceramic vase"
 	desc = "A large sized fancy ceramic vase."
 	icon = 'modular_rmh/icons/obj/items/cooking.dmi'
 	icon_state = "clayfancyvasecook"
 	volume = 65 // Larger than glass bottle
 	sellprice = 14
-	reagent_flags = OPENCONTAINER	//So it doesn't appear through
+	reagent_flags = NONE
 
 
 /obj/item/reagent_containers/glass/cup/claycup

@@ -21,10 +21,23 @@
 	drinksounds = list('sound/items/drink_cup (1).ogg','sound/items/drink_cup (2).ogg','sound/items/drink_cup (3).ogg','sound/items/drink_cup (4).ogg','sound/items/drink_cup (5).ogg')
 	fillsounds = list('sound/items/fillcup.ogg')
 	gripped_intents = list(INTENT_POUR)
+	/// State in the cup's own icon, tinted and drawn while it holds liquid
+	var/own_fill_state = null
 
 /obj/item/reagent_containers/glass/cup/Initialize(mapload, vol)
 	. = ..()
 	AddComponent(/datum/component/storage/concrete/grid/cup)
+
+/obj/item/reagent_containers/glass/cup/update_overlays()
+	. = ..()
+	if(!own_fill_state || !reagents?.total_volume)
+		return
+	var/used_alpha = mix_alpha_from_reagents(reagents.reagent_list)
+	// RESET_COLOR keeps the clay tint of the cup off the liquid.
+	. += mutable_appearance(icon, own_fill_state, alpha = used_alpha, color = mix_color_from_reagents(reagents.reagent_list), appearance_flags = RESET_COLOR)
+	var/datum/reagent/master = reagents.get_master_reagent()
+	if(master?.glows)
+		. += emissive_appearance(icon, own_fill_state, alpha = used_alpha)
 
 /obj/item/reagent_containers/glass/cup/wooden
 	item_weight = 80 GRAMS
@@ -61,6 +74,7 @@
 	name = "golden goblet"
 	desc = "A golden gilded goblet which gleams pathetically despite its illustrious metal."
 	icon_state = "cup_golden"
+	fill_icon_state = "cup_gold"
 	dropshrink = 0.65
 	sellprice = 50
 
@@ -237,6 +251,8 @@
 	desc = "A cup made from fired clay."
 	icon = 'icons/obj/handmade/cup.dmi'
 	icon_state = "world"
+	fill_icon_thresholds = null
+	own_fill_state = "worldfilling"
 	dropshrink = 1
 	sellprice = 5
 
@@ -250,6 +266,8 @@
 	desc = "A cup made from fired clay."
 	icon = 'icons/obj/handmade/cup_fancy.dmi'
 	icon_state = "world"
+	fill_icon_thresholds = null
+	own_fill_state = "worldfilling"
 	dropshrink = 1
 
 /obj/item/reagent_containers/glass/cup/fancy_clay/set_material_information()
@@ -262,6 +280,8 @@
 	desc = "A mug made from fired clay."
 	icon = 'icons/obj/handmade/mug.dmi'
 	icon_state = "world"
+	fill_icon_thresholds = null
+	own_fill_state = "worldfilling"
 	dropshrink = 1
 
 /obj/item/reagent_containers/glass/cup/clay_mug/set_material_information()
@@ -281,7 +301,7 @@
 	dropshrink = 1
 	max_integrity = 5
 	volume = 25
-	fill_icon_thresholds = list(0, 10, 50, 100)
+	fill_icon_thresholds = list(33, 66, 100)
 	grid_width = 32
 	grid_height = 64
 
@@ -309,6 +329,7 @@
 	name = "shot glass"
 	desc = "A fancy shot glass; the few scratches that are upon it tell grand tales of lies and betrayal. It tends to break easily..."
 	icon_state = "clear_shotglass1"
+	fill_icon_thresholds = list(10, 50, 100)
 	sellprice = VALUE_COMMON_GOODS * 1.5
 	volume = 5 //You drink 5 units at a time, now its an ACTUAL shot.
 	grid_height = 32
@@ -318,3 +339,4 @@
 	name = "wine glass"
 	desc = "A fancy wine glass; the few scratches that are upon it tell grand tales of lies and betrayal. It tends to break easily..."
 	icon_state = "clear_wineglass1"
+	fill_icon_thresholds = list(10, 50, 100)

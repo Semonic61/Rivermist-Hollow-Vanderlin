@@ -157,8 +157,11 @@
 
 	blueprint_image.color = "#00FFFF"
 	blueprint_image.alpha = 190 // Set desired alpha on the image
-	blueprint_image.pixel_x = stored_pixel_x
-	blueprint_image.pixel_y = stored_pixel_y
+	var/atom/result = recipe?.result_type
+	var/base_pixel_x = result ? initial(result.base_pixel_x) : 0
+	var/base_pixel_y = result ? initial(result.base_pixel_y) : 0
+	blueprint_image.pixel_x = stored_pixel_x + base_pixel_x
+	blueprint_image.pixel_y = stored_pixel_y + base_pixel_y
 	blueprint_image.override = TRUE
 	blueprint_image.appearance_flags = RESET_ALPHA | KEEP_APART
 	cached_image = blueprint_image

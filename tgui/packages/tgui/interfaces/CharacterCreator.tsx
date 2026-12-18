@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Box, ByondUi, DmIcon, Icon } from 'tgui-core/components';
+import { Box, ByondUi, DmIcon, Icon, Slider } from 'tgui-core/components';
 
 import { resolveAsset } from '../assets';
 import { useBackend } from '../backend';
@@ -18,6 +18,11 @@ import {
   characterCreatorStrings,
 } from './CharacterCreator.i18n';
 import { LoadoutPanel } from './CharacterCreatorLoadout';
+import {
+  type PhobiaCatalog,
+  type PhobiaData,
+  PhobiasPanel,
+} from './CharacterCreatorPhobias';
 import {
   type ProstheticData,
   ProstheticsPanel,
@@ -210,9 +215,17 @@ type OriginEntry = {
   group: string | null;
   map_x: number | null;
   map_y: number | null;
-  accent: string | null;
 };
 type OriginGroup = { id: string; name: string };
+type SpeechBarkOption = {
+  name: string;
+  min_speed: number;
+  max_speed: number;
+  min_pitch: number;
+  max_pitch: number;
+  min_variance: number;
+  max_variance: number;
+};
 type SubclassEntry = {
   id: string;
   title: string;
@@ -238,6 +251,25 @@ type MarkingZone = {
   name: string;
   entries: { name: string; color: string; emissive?: Booleanish }[];
   can_add: Booleanish;
+};
+
+type CulinaryKey =
+  | 'favourite_food'
+  | 'favourite_drink'
+  | 'hated_food'
+  | 'hated_drink';
+type CulinaryPicks = Record<CulinaryKey, number> & { random: Booleanish };
+type CulinaryGroup = {
+  value: number;
+  name: string;
+  favourite: Booleanish;
+  icon?: string | null;
+  icon_state?: string | null;
+};
+type CulinaryOptions = {
+  dishes: CulinaryGroup[];
+  drinks: CulinaryGroup[];
+  cup: { icon: string; icon_state: string };
 };
 
 type CreatorData = {
@@ -304,15 +336,17 @@ type CreatorData = {
   voice_color: string;
   voice_pack: string;
   speech_bark: string;
+  speech_bark_speed: number;
+  speech_bark_pitch: number;
+  speech_bark_variance: number;
+  speech_bark_options?: SpeechBarkOption[];
   speech_moans: Booleanish;
   strength_voice_pitch: Booleanish;
   moan_selection: string;
-  selected_accent: string;
   loadout_catalog: LoadoutCatalogEntry[];
   loadout_slots: LoadoutSlotData[];
   loadout_points: { total: number; spent: number; remaining: number };
   loadout_presets: { slot: number; summary: string }[];
-  triumphs: number;
   body_build?: string | null;
   body_build_name?: string;
   body_build_options?: { id: string; name: string }[];
@@ -348,6 +382,8 @@ type CreatorData = {
     entries?: { name: string; desc: string }[];
     balance: number;
   };
+  cc_culinary?: CulinaryPicks;
+  cc_culinary_options?: CulinaryOptions;
   cc_species_groups?: { id: string; name: string; species: string[] }[];
   cc_species_desc?: Record<string, string>;
   cc_texts?: Record<string, string>;
@@ -374,6 +410,8 @@ type CreatorData = {
   cc_tattoo_count?: number;
   cc_tattoos?: TattooData;
   cc_prosthetics?: ProstheticData;
+  cc_phobia_catalog?: PhobiaCatalog;
+  cc_phobias?: PhobiaData;
 };
 
 // ---------------------------------------------------------------------------
@@ -398,7 +436,8 @@ type FateCat =
   | 'subrole'
   | 'deity'
   | 'background'
-  | 'ability';
+  | 'ability'
+  | 'phobias';
 type MirrorCat =
   | 'head'
   | 'markings'
@@ -425,6 +464,7 @@ const FATE_ORDER: FateCat[] = [
   'deity',
   'background',
   'ability',
+  'phobias',
 ];
 const MIRROR_ORDER: MirrorCat[] = [
   'head',
@@ -949,7 +989,7 @@ export const setTipAvoidRect = (getter: () => DOMRect | null) => {
   avoidRectGetter = getter;
 };
 
-export type SelectOption = { value: string; label: string };
+export type SelectOption = { value: string; label: string; thumb?: ReactNode };
 
 /** Dropdown drawn in the page. Native selects misbehave in the BYOND browser. */
 export const Select = (props: {
@@ -1006,6 +1046,7 @@ export const Select = (props: {
         className="cc-dd-head"
         onClick={() => !props.disabled && setOpen(!open)}
       >
+        {current?.thumb}
         <span className="cc-dd-label">
           {current?.label ?? props.placeholder ?? ''}
         </span>
@@ -1020,6 +1061,11 @@ export const Select = (props: {
             <div
               key={option.value}
               className={`cc-dd-item ${option.value === props.value ? 'selected' : ''}`}
+              style={
+                option.thumb
+                  ? { display: 'flex', alignItems: 'center', gap: '6px' }
+                  : undefined
+              }
               onClick={() => {
                 setOpen(false);
                 if (option.value !== props.value) {
@@ -1027,6 +1073,7 @@ export const Select = (props: {
                 }
               }}
             >
+              {option.thumb}
               {option.label}
             </div>
           ))}
@@ -1035,6 +1082,28 @@ export const Select = (props: {
     </div>
   );
 };
+
+/** A 24px item picture for dropdown rows. */
+const FoodThumb = (props: { icon?: string | null; state?: string | null }) => (
+  <span
+    style={{
+      display: 'inline-block',
+      flex: '0 0 24px',
+      width: '24px',
+      height: '24px',
+    }}
+  >
+    {props.icon && props.state ? (
+      <DmIcon
+        icon={props.icon}
+        icon_state={props.state}
+        width="24px"
+        height="24px"
+        fallback={<span />}
+      />
+    ) : null}
+  </span>
+);
 
 export const Swatch = (props: { color?: string | null; width?: number }) => (
   <span
@@ -1045,6 +1114,39 @@ export const Swatch = (props: { color?: string | null; width?: number }) => (
     }}
   />
 );
+
+/** The speech bark choice for no bark, as the server names it. */
+const SPEECH_BARK_NONE = 'None';
+
+/** One bark setting as a label and slider in a key-value grid. */
+const BarkSlider = (props: {
+  label: string;
+  title: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  decimals: number;
+  onChange: (value: number) => void;
+}) => {
+  const { min, max, step } = props;
+  return (
+    <>
+      <div className="cc-kv-label" title={props.title}>
+        {props.label}
+      </div>
+      <Slider
+        minValue={min}
+        maxValue={max}
+        step={step}
+        stepPixelSize={Math.max(1, Math.round(160 / ((max - min) / step)))}
+        value={Math.min(Math.max(props.value, min), max)}
+        format={(value) => value.toFixed(props.decimals)}
+        onChange={(_event, value) => props.onChange(value)}
+      />
+    </>
+  );
+};
 
 const swapAll = (source: string, from: string, to: string) =>
   source.split(from).join(to);
@@ -1948,6 +2050,9 @@ export const CharacterCreator = () => {
     if (cat === 'subrole') {
       return highSubclasses.length > 0;
     }
+    if (cat === 'phobias') {
+      return !!data.cc_phobia_catalog;
+    }
     return true;
   });
   const mirrorVisible: MirrorCat[] = MIRROR_ORDER.filter(
@@ -2012,17 +2117,6 @@ export const CharacterCreator = () => {
         <div className="cc-desc">
           {text(origin.description, L.noDescription)}
         </div>
-        <Bonus title={L.bonuses}>
-          <div className="cc-chips">
-            {origin.accent ? (
-              <span className="cc-chip good">
-                <Term label={L.accent} body={L.accentHint} />
-              </span>
-            ) : (
-              <span className="cc-chip">{L.noBonuses}</span>
-            )}
-          </div>
-        </Bonus>
         {!originAvailable(origin.id) ? (
           <div className="cc-hint" style={{ color: 'var(--cc-bad)' }}>
             {L.originLocked}
@@ -3143,6 +3237,7 @@ export const CharacterCreator = () => {
             onSet={(stat, value) => act('cc_stat_set', { stat, value })}
             onBonus={(slot, stat) => act('cc_stat_bonus', { slot, stat })}
             onReset={() => act('cc_stat_reset')}
+            onAuto={() => act('cc_stat_auto')}
             onText={(band, value) => act('cc_stat_text', { band, value })}
           />
         ) : null}
@@ -3191,6 +3286,18 @@ export const CharacterCreator = () => {
         return renderBackground();
       case 'ability':
         return renderAbility();
+      case 'phobias':
+        return windowShell(
+          L.rail.phobias,
+          data.cc_phobia_catalog ? (
+            <PhobiasPanel
+              catalog={data.cc_phobia_catalog}
+              data={data.cc_phobias}
+              labels={L}
+              onAct={(params) => act('cc_phobia', params)}
+            />
+          ) : null,
+        );
       default:
         return renderOrigin();
     }
@@ -4168,10 +4275,101 @@ export const CharacterCreator = () => {
     <Btn className="square" icon="play" title={title} onClick={onClick} />
   );
 
+  const renderFoodPreferences = () => {
+    const picks = data.cc_culinary;
+    const options = data.cc_culinary_options;
+    if (!picks || !options) {
+      return null;
+    }
+    const random = asBool(picks.random);
+    const groupName = (name: string) => L.culinaryGroups[name] || name;
+    const cup = (
+      <FoodThumb icon={options.cup.icon} state={options.cup.icon_state} />
+    );
+    const toOptions = (groups: CulinaryGroup[], drinks: boolean) => [
+      { value: '0', label: L.none },
+      ...groups.map((group) => ({
+        value: `${group.value}`,
+        label: groupName(group.name),
+        thumb: drinks ? (
+          cup
+        ) : (
+          <FoodThumb icon={group.icon} state={group.icon_state} />
+        ),
+      })),
+    ];
+    const rows: { key: CulinaryKey; label: string; choices: SelectOption[] }[] =
+      [
+        {
+          key: 'favourite_food',
+          label: L.favouriteFood,
+          choices: toOptions(
+            options.dishes.filter((group) => asBool(group.favourite)),
+            false,
+          ),
+        },
+        {
+          key: 'favourite_drink',
+          label: L.favouriteDrink,
+          choices: toOptions(
+            options.drinks.filter((group) => asBool(group.favourite)),
+            true,
+          ),
+        },
+        {
+          key: 'hated_food',
+          label: L.hatedFood,
+          choices: toOptions(options.dishes, false),
+        },
+        {
+          key: 'hated_drink',
+          label: L.hatedDrink,
+          choices: toOptions(options.drinks, true),
+        },
+      ];
+    return (
+      <>
+        <Ornament>{L.foodPreferences}</Ornament>
+        <div className="cc-kv">
+          <div className="cc-kv-label" title={L.randomFoodHint}>
+            {L.randomFood}
+          </div>
+          <Btn
+            className={random ? 'on' : 'off'}
+            title={L.randomFoodHint}
+            onClick={() => act('cc_culinary_random')}
+          >
+            {random ? L.on : L.off}
+          </Btn>
+          {rows.map((row) => (
+            <Fragment key={row.key}>
+              <div className="cc-kv-label" title={row.label}>
+                {row.label}
+              </div>
+              <Select
+                value={`${picks[row.key] || 0}`}
+                options={row.choices}
+                disabled={random}
+                title={L.foodHint}
+                onChange={(value) =>
+                  act('cc_culinary', { key: row.key, value: Number(value) })
+                }
+              />
+            </Fragment>
+          ))}
+        </div>
+      </>
+    );
+  };
+
   const renderInfo = () => {
     const descriptors = data.cc_descriptors || { entries: [], custom: [] };
     const texts = data.cc_texts || {};
     const rivals = data.cc_rivals ?? 0;
+    const barkOptions = data.speech_bark_options || [];
+    const currentBark = barkOptions.find(
+      (bark) => bark.name === data.speech_bark,
+    );
     return windowShell(
       L.tabs.info,
       <>
@@ -4243,9 +4441,6 @@ export const CharacterCreator = () => {
                   data.domhand === 'Left' ? L.left : L.right,
                   () => doPref('domhand'),
                 )}
-                {kvButton(L.foodPreferences, L.edit, () =>
-                  doPref('culinary', 'menu'),
-                )}
                 {kvButton(
                   L.songLink,
                   asBool(data.song_set) ? L.urlSet : L.noUrl,
@@ -4266,6 +4461,7 @@ export const CharacterCreator = () => {
                 <div className="cc-kv-label">{L.nsfwOocMedia}</div>
                 <Placeholder>{L.soon}</Placeholder>
               </div>
+              {renderFoodPreferences()}
               <Ornament>{L.portraits}</Ornament>
               <div className="cc-kv">
                 {kvButton(
@@ -4314,12 +4510,19 @@ export const CharacterCreator = () => {
             L.voice,
             <>
               <div className="cc-kv">
-                {kvButton(L.voiceType, text(data.voice_type), () =>
-                  doPref('voicetype', 'input'),
-                )}
-                {kvButton(L.voiceAccent, text(data.selected_accent), () =>
-                  doPref('selected_accent', 'input'),
-                )}
+                <div className="cc-kv-label">{L.voiceType}</div>
+                <div className="cc-row">
+                  <Btn
+                    className="fluid"
+                    style={{ justifyContent: 'flex-start' }}
+                    onClick={() => doPref('voicetype', 'input')}
+                  >
+                    {text(data.voice_type)}
+                  </Btn>
+                  {playButton(L.voiceTypePreview, () =>
+                    act('voice_type_preview'),
+                  )}
+                </div>
                 {kvButton(
                   L.voiceColor,
                   <>
@@ -4327,9 +4530,68 @@ export const CharacterCreator = () => {
                   </>,
                   () => doPref('voice', 'input'),
                 )}
-                {kvButton(L.speechBark, text(data.speech_bark), () =>
-                  doPref('speech_bark', 'input'),
-                )}
+                <div className="cc-kv-label">{L.speechBark}</div>
+                <div className="cc-row">
+                  <Select
+                    style={{ flex: 1 }}
+                    value={data.speech_bark}
+                    options={[
+                      { value: SPEECH_BARK_NONE, label: L.none },
+                      ...barkOptions.map((bark) => ({
+                        value: bark.name,
+                        label: bark.name,
+                      })),
+                    ]}
+                    onChange={(value) =>
+                      act('speech_bark_set', { bark: value })
+                    }
+                  />
+                  {currentBark
+                    ? playButton(L.barkPreview, () =>
+                        act('speech_bark_preview'),
+                      )
+                    : null}
+                </div>
+                {currentBark ? (
+                  <>
+                    <BarkSlider
+                      label={L.barkSpeed}
+                      title={L.barkSpeedHint}
+                      value={data.speech_bark_speed}
+                      min={currentBark.min_speed}
+                      max={currentBark.max_speed}
+                      step={1}
+                      decimals={0}
+                      onChange={(value) =>
+                        act('speech_bark_tune', { setting: 'speed', value })
+                      }
+                    />
+                    <BarkSlider
+                      label={L.barkPitch}
+                      title={L.barkPitchHint}
+                      value={data.speech_bark_pitch}
+                      min={currentBark.min_pitch}
+                      max={currentBark.max_pitch}
+                      step={0.01}
+                      decimals={2}
+                      onChange={(value) =>
+                        act('speech_bark_tune', { setting: 'pitch', value })
+                      }
+                    />
+                    <BarkSlider
+                      label={L.barkVariance}
+                      title={L.barkVarianceHint}
+                      value={data.speech_bark_variance}
+                      min={currentBark.min_variance}
+                      max={currentBark.max_variance}
+                      step={0.01}
+                      decimals={2}
+                      onChange={(value) =>
+                        act('speech_bark_tune', { setting: 'variance', value })
+                      }
+                    />
+                  </>
+                ) : null}
                 <div className="cc-kv-label">{L.voicePack}</div>
                 <div className="cc-row">
                   <Btn
@@ -4453,31 +4715,7 @@ export const CharacterCreator = () => {
           {infoBlock(
             L.classAndRoles,
             <div className="cc-kv">
-              {kvButton(L.role, text(data.high_job, L.none), () => {
-                openCharacter('fate');
-                setFateCat('role');
-              })}
               {kvButton(L.readyOrder, L.edit, () => doPref('multi', 'menu'))}
-            </div>,
-          )}
-          {infoBlock(
-            L.triumphs,
-            <div className="cc-kv">
-              <div className="cc-kv-label">{L.triumphBalance}</div>
-              <div className="cc-stat-value" style={{ padding: '0 4px' }}>
-                {data.triumphs ?? 0}
-              </div>
-              {kvButton(L.triumphList, L.open, () => doPref('triumphs'))}
-              <div className="cc-kv-label" title={L.triumphShop}>
-                {L.triumphShop}
-              </div>
-              <Btn
-                className="fluid"
-                disabled
-                style={{ justifyContent: 'flex-start' }}
-              >
-                {L.notInUse}
-              </Btn>
             </div>,
           )}
           {infoBlock(
@@ -4500,17 +4738,6 @@ export const CharacterCreator = () => {
               )}
               {kvButton(L.defeatGuide, L.read, () =>
                 doPref('defeat_guide', 'input'),
-              )}
-            </div>,
-          )}
-          {infoBlock(
-            L.playerRecord,
-            <div className="cc-kv">
-              {kvButton(
-                L.playerQuality,
-                L.open,
-                () => doPref('playerquality'),
-                L.playerQualityHint,
               )}
             </div>,
           )}
@@ -4790,6 +5017,11 @@ export const CharacterCreator = () => {
       action: 'hear_speech_barks',
       label: 'hear_speech_barks',
     },
+    {
+      key: 'hear_talk_sounds',
+      action: 'hear_talk_sounds',
+      label: 'hear_talk_sounds',
+    },
     { key: 'ambience', action: 'ambience', label: 'ambience' },
     {
       key: 'background_music',
@@ -4835,6 +5067,7 @@ export const CharacterCreator = () => {
         'lobby_music',
         'hear_midis',
         'hear_speech_barks',
+        'hear_talk_sounds',
         'ambience',
         'background_music',
       ],
@@ -4861,6 +5094,38 @@ export const CharacterCreator = () => {
     return windowShell(
       L.tabs.settings,
       <>
+        <div className="cc-info-grid" style={{ marginBottom: 8 }}>
+          {infoBlock(
+            L.menus,
+            <div className="cc-row">
+              <Btn
+                className="fluid"
+                icon="toggle-on"
+                title={L.togglesHint}
+                onClick={() => act('cc_open_toggles')}
+              >
+                {L.toggles}
+              </Btn>
+              <Btn
+                className="fluid"
+                icon="keyboard"
+                onClick={() => doPref('keybinds', 'menu')}
+              >
+                {L.keybinds}
+              </Btn>
+              <Btn
+                className="fluid"
+                icon="certificate"
+                onClick={() => {
+                  setTab('intimacy');
+                  setErpTab('badges');
+                }}
+              >
+                {L.erpTabs.badges}
+              </Btn>
+            </div>,
+          )}
+        </div>
         <div className="cc-info-grid cc-settings-grid">
           {SETTINGS_GROUPS.map((settingsGroup) =>
             infoBlock(
@@ -4877,6 +5142,27 @@ export const CharacterCreator = () => {
                     {kvButton(L.scalingMethod, text(game.scaling_method), () =>
                       doPref('scaling_method'),
                     )}
+                  </>
+                ) : null}
+                {settingsGroup.title === 'audio' ? (
+                  <>
+                    <div
+                      className="cc-kv-label"
+                      title={L.musicDeviceVolumeHint}
+                    >
+                      {L.settingsLabels.music_device_volume}
+                    </div>
+                    <Slider
+                      minValue={0}
+                      maxValue={100}
+                      step={1}
+                      stepPixelSize={2}
+                      unit="%"
+                      value={Number(game.music_device_volume ?? 100)}
+                      onChange={(_event, value) =>
+                        doPref('music_device_volume', undefined, { value })
+                      }
+                    />
                   </>
                 ) : null}
               </div>,
@@ -5160,10 +5446,6 @@ export const CharacterCreator = () => {
             ))}
           </div>
           <div className="cc-badges">
-            <Tip className="cc-badge" title={L.triumphs} body={L.triumphsHint}>
-              <Icon name="trophy" />
-              <span>{data.triumphs ?? 0}</span>
-            </Tip>
             <Tip
               className="cc-badge"
               title={L.quirkBalance}
@@ -5341,6 +5623,9 @@ export const CharacterCreator = () => {
     deity: text(data.patron_name, L.none),
     background: L.soon,
     ability: `${L.statPointsLeft}: ${data.cc_stat_points?.left ?? 0}`,
+    phobias: data.cc_phobias?.entries.length
+      ? `${data.cc_phobias.entries.length} / ${data.cc_phobia_catalog?.max ?? 0}`
+      : L.none,
   };
   const FATE_ICONS: Record<FateCat, string> = {
     identity: 'id-card',
@@ -5353,6 +5638,7 @@ export const CharacterCreator = () => {
     deity: 'sun',
     background: 'scroll',
     ability: 'dice-d20',
+    phobias: 'ghost',
   };
   const MIRROR_ICONS: Record<MirrorCat, string> = {
     head: 'smile',
@@ -5674,8 +5960,8 @@ export const CharacterCreator = () => {
       L.dominantHand,
       L.voice,
       L.voiceType,
-      L.voiceAccent,
       L.voiceColor,
+      L.speechBark,
       L.voicePack,
       L.moans,
       L.rumours,
@@ -5688,6 +5974,43 @@ export const CharacterCreator = () => {
       path: L.mirror.attire,
       run: () => setTab('loadout'),
     });
+    for (const id of ['general', 'kinks', 'badges'] as const) {
+      hits.push({
+        label: id === 'general' ? L.erpPreferencesText : L.erpTabs[id],
+        path: `${L.tabs.intimacy} › ${L.erpTabs[id]}`,
+        run: () => {
+          setTab('intimacy');
+          setErpTab(id);
+        },
+      });
+    }
+    for (const label of [L.quirks, L.abilityScores]) {
+      hits.push({
+        label,
+        path: L.rail.ability,
+        run: () => {
+          openCharacter('fate');
+          setFateCat('ability');
+        },
+      });
+    }
+    hits.push(
+      {
+        label: L.keybinds,
+        path: L.tabs.settings,
+        run: () => doPref('keybinds', 'menu'),
+      },
+      {
+        label: L.toggles,
+        path: L.tabs.settings,
+        run: () => act('cc_open_toggles'),
+      },
+      {
+        label: L.savePreferences,
+        path: L.tabs.settings,
+        run: () => doPref('save'),
+      },
+    );
     return hits;
   };
 

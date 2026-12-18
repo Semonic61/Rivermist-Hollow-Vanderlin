@@ -30,6 +30,7 @@
 		return
 
 	src.encode = encode
+	src.max_length = max_length
 
 	// JavaScript to make the textarea submit on enter instead of making a newline
 	set_head_content({"
@@ -94,7 +95,7 @@
 			<button id="submitButton" type="submit" name="submit" value="[TRUE]">[CHOICE_CONFIRM]</button>
 			[NULLABLE(isnum(max_length)) && {"
 			<div>
-				<span id="charCount">[length(default)]</span>
+				<span id="charCount">[length_char(default)]</span>
 				/
 				<span id="maxChars">[max_length]</span>
 			</div>
@@ -113,5 +114,9 @@
 	close()
 
 /datum/browser/modal/input_text/set_choice(choice)
-	var/processed_choice = encode ? html_encode(choice) : choice
-	src.choice = trim(processed_choice, PREVENT_CHARACTER_TRIM_LOSS(max_length))
+	// The form sends line breaks as two characters; the window counted them as one.
+	choice = istext(choice) ? replacetext(choice, regex(@"\r\n", "g"), "\n") : ""
+	// Cut by letters before encoding, so entities and multi-byte letters are never split.
+	if(isnum(max_length) && length_char(choice) > max_length)
+		choice = copytext_char(choice, 1, max_length + 1)
+	src.choice = trimtext(encode ? html_encode(choice) : choice) || ""

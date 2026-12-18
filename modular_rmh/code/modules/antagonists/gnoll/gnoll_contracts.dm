@@ -98,7 +98,7 @@
 		candidates += person
 	if(!length(candidates))
 		return FALSE
-	track_quarry(pick(candidates))
+	track_quarry(pick_antag_mark_priority(candidates, /datum/erp_preference/boolean/marked_by_gnolls))
 	return TRUE
 
 /// Swaps the hunt onto a new quarry, resetting progress and its signal hooks.

@@ -69,6 +69,54 @@
 #define KIDNAP_STRUGGLE_WINDOW (20 SECONDS)
 /// A captor hauls bound prey only after a scene with it this recently.
 #define KIDNAP_SCENE_MEMORY (10 MINUTES)
+/// How a captor takes prey away: a stationary haul, a shoulder carry, or a drag by the scruff.
+#define KIDNAP_CARRY_NONE 0
+#define KIDNAP_CARRY_SHOULDER 1
+#define KIDNAP_CARRY_DRAG 2
+/// A carry ends in the lair once the captor is this many tiles from where it lifted the prey.
+#define KIDNAP_CARRY_DISTANCE 8
+/// A carry ends in the lair after this long, however far the captor got.
+#define KIDNAP_CARRY_TIME (10 SECONDS)
+/// Percent chance per resist that a conscious carried victim of equal strength slips off.
+#define KIDNAP_CARRY_SLIP_CHANCE 25
+/// Each strength point of difference moves the slip chance by this many percent.
+#define KIDNAP_CARRY_SLIP_PER_STRENGTH 5
+/// Shortest gap between two slip rolls.
+#define KIDNAP_CARRY_STRUGGLE_COOLDOWN (2 SECONDS)
+/// A captor whose carry broke waits this long before it lifts again.
+#define KIDNAP_CARRY_DROP_COOLDOWN (10 SECONDS)
+/// What the captor plans for its prey.
+#define KIDNAP_PLAN_LAIR "lair"
+#define KIDNAP_PLAN_FRAME "frame"
+/// Percent chance a frame-building pack uses the prey on the spot when the lair is open.
+#define KIDNAP_FRAME_CHANCE 25
+/// How long a captor works to lash a roadside frame together.
+#define KIDNAP_FRAME_BUILD_TIME (3 SECONDS)
+/// A roadside frame falls apart after this long.
+#define KIDNAP_FRAME_CRUMBLE_TIME (10 MINUTES)
+/// How far a captor looks for a free bondage structure before it builds a frame.
+#define KIDNAP_STRUCTURE_SEARCH_RANGE 7
+/// How many of the pack take a turn on prey left in a structure.
+#define KIDNAP_SESSION_MAX_TURNS 4
+/// A turn on bound prey ends after this long even if the act never finished.
+#define KIDNAP_SESSION_TURN_TIMEOUT (150 SECONDS)
+/// A pack mob that has not started its turn by now loses it.
+#define KIDNAP_SESSION_TURN_START_TIMEOUT (20 SECONDS)
+/// How often the session checks whose turn it is.
+#define KIDNAP_SESSION_TICK (2 SECONDS)
+/// How long the pack walks away from a structure once every turn is done.
+#define KIDNAP_WALK_OFF_TIME (10 SECONDS)
+/// How far mapped lairs look from the entrance for a captive anchor.
+#define KIDNAP_MAPPED_ANCHOR_RANGE 12
+/// Faction shared by the beast den's residents, the captors that follow prey in, and its captives.
+#define KIDNAP_DEN_FACTION "den_beasts"
+/// Captors that may follow their prey into the beast den at once.
+#define KIDNAP_DEN_MAX_FOLLOWERS 4
+/// Captor blackboard: the plan for BB_KIDNAP_TARGET, decided once per target.
+#define BB_KIDNAP_PLAN "BB_kidnap_plan"
+/// Captor blackboard: the turf the pack walks away from, and until when.
+#define BB_KIDNAP_WALK_OFF_FROM "BB_kidnap_walk_off_from"
+#define BB_KIDNAP_WALK_OFF_UNTIL "BB_kidnap_walk_off_until"
 /// Captivity pocket ownership. Shared profiles key by a stable lair id, carrier profiles by the
 /// captor reference, and per-captive profiles by the captive reference.
 #define DEFEAT_CAPTIVITY_SHARED "shared"
@@ -86,6 +134,24 @@
 #define KIDNAP_CHOICE_WAIT "Stay for now"
 /// How long "Stay for now" waits before the dialog returns to a still-knocked-out captive.
 #define KIDNAP_CHOICE_REPROMPT (5 MINUTES)
+
+// --- Giving in to horny mobs before a defeat ---
+/// Choices of the "Give in" alert.
+#define GIVE_IN_CHOICE_TAKE "Let them take me away"
+#define GIVE_IN_CHOICE_HERE "Give in to them here"
+#define GIVE_IN_CHOICE_NOT_YET "Not yet"
+/// How often the hunted status checks that its hunters still want the target.
+#define GIVE_IN_CHECK_INTERVAL (2 SECONDS)
+/// After giving in here, the hold ends once no hunter has wanted the target for this long.
+#define GIVE_IN_SETTLE_TIME (10 SECONDS)
+/// Giving in here never lasts longer than this.
+#define GIVE_IN_MAX_TIME (15 MINUTES)
+/// A hunter that had its turn on a target who gave in leaves horny hunting alone this long.
+#define GIVE_IN_DONE_COOLDOWN (2 MINUTES)
+/// A compliant target calms its hunter like a yielding one once it has not struck for this long.
+#define HORNY_COMPLIANT_CALM_DELAY (10 SECONDS)
+/// Hunter blackboard: world.time of the hunted target's last blow on the hunter.
+#define BB_HORNY_TARGET_HIT_AT "BB_horny_target_hit_at"
 /// Namespaced instance keys keep captivity pockets separate from every other pocket-dimension user.
 #define DEFEAT_CAPTIVITY_INSTANCE_PREFIX "defeat_captivity"
 

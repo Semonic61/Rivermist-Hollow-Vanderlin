@@ -16,6 +16,8 @@
 	destroy_sound = 'sound/combat/hits/onwood/destroyfurniture.ogg'
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
 	var/random_color = FALSE
+	/// Whether tearing the garlands down leaves their glass and cloth. Those a holiday marker put up leave nothing.
+	var/leaves_materials = TRUE
 
 /obj/structure/fluff/festive_garlands/Initialize()
 	. = ..()
@@ -46,10 +48,11 @@
 		visible_message(span_notice("[usr] tears down [src]."))
 		if(do_after(usr, 30, target = src))
 			playsound(src,'sound/foley/dropsound/cloth_drop.ogg', 100, FALSE)
-			new /obj/item/natural/glass/shard (get_turf(src))
-			new /obj/item/natural/glass/shard (get_turf(src))
-			new /obj/item/natural/cloth (get_turf(src))
-			new /obj/item/natural/cloth (get_turf(src))
+			if(leaves_materials)
+				new /obj/item/natural/glass/shard (get_turf(src))
+				new /obj/item/natural/glass/shard (get_turf(src))
+				new /obj/item/natural/cloth (get_turf(src))
+				new /obj/item/natural/cloth (get_turf(src))
 			qdel(src)
 
 ///Crafting

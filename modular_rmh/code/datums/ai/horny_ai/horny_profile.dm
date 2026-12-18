@@ -1,12 +1,27 @@
+/// Root profile of each family, keyed by "[family_flag]".
 GLOBAL_LIST_EMPTY(horny_family_profiles)
+/// Every profile singleton, roots and variants, keyed by type.
+GLOBAL_LIST_EMPTY(horny_profiles_by_type)
 
-/// The profile for a family flag. Unknown flags and NONE get the base profile.
+/// Builds one singleton per profile type. A direct child of the base profile is its family's root; deeper types are variants.
+/proc/build_horny_profiles()
+	for(var/profile_type in typesof(/datum/horny_family_profile))
+		var/datum/horny_family_profile/profile = new profile_type
+		GLOB.horny_profiles_by_type[profile_type] = profile
+		if(profile_type == /datum/horny_family_profile || profile.parent_type == /datum/horny_family_profile)
+			GLOB.horny_family_profiles["[profile.family_flag]"] = profile
+
+/// The root profile for a family flag. Unknown flags and NONE get the base profile.
 /proc/horny_profile_for_flag(family_flag)
 	if(!length(GLOB.horny_family_profiles))
-		for(var/profile_type in typesof(/datum/horny_family_profile))
-			var/datum/horny_family_profile/profile = new profile_type
-			GLOB.horny_family_profiles["[profile.family_flag]"] = profile
+		build_horny_profiles()
 	return GLOB.horny_family_profiles["[family_flag]"] || GLOB.horny_family_profiles["[NONE]"]
+
+/// The profile singleton of a given type, or null for a type that is no profile.
+/proc/horny_profile_for_type(profile_type)
+	if(!length(GLOB.horny_profiles_by_type))
+		build_horny_profiles()
+	return GLOB.horny_profiles_by_type[profile_type]
 
 /// How one family of horny mobs hunts: tells, pain, break-off, prep steps, acts and lines. Singleton, keeps no mob refs.
 /datum/horny_family_profile
@@ -64,10 +79,16 @@ GLOBAL_LIST_EMPTY(horny_family_profiles)
 	var/pack_cap = HORNY_PACK_CAP
 	/// Spits its ranged web as a trap when angered.
 	var/spits_web = FALSE
+	/// Holds the target in place with a stare from a few tiles out.
+	var/gazes = FALSE
 	/// How long a knotted hunter stays tied before it lets go.
 	var/tie_time = 45 SECONDS
 	/// Hunters with hands get the hand acts and the hand-held lines.
 	var/has_hands = TRUE
+	/// Breast acts this family uses on breasts that make milk: squeeze, suck, and milk into a carried container.
+	var/breast_squeeze = FALSE
+	var/breast_suck = FALSE
+	var/breast_milk = FALSE
 
 /datum/horny_family_profile/New()
 	. = ..()
@@ -84,6 +105,10 @@ GLOBAL_LIST_EMPTY(horny_family_profiles)
 
 /// Called when lust tops out; the hunt already stopped the act and dropped the hold.
 /datum/horny_family_profile/proc/on_overwhelmed(datum/ai_controller/controller, mob/living/hunter, mob/living/target)
+	return
+
+/// Called once when the hunter picks its target, right after the tell.
+/datum/horny_family_profile/proc/on_notice(datum/ai_controller/controller, mob/living/hunter, mob/living/target)
 	return
 
 // --- Lines ---------------------------------------------------------------------------------------
@@ -170,6 +195,18 @@ GLOBAL_LIST_EMPTY(horny_family_profiles)
 		return "[hunter]'s coils tighten and crush the breath out of me!"
 	return "[hunter]'s coils tighten around [target]!"
 
+/// A gaze landing and holding the target where it stands; to_target gives the victim's own line.
+/datum/horny_family_profile/proc/get_gaze_message(mob/living/hunter, mob/living/target, to_target = FALSE)
+	return to_target ? "[hunter] stares at me, and my legs stop answering!" : "[hunter] stares at [target], and [target.p_they()] stop[target.p_s()] dead!"
+
+/// Stone closing round a floored target's legs; to_target gives the victim's own line.
+/datum/horny_family_profile/proc/get_entomb_message(mob/living/hunter, mob/living/target, to_target = FALSE)
+	return to_target ? "[hunter] presses my legs into the ground, and stone closes over them!" : "[hunter] presses [target]'s legs into the ground, and stone closes over them!"
+
+/// One step of a hunter hauling its held target toward water; to_target gives the victim's own line.
+/datum/horny_family_profile/proc/get_drag_to_water_message(mob/living/hunter, mob/living/target, to_target = FALSE)
+	return to_target ? "[hunter] hauls me toward the water!" : "[hunter] hauls [target] toward the water!"
+
 /// The tell that brings the pack, and what others hear of it.
 /datum/horny_family_profile/proc/get_pack_call_message(mob/living/hunter, mob/living/target)
 	return "[hunter] shouts for [hunter.p_their()] friends and points at [target]!"
@@ -228,6 +265,10 @@ GLOBAL_LIST_EMPTY(horny_family_profiles)
 
 /// Adds this family's act types to a weighted list, heavier entries more likely.
 /datum/horny_family_profile/proc/add_act_choices(list/weighted_actions, mob/living/hunter, mob/living/target)
+	add_standard_act_choices(weighted_actions, hunter, target)
+
+/// The shared acts by body: eggs, funny bones, then cock and cunt acts. Families with their own acts can still fall back on these.
+/datum/horny_family_profile/proc/add_standard_act_choices(list/weighted_actions, mob/living/hunter, mob/living/target)
 	var/has_penis = !!hunter.getorganslot(ORGAN_SLOT_PENIS)
 	var/has_vagina = !!hunter.getorganslot(ORGAN_SLOT_VAGINA)
 	var/target_has_penis = !!target.getorganslot(ORGAN_SLOT_PENIS)
@@ -271,11 +312,26 @@ GLOBAL_LIST_EMPTY(horny_family_profiles)
 		// Humanoids also dry-hump; the grind's own rules pick a spot by height and posture.
 		if(ishuman(hunter))
 			add_weighted_horny_ai_choice(weighted_actions, /datum/sex_action/grind/partner/npc)
+	add_breast_act_choices(weighted_actions, hunter, target)
+
+/// The family's breast acts at weight 1 each, only on breasts that make milk and hold some.
+/datum/horny_family_profile/proc/add_breast_act_choices(list/weighted_actions, mob/living/hunter, mob/living/target)
+	if(!get_lactating_breasts(target))
+		return
+	if(breast_suck)
+		add_weighted_horny_ai_choice(weighted_actions, /datum/sex_action/npc/npc_breast/suck)
+	if(breast_squeeze)
+		add_weighted_horny_ai_choice(weighted_actions, /datum/sex_action/npc/npc_breast/squeeze)
+	if(breast_milk && iscarbon(hunter))
+		add_weighted_horny_ai_choice(weighted_actions, /datum/sex_action/npc/npc_breast/milk)
 
 // --- Families ------------------------------------------------------------------------------------
 
 /datum/horny_family_profile/humanoids
 	family_flag = HORNY_MOB_TYPE_HUMANOIDS
+	breast_squeeze = TRUE
+	breast_suck = TRUE
+	breast_milk = TRUE
 	can_sprint = TRUE
 	pack_call = TRUE
 	bear_down_bonus = 10
@@ -338,6 +394,7 @@ GLOBAL_LIST_EMPTY(horny_family_profiles)
 /datum/horny_family_profile/lycans
 	family_flag = HORNY_MOB_TYPE_LYCANS
 	has_hands = FALSE
+	breast_suck = TRUE
 	hurt_limit = 0.4
 	break_off = HORNY_BREAK_OFF_CIRCLE
 	can_sprint = TRUE
@@ -396,6 +453,7 @@ GLOBAL_LIST_EMPTY(horny_family_profiles)
 /datum/horny_family_profile/beasts
 	family_flag = HORNY_MOB_TYPE_BEASTS
 	has_hands = FALSE
+	breast_suck = TRUE
 	pain_factor = 1.2
 	hurt_limit = 0.4
 	break_off = HORNY_BREAK_OFF_CIRCLE
@@ -556,6 +614,8 @@ GLOBAL_LIST_EMPTY(horny_family_profiles)
 
 /datum/horny_family_profile/trolls
 	family_flag = HORNY_MOB_TYPE_TROLLS
+	breast_squeeze = TRUE
+	breast_suck = TRUE
 	pain_factor = 0.5
 	hurt_limit = 0.6
 	break_off = HORNY_BREAK_OFF_ENRAGE
@@ -594,6 +654,8 @@ GLOBAL_LIST_EMPTY(horny_family_profiles)
 
 /datum/horny_family_profile/minotaurs
 	family_flag = HORNY_MOB_TYPE_MINOTAURS
+	breast_squeeze = TRUE
+	breast_suck = TRUE
 	pain_factor = 0.5
 	hurt_limit = 0.6
 	break_off = HORNY_BREAK_OFF_ENRAGE
@@ -668,6 +730,7 @@ GLOBAL_LIST_EMPTY(horny_family_profiles)
 /datum/horny_family_profile/lizards
 	family_flag = HORNY_MOB_TYPE_LIZARDS
 	has_hands = FALSE
+	breast_suck = TRUE
 	pain_factor = 0.8
 	break_off = HORNY_BREAK_OFF_CIRCLE
 	restraint_type = null
@@ -702,6 +765,8 @@ GLOBAL_LIST_EMPTY(horny_family_profiles)
 
 /datum/horny_family_profile/tentacles
 	family_flag = HORNY_MOB_TYPE_TENTACLES
+	breast_squeeze = TRUE
+	breast_suck = TRUE
 	pain_factor = 0.3
 	hurt_limit = 0.6
 	break_off = HORNY_BREAK_OFF_SINK
@@ -752,6 +817,7 @@ GLOBAL_LIST_EMPTY(horny_family_profiles)
 	// A burrow tentacle's kind may pick its own acts; only an ovipositor kind reaches the egg acts.
 	var/datum/tentacle_kind/kind = get_tentacle_kind_of(hunter)
 	if(kind?.add_act_choices(src, weighted_actions, hunter, target))
+		add_breast_act_choices(weighted_actions, hunter, target)
 		return
 	if(add_egg_act_choices(weighted_actions, hunter, target))
 		return
@@ -763,6 +829,7 @@ GLOBAL_LIST_EMPTY(horny_family_profiles)
 			add_weighted_horny_ai_choice(weighted_actions, /datum/sex_action/npc/npc_vaginal_sex/tentacle, 3)
 	if(target.getorganslot(ORGAN_SLOT_PENIS))
 		add_weighted_horny_ai_choice(weighted_actions, /datum/sex_action/tentacle_jerk, 2)
+	add_breast_act_choices(weighted_actions, hunter, target)
 
 /datum/horny_family_profile/maneaters
 	family_flag = HORNY_MOB_TYPE_MANEATERS

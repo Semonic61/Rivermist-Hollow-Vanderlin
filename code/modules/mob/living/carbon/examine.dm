@@ -103,9 +103,9 @@
 	. = list()
 
 	// Ooc lang
-	var/player_language = client?.prefs?.read_preference(/datum/preference/text/player_language)
-	if(player_language) //should be tied to known persons but can't do that until there is a way to recognise new people
-		. += span_tiny("OOC: This player speaks [player_language].")
+	var/language_line = get_player_language_line()
+	if(language_line)
+		. += language_line
 
 	// Lord's title
 	if(GLOB.lord_titles[real_name]) //should be tied to known persons but can't do that until there is a way to recognise new people
@@ -252,6 +252,12 @@
 		// Closed eyes
 		if(eyesclosed)
 			. += "[capitalize(P[THEIR])] eyes are closed."
+
+/// The OOC line naming the language the player speaks, or null when they set none.
+/mob/living/carbon/proc/get_player_language_line()
+	var/player_language = client?.prefs?.read_preference(/datum/preference/text/player_language)
+	if(player_language)
+		return span_tiny("OOC: This player speaks [player_language].")
 
 /mob/living/carbon/proc/get_examine_noface(mob/user, list/P, list/examine_list)
 	. = list()
@@ -646,6 +652,8 @@
 				hydration_msg = html_tag("B", "dehydrated")
 		if(hydration_msg)
 			. += span_tinywarning("[P[THEY]] look[pl] [hydration_msg].")
+	if(self_inspect)
+		. += get_fullness_examine()
 
 	if(Adjacent(user))
 		if(O)

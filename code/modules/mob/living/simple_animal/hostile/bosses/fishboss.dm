@@ -1,4 +1,5 @@
 /mob/living/simple_animal/hostile/boss/fishboss
+	gender = MALE
 	name = "Duke of the Deep"
 	desc = "An enormous, bloated deep one, pulsating with ancient power from the abyss."
 	mob_biotypes = MOB_ORGANIC|MOB_HUMANOID

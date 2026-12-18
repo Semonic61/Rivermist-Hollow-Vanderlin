@@ -29,13 +29,18 @@
 		/datum/supply_pack/armor/iron/skullcap,
 		/datum/supply_pack/apparel/minershelm,
 		/datum/supply_pack/armor/iron/poth,
+		/datum/supply_pack/armor/iron/kettle_iron,
 		/datum/supply_pack/armor/steel/nasalh,
 		/datum/supply_pack/armor/iron/chaincoif_iron,
+		/datum/supply_pack/armor/iron/gorget,
 		/datum/supply_pack/armor/iron/bracers,
 		/datum/supply_pack/armor/iron/chain_gloves_iron,
+		/datum/supply_pack/armor/iron/plate_gloves_iron,
 		/datum/supply_pack/armor/iron/chainlegs_iron,
 		/datum/supply_pack/armor/iron/chainkilt_iron,
+		/datum/supply_pack/armor/iron/platelegs_iron,
 		/datum/supply_pack/armor/iron/light_armor_boots,
+		/datum/supply_pack/armor/iron/maille_boots_iron,
 		// Apparel
 		/datum/supply_pack/apparel/hatfur,
 		/datum/supply_pack/apparel/leather_boots,
@@ -61,6 +66,7 @@
 		/datum/supply_pack/tools/repair_kit,
 		/datum/supply_pack/tools/poor_sewingkit,
 		/datum/supply_pack/tools/sewingkit,
+		/datum/supply_pack/tools/artifact_identify_scroll,
 		///Weapon (Singular)
 		/datum/supply_pack/weapons/iron/bayonet,
 		// Food - Hearty dwarven fare
@@ -104,6 +110,7 @@
 		/datum/supply_pack/apparel/fur_gloves,
 		/datum/supply_pack/apparel/furwrap_boots,
 		/datum/supply_pack/apparel/fur_boots,
+		/datum/supply_pack/apparel/furlined_boots, //RMH EDITED
 		/datum/supply_pack/apparel/belt_trousers,
 		/datum/supply_pack/apparel/leathercoat,
 		/datum/supply_pack/apparel/shreddedcloak,
@@ -178,6 +185,8 @@
 		/datum/supply_pack/food/drinks/voddena,
 		/datum/supply_pack/jewelry/circlet,
 		/datum/supply_pack/luxury/chess,
+		/datum/supply_pack/luxury/card_boosters, //RMH EDITED - card games
+		/datum/supply_pack/luxury/playing_cards, //RMH EDITED - card games
 		/datum/supply_pack/luxury/silver_plaque_belt,
 		/datum/supply_pack/narcotics/perfume/random,
 		/datum/supply_pack/narcotics/perfume/lavender,

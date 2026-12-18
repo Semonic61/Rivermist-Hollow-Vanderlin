@@ -36,7 +36,7 @@
 			if(shortcut)
 				// Try to path to the wormhole entrance
 				controller.movement_path = get_path_to(movable_pawn, shortcut, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-					max_path_distance + 1, max_path_distance + 1, 0, id=controller.get_access())
+					max_path_distance + 1, max_path_distance + 1, 0, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe), id=controller.get_access())
 				if(length(controller.movement_path))
 					controller.set_blackboard_key(BB_WORMHOLE_TARGET, shortcut)
 					SEND_SIGNAL(movable_pawn, COMSIG_AI_GENERAL_CHANGE, "Routing through wormhole")
@@ -90,8 +90,17 @@
 			advanced = FALSE
 			var/can_move = controller.can_move()
 			var/current_loc = get_turf(movable_pawn)
+			var/hazard_ahead = ai_turf_is_hazardous(target_turf, end_turf, movable_pawn)
 
-			if(!ai_turf_is_hazardous(target_turf, end_turf) && can_move)
+			// A hazard on the direct step: build a full path round it at once instead of standing still.
+			if(hazard_ahead && can_move)
+				advanced = TRUE
+				controller.movement_path = null
+				controller.clear_blackboard_key(future_path_blackboard_key)
+				falling_back[used_ref] = TRUE
+				fallback_fail[used_ref] = 0
+
+			if(!hazard_ahead && can_move)
 				step_to(movable_pawn, target_turf, controller.blackboard[BB_CURRENT_MIN_MOVE_DISTANCE], controller.movement_delay)
 
 				// Check if movement was successful
@@ -227,7 +236,7 @@
 						continue
 					COOLDOWN_START(controller, repath_cooldown, 1 SECONDS)
 					var/list/new_future_path = get_path_to(movable_pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-						max_path_distance + 1, max_path_distance + 1, minimum_distance, id=controller.get_access())
+						max_path_distance + 1, max_path_distance + 1, minimum_distance, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe), id=controller.get_access())
 					controller.set_blackboard_key(future_path_blackboard_key, new_future_path)
 					SEND_SIGNAL(controller.pawn, COMSIG_AI_FUTURE_PATH_GENERATED, new_future_path)
 			else
@@ -247,7 +256,7 @@
 					continue
 				COOLDOWN_START(controller, repath_cooldown, 1.5 SECONDS)
 				controller.movement_path = get_path_to(movable_pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-					max_path_distance + 1, max_path_distance + 1, minimum_distance, id=controller.get_access())
+					max_path_distance + 1, max_path_distance + 1, minimum_distance, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe), id=controller.get_access())
 				controller.clear_blackboard_key(future_path_blackboard_key)
 				SEND_SIGNAL(controller.pawn, COMSIG_AI_PATH_GENERATED, controller.movement_path)
 

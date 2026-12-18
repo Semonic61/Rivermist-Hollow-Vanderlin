@@ -84,6 +84,9 @@
 		/datum/action/cooldown/spell/sacred_flame,
 		/datum/action/cooldown/spell/enrapture,
 		/datum/action/cooldown/spell/forced_orgasm,
+		/datum/action/cooldown/spell/undirected/succubus_consecrate_refuge,
+		/datum/action/cooldown/spell/succubus_deliverance,
+		/datum/action/cooldown/spell/succubus_seal_rift,
 	)
 
 /datum/job/heart_priest/after_spawn(mob/living/carbon/human/spawned, client/player_client)

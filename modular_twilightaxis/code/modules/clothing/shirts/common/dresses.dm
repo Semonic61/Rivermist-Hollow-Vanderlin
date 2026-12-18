@@ -1,4 +1,5 @@
 /obj/item/clothing/shirt/dress/silkydress/zydrasdress
+	allowed_sex = list(FEMALE)
 	name = "Gold-Black silky dress"
 	desc = "A gorgeous black and gold dress. It seems the padding was removed."
 	icon = 'modular_twilightaxis/icons/clothing/donor_clothes.dmi'

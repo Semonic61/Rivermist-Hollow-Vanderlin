@@ -96,7 +96,17 @@ GLOBAL_LIST_INIT(dangerous_turf_contents, typecacheof(list(
 	/obj/structure/flora/grass/bush,
 	/obj/effect/abstract/fire,
 	/obj/structure/trap,
+	/obj/structure/kneestingers,
 	)))
+
+/// Blackboard key: hazard decisions of a fighting mob, turf = list(expiry time, avoided). Not tracked, never set_blackboard_key.
+#define BB_AI_HAZARD_ROLLS "BB_ai_hazard_rolls"
+/// How long a fighting mob keeps its decision about one hazard tile.
+#define AI_HAZARD_ROLL_DURATION (5 SECONDS)
+/// Above this many cached tiles, expired decisions are dropped.
+#define AI_HAZARD_ROLL_CACHE_MAX 16
+/// Chance to avoid a hazard in a fight per point of Perception.
+#define AI_HAZARD_AVOID_CHANCE_PER_PERCEPTION 5
 
 /**
  * TRUE if an AI pawn stepping onto target_turf would hurt itself.
@@ -104,22 +114,79 @@ GLOBAL_LIST_INIT(dangerous_turf_contents, typecacheof(list(
  * destination is the turf the mob is actually trying to reach. Object hazards are ignored there so a
  * mob can still close on prey hiding inside a bush; genuinely lethal turfs (lava, openspace) are
  * refused regardless of where the mob wanted to go.
+ * pawn: stinger-immune mobs ignore kneestingers; fighting mobs avoid object hazards with chance Perception x 5%.
+ * passable_bushes: long paths treat plain bushes as passable, so a calm mob can still cross a bush line.
  */
-/proc/ai_turf_is_hazardous(turf/target_turf, turf/destination)
+/proc/ai_turf_is_hazardous(turf/target_turf, turf/destination, atom/movable/pawn, passable_bushes = FALSE)
 	if(!target_turf)
 		return FALSE
 	if(is_type_in_typecache(target_turf, GLOB.dangerous_turfs))
 		return TRUE
 	if(destination && target_turf == destination)
 		return FALSE
+	if(!ai_turf_has_object_hazard(target_turf, pawn, passable_bushes))
+		return FALSE
+	if(!ai_pawn_in_fight(pawn))
+		return TRUE
+	return ai_fight_hazard_avoided(target_turf, pawn)
+
+/// TRUE if target_turf holds an object that hurts pawn when it steps in.
+/proc/ai_turf_has_object_hazard(turf/target_turf, atom/movable/pawn, passable_bushes = FALSE)
+	var/stinger_immune = pawn && HAS_TRAIT(pawn, TRAIT_KNEESTINGER_IMMUNITY)
 	for(var/atom/movable/thing as anything in target_turf)
 		if(is_type_in_typecache(thing, GLOB.dangerous_turf_contents))
+			if(stinger_immune && istype(thing, /obj/structure/kneestingers))
+				continue
+			if(passable_bushes && istype(thing, /obj/structure/flora/grass/bush))
+				continue
 			return TRUE
 		if(istype(thing, /obj/machinery/light/fueled))
 			var/obj/machinery/light/fueled/fire = thing
 			if(fire.burns_crossers())
 				return TRUE
 	return FALSE
+
+/// TRUE if pawn's AI has a combat target.
+/proc/ai_pawn_in_fight(atom/movable/pawn)
+	if(!pawn?.ai_controller)
+		return FALSE
+	return !isnull(pawn.ai_controller.blackboard[BB_BASIC_MOB_CURRENT_TARGET])
+
+/// Percent chance that pawn steps round a hazard in a fight: Perception x 5, average Perception if it has none.
+/proc/ai_hazard_avoid_chance(atom/movable/pawn)
+	if(!isliving(pawn))
+		return 100
+	var/mob/living/living_pawn = pawn
+	var/perception = GET_MOB_ATTRIBUTE_VALUE(living_pawn, STAT_PERCEPTION)
+	if(isnull(perception))
+		perception = ATTRIBUTE_MIDDLING
+	return clamp(perception * AI_HAZARD_AVOID_CHANCE_PER_PERCEPTION, 0, 100)
+
+/// Rolls whether a fighting pawn avoids the hazard on target_turf; the answer holds for that tile a few seconds.
+/proc/ai_fight_hazard_avoided(turf/target_turf, atom/movable/pawn)
+	var/list/blackboard = pawn.ai_controller.blackboard
+	var/list/rolls = blackboard[BB_AI_HAZARD_ROLLS]
+	if(rolls)
+		var/list/entry = rolls[target_turf]
+		if(entry && entry[1] > world.time)
+			return entry[2]
+	var/avoided = prob(ai_hazard_avoid_chance(pawn))
+	if(!rolls)
+		rolls = list()
+		blackboard[BB_AI_HAZARD_ROLLS] = rolls
+	else if(length(rolls) >= AI_HAZARD_ROLL_CACHE_MAX)
+		for(var/turf/old_turf as anything in rolls)
+			var/list/old_entry = rolls[old_turf]
+			if(old_entry[1] <= world.time)
+				rolls -= old_turf
+		if(length(rolls) >= AI_HAZARD_ROLL_CACHE_MAX)
+			rolls.Cut()
+	rolls[target_turf] = list(world.time + AI_HAZARD_ROLL_DURATION, avoided)
+	return avoided
+
+#undef AI_HAZARD_ROLL_DURATION
+#undef AI_HAZARD_ROLL_CACHE_MAX
+#undef AI_HAZARD_AVOID_CHANCE_PER_PERCEPTION
 
 /proc/update_config_movespeed_type_lookup(update_mobs = TRUE)
 	var/list/mob_types = list()

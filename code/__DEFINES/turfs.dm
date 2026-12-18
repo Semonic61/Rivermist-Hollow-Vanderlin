@@ -48,10 +48,12 @@ block( \
 #define NO_JAUNT (1 << 2)
 /// Fluid effects can't spawn in this turf
 #define TURF_NO_LIQUID_SPREAD (1<<3)
-/// Turf is currently in the weathered_turfs list and should not be readded to avoid duplicates
+/// Turf is in the weathered_turfs list and should not be readded to avoid duplicates. Kept when the turf becomes weatherproof or changes type. //RMH EDITED
 #define TURF_BEING_WEATHERED (1<<4)
 /// Turf is currently queued in GLOB.SUNLIGHT_QUEUE_CORNER and should not be re-queued to avoid duplicates
 #define TURF_SUNLIGHT_QUEUED (1<<5)
+/// Turf is currently in SSlighting.turf_queue and should not be re-queued
+#define TURF_LIGHTING_QUEUED (1<<6)
 
 //water_height defines
 #define WATER_HEIGHT_ANKLE 1

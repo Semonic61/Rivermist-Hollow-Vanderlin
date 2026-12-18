@@ -149,7 +149,6 @@
 	always_votable = TRUE
 	color_theme = "#AA8888"
 	event_repetition_multiplier = 0
-	forced = TRUE
 
 	tag_multipliers = list(
 		TAG_XYLIX = 3,

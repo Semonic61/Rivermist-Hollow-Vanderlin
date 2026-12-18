@@ -244,7 +244,8 @@
 	var/ambushable = 0
 
 	var/surrendering = 0
-
+	/// Compliance mode: grabs, ties and strips meet no resistance. Read it through is_compliant().
+	var/compliance = FALSE
 
 	/// Combat bonuses for Simple Mobs
 	var/simpmob_attack = 0
@@ -257,7 +258,11 @@
 
 	/// If the mob's eyes are closed, blinded
 	var/eyesclosed = FALSE
+	/// Eyes closed on purpose to rest awake; the mob does not drift off to sleep.
+	var/stay_awake = FALSE
 	var/fallingas = 0
+	/// Whether this mob snores on its own while asleep.
+	var/snore_while_asleep = TRUE
 
 	var/bleed_rate = 0 //how much are we bleeding
 	var/bleedsuppress = 0 //for stopping bloodloss, eventually this will be limb-based like bleeding
@@ -347,6 +352,8 @@
 	var/atom/movable/looking_holder/looking_holder
 	/// Prevents concurrent vertical swim attempts during the swim action.
 	COOLDOWN_DECLARE(cd_zswim)
+	/// Keeps the "you could yield" hint to one line a minute.
+	COOLDOWN_DECLARE(yield_hint_cooldown)
 
 	var/list/roundstart_quirks
 

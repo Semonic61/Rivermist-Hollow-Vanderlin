@@ -90,14 +90,14 @@
 #define WW_SCENT_REBREED_CONVERSION_MULT 2
 
 // Slice 4 (moon calendar, collar, lineage) defines go below this line.
-/// Moon phases, keyed by the night of each dae of the week.
+/// Moon phases, keyed by the night of each day of the tenday.
 #define WW_MOON_WANING "waning"
 #define WW_MOON_DARK "dark"
 #define WW_MOON_WAXING "waxing"
 #define WW_MOON_GIBBOUS "gibbous"
 #define WW_MOON_FULL "full"
-/// Nights in one moon cycle; the night of the last dae is the full moon.
-#define WW_MOON_CYCLE_NIGHTS 7
+/// Nights in one moon cycle; the moon is full on the night of the last day of every tenday.
+#define WW_MOON_CYCLE_NIGHTS CALENDAR_DAYS_IN_TENDAY
 #define WW_FULL_MOON_RAGE_MULTIPLIER 2
 /// How long a moonshackle collar takes to force a beast back into human skin.
 #define WW_COLLAR_REVERSION_TIME (30 SECONDS)

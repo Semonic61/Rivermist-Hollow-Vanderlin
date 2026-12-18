@@ -10,7 +10,6 @@
 	sleeved = 'modular_rmh/icons/clothing/vladegeg/onmob/helpers/explorer_sleeves.dmi'
 	allowed_race = SPECIES_BASE_BODY
 	nodismemsleeves = FALSE
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/gambeson/explorer/update_icon()
 	. = ..()
@@ -30,7 +29,6 @@
 	resistance_flags = FIRE_PROOF
 	salvage_result = /obj/item/natural/hide/cured
 	allowed_race = SPECIES_BASE_BODY
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/head/explorer
 	icon = 'modular_rmh/icons/clothing/vladegeg/explorer.dmi'
@@ -43,4 +41,30 @@
 	armor_type = /datum/armor/rmh/explorer/hat
 	color = COLOR_DARK_BROWN
 	salvage_result = /obj/item/natural/hide/cured
-	misc_flags = CRAFTING_TEST_EXCLUDE
+
+// Recipes
+
+/datum/repeatable_crafting_recipe/sewing/explorer_vest
+	name = "explorer's vest"
+	output = /obj/item/clothing/armor/gambeson/explorer
+	requirements = list(/obj/item/natural/cloth = 3,
+				/obj/item/natural/hide/cured = 1,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 3
+	category = "Armor"
+
+/datum/repeatable_crafting_recipe/leather/explorer_trousers
+	name = "explorer's trousers"
+	output = /obj/item/clothing/pants/trou/leather/explorer
+	requirements = list(/obj/item/natural/hide/cured = 2,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 3
+	category = "Pants"
+
+/datum/repeatable_crafting_recipe/leather/explorer_hat
+	name = "explorer's hat"
+	output = /obj/item/clothing/head/explorer
+	requirements = list(/obj/item/natural/hide/cured = 1,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 2
+	category = "Hat"

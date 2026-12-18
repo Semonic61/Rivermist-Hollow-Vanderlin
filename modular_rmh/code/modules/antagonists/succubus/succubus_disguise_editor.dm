@@ -99,24 +99,16 @@
 		qdel(old_form)
 	return TRUE
 
-/datum/action/cooldown/spell/undirected/succubus_create_disguise
-	name = "Create Disguise"
-	desc = "Shape and bind a new mortal identity into my wardrobe."
-	has_visual_effects = FALSE
-	antimagic_flags = NONE
-	spell_flags = SPELL_IGNORE_SPELLBLOCK
-	associated_skill = null
-	charge_required = FALSE
-	cooldown_time = 0
+/mob/living/carbon/human/proc/succubus_create_disguise_verb()
+	set name = "Create Disguise"
+	set category = "RoleUnique.Succubus"
+	set desc = "Shape and bind a new mortal identity into my wardrobe."
 
-/datum/action/cooldown/spell/undirected/succubus_create_disguise/cast(mob/living/cast_on)
-	. = ..()
-	var/datum/antagonist/succubus/succubus_antag = IS_SUCCUBUS(owner)
-	var/mob/living/carbon/human/human_user = cast_on
-	if(!succubus_antag || !istype(human_user))
+	var/datum/antagonist/succubus/succubus_antag = IS_SUCCUBUS(src)
+	if(!succubus_antag)
 		return
-	if(!succubus_antag.open_disguise_editor(human_user))
-		to_chat(owner, span_warning("I cannot hold the looking glass steady right now."))
+	if(!succubus_antag.open_disguise_editor(src))
+		to_chat(src, span_warning("I cannot hold the looking glass steady right now."))
 
 /// Temporary character Preferences used only to render and edit a disguise.
 /datum/preferences/succubus_disguise
@@ -148,6 +140,10 @@
 
 /datum/preferences/succubus_disguise/save_character()
 	return FALSE
+
+/// A demon shapes flesh freely, so any disguise may mix genitals regardless of body type.
+/datum/preferences/succubus_disguise/has_extra_genital_customizer_unlock()
+	return TRUE
 
 /datum/preferences/succubus_disguise/proc/get_succubus_antag()
 	var/datum/mind/succubus_mind = owner_mind_ref?.resolve()

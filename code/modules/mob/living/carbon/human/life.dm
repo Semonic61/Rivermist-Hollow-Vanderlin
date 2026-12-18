@@ -5,8 +5,11 @@
 // bitflags for the percentual amount of protection a piece of clothing which covers the body part offers.
 // Used with human/proc/get_heat_protection() and human/proc/get_cold_protection()
 // The values here should add up to 1.
-// Hands and feet have 2.5%, arms and legs 7.5%, each of the torso parts has 15% and the head has 30%
-#define THERMAL_PROTECTION_HEAD			0.3
+// Hands and feet have 2.5%, arms and legs 7.5%, each of the torso parts has 15% and the head with the neck has 30% //RMH EDITED
+//RMH EDITED START - the neck takes a share of the head's
+#define THERMAL_PROTECTION_HEAD			0.24
+#define THERMAL_PROTECTION_NECK			0.06
+//RMH EDITED END
 #define THERMAL_PROTECTION_CHEST		0.15
 #define THERMAL_PROTECTION_GROIN		0.15
 #define THERMAL_PROTECTION_LEG_LEFT		0.075
@@ -275,7 +278,7 @@
 		adjust_germ_level_directed(10, body_zone = bodyzones)
 
 	//add belt slots to this for rusting
-	var/list/body_parts = list(head, wear_mask, wear_wrists, wear_shirt, wear_neck, cloak, wear_armor, wear_pants, backr, backl, gloves, shoes, belt, wear_ring)
+	var/list/body_parts = list(head, wear_mask, wear_wrists, wear_shirt, wear_neck, cloak, wear_armor, wear_pants, backr, backl, gloves, shoes, belt) + wear_rings
 	for(var/bp in body_parts)
 		if(!bp)
 			continue
@@ -313,24 +316,11 @@
 /mob/living/carbon/human/proc/get_heat_protection_flags(temperature) //Temperature is the temperature you're being exposed to.
 	var/thermal_protection_flags = 0
 	//Handle normal clothing
-	if(head)
-		if(head.max_heat_protection_temperature && head.max_heat_protection_temperature >= temperature)
-			thermal_protection_flags |= head.body_parts_covered
-	if(wear_armor)
-		if(wear_armor.max_heat_protection_temperature && wear_armor.max_heat_protection_temperature >= temperature)
-			thermal_protection_flags |= wear_armor.body_parts_covered
-	if(wear_pants)
-		if(wear_pants.max_heat_protection_temperature && wear_pants.max_heat_protection_temperature >= temperature)
-			thermal_protection_flags |= wear_pants.body_parts_covered
-	if(shoes)
-		if(shoes.max_heat_protection_temperature && shoes.max_heat_protection_temperature >= temperature)
-			thermal_protection_flags |= shoes.body_parts_covered
-	if(gloves)
-		if(gloves.max_heat_protection_temperature && gloves.max_heat_protection_temperature >= temperature)
-			thermal_protection_flags |= gloves.body_parts_covered
-	if(wear_mask)
-		if(wear_mask.max_heat_protection_temperature && wear_mask.max_heat_protection_temperature >= temperature)
-			thermal_protection_flags |= wear_mask.body_parts_covered
+	//RMH EDITED START
+	for(var/obj/item/worn as anything in get_thermal_items())
+		if(worn.max_heat_protection_temperature && worn.max_heat_protection_temperature >= temperature)
+			thermal_protection_flags |= worn.body_parts_covered
+	//RMH EDITED END
 
 	return thermal_protection_flags
 
@@ -341,6 +331,10 @@
 	if(thermal_protection_flags)
 		if(thermal_protection_flags & HEAD)
 			thermal_protection += THERMAL_PROTECTION_HEAD
+		//RMH EDITED START
+		if(thermal_protection_flags & NECK)
+			thermal_protection += THERMAL_PROTECTION_NECK
+		//RMH EDITED END
 		if(thermal_protection_flags & CHEST)
 			thermal_protection += THERMAL_PROTECTION_CHEST
 		if(thermal_protection_flags & GROIN)
@@ -370,57 +364,49 @@
 	var/thermal_protection_flags = 0
 	//Handle normal clothing
 
-	if(head)
-		if(head.min_cold_protection_temperature && head.min_cold_protection_temperature <= temperature)
-			thermal_protection_flags |= head.body_parts_covered
-	if(wear_armor)
-		if(wear_armor.min_cold_protection_temperature && wear_armor.min_cold_protection_temperature <= temperature)
-			thermal_protection_flags |= wear_armor.body_parts_covered
-	if(wear_pants)
-		if(wear_pants.min_cold_protection_temperature && wear_pants.min_cold_protection_temperature <= temperature)
-			thermal_protection_flags |= wear_pants.body_parts_covered
-	if(shoes)
-		if(shoes.min_cold_protection_temperature && shoes.min_cold_protection_temperature <= temperature)
-			thermal_protection_flags |= shoes.body_parts_covered
-	if(gloves)
-		if(gloves.min_cold_protection_temperature && gloves.min_cold_protection_temperature <= temperature)
-			thermal_protection_flags |= gloves.body_parts_covered
-	if(wear_mask)
-		if(wear_mask.min_cold_protection_temperature && wear_mask.min_cold_protection_temperature <= temperature)
-			thermal_protection_flags |= wear_mask.body_parts_covered
+	//RMH EDITED START
+	for(var/obj/item/worn as anything in get_thermal_items())
+		var/cold_limit = worn.get_cold_protection_limit()
+		if(!isnull(cold_limit) && cold_limit <= temperature)
+			thermal_protection_flags |= worn.get_thermal_coverage()
+	//RMH EDITED END
 
 	return thermal_protection_flags
 
 /mob/living/carbon/human/proc/get_cold_protection(temperature)
-	temperature = max(temperature, 2.7) //There is an occasional bug where the temperature is miscalculated in ares with a small amount of gas on them, so this is necessary to ensure that that bug does not affect this calculation. Space's temperature is 2.7K and most suits that are intended to protect against any cold, protect down to 2.0K.
-	var/thermal_protection_flags = get_cold_protection_flags(temperature)
+	//RMH EDITED START - each body part counts its best worn item, which fades out below its limit
+	return get_graded_cold_protection(temperature)
+	//RMH EDITED END
 
-	var/thermal_protection = 0
-	if(thermal_protection_flags)
-		if(thermal_protection_flags & HEAD)
-			thermal_protection += THERMAL_PROTECTION_HEAD
-		if(thermal_protection_flags & CHEST)
-			thermal_protection += THERMAL_PROTECTION_CHEST
-		if(thermal_protection_flags & GROIN)
-			thermal_protection += THERMAL_PROTECTION_GROIN
-		if(thermal_protection_flags & LEG_LEFT)
-			thermal_protection += THERMAL_PROTECTION_LEG_LEFT
-		if(thermal_protection_flags & LEG_RIGHT)
-			thermal_protection += THERMAL_PROTECTION_LEG_RIGHT
-		if(thermal_protection_flags & FOOT_LEFT)
-			thermal_protection += THERMAL_PROTECTION_FOOT_LEFT
-		if(thermal_protection_flags & FOOT_RIGHT)
-			thermal_protection += THERMAL_PROTECTION_FOOT_RIGHT
-		if(thermal_protection_flags & ARM_LEFT)
-			thermal_protection += THERMAL_PROTECTION_ARM_LEFT
-		if(thermal_protection_flags & ARM_RIGHT)
-			thermal_protection += THERMAL_PROTECTION_ARM_RIGHT
-		if(thermal_protection_flags & HAND_LEFT)
-			thermal_protection += THERMAL_PROTECTION_HAND_LEFT
-		if(thermal_protection_flags & HAND_RIGHT)
-			thermal_protection += THERMAL_PROTECTION_HAND_RIGHT
-
-	return min(1,thermal_protection)
+//RMH EDITED START
+/// Share of the body, from 0 to 1, that the given body part flags cover.
+/mob/living/carbon/human/proc/get_coverage_weight(flags)
+	. = 0
+	if(flags & HEAD)
+		. += THERMAL_PROTECTION_HEAD
+	if(flags & NECK)
+		. += THERMAL_PROTECTION_NECK
+	if(flags & CHEST)
+		. += THERMAL_PROTECTION_CHEST
+	if(flags & GROIN)
+		. += THERMAL_PROTECTION_GROIN
+	if(flags & LEG_LEFT)
+		. += THERMAL_PROTECTION_LEG_LEFT
+	if(flags & LEG_RIGHT)
+		. += THERMAL_PROTECTION_LEG_RIGHT
+	if(flags & FOOT_LEFT)
+		. += THERMAL_PROTECTION_FOOT_LEFT
+	if(flags & FOOT_RIGHT)
+		. += THERMAL_PROTECTION_FOOT_RIGHT
+	if(flags & ARM_LEFT)
+		. += THERMAL_PROTECTION_ARM_LEFT
+	if(flags & ARM_RIGHT)
+		. += THERMAL_PROTECTION_ARM_RIGHT
+	if(flags & HAND_LEFT)
+		. += THERMAL_PROTECTION_HAND_LEFT
+	if(flags & HAND_RIGHT)
+		. += THERMAL_PROTECTION_HAND_RIGHT
+//RMH EDITED END
 
 /mob/living/carbon/human/handle_random_events()
 	..()
@@ -448,7 +434,7 @@
 		return
 	if(!has_status_effect(/datum/status_effect/debuff/vamp_dreams))
 		return
-	if(!eyesclosed)
+	if(!eyesclosed || stay_awake)
 		return
 	if(body_position != LYING_DOWN)
 		return
@@ -461,6 +447,7 @@
 	mind.sleep_adv.advance_cycle()
 
 #undef THERMAL_PROTECTION_HEAD
+#undef THERMAL_PROTECTION_NECK //RMH EDITED
 #undef THERMAL_PROTECTION_CHEST
 #undef THERMAL_PROTECTION_GROIN
 #undef THERMAL_PROTECTION_LEG_LEFT

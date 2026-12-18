@@ -13,7 +13,6 @@
 	var/picked = FALSE
 	dyeable = TRUE
 	ported_clothing = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/brigandine/haraate/attack_hand_secondary(mob/user, list/modifiers)
 	. = ..()
@@ -35,6 +34,7 @@
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 /obj/item/clothing/armor/brigandine/heavy
+	abstract_type = /obj/item/clothing/armor/brigandine/heavy
 	name = "coat of plates"
 	desc = "A heavyweight coat-of-plates, adorned with a pair of steel vambraces and faulds."
 	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
@@ -57,7 +57,6 @@
 	armor_type = /datum/armor/ported/insulated_brigandine
 	body_parts_covered = (( CHEST | GROIN | VITALS | ARMS))
 	ported_clothing = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/brigandine/heavy/iron
 	name = "iron coat of plates"

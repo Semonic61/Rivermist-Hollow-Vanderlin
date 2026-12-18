@@ -107,6 +107,10 @@
 		lockids = null
 
 	. = ..() //Do this after, else mat datums is mad.
+	//RMH EDITED START
+	if(obj_flags & HOLIDAY_LOOKS)
+		AddElement(/datum/element/holiday_look)
+	//RMH EDITED END
 
 /obj/proc/set_material_information()
 	color = initial(main_material.color)

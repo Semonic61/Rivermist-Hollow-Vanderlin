@@ -1,6 +1,6 @@
 /obj/item/clothing/head/grenzelhofthat/triumph
 	name = "Darkhold tellerbarret"
-	desc = "The latest in sixteenth-century fashionwear, stitched by the finest tailors in Darkhold. </br>I can fit this onto a sallet, Sembian bascinet, or Blacksteel armet for added protection. Alternatively, I can nestle it onto my helmet's cosmetic inventory."
+	desc = "The latest fashion, stitched by the finest tailors in Darkhold. </br>I can fit this onto a sallet, Sembian bascinet, or Blacksteel armet for added protection. Alternatively, I can wear it over my helmet as a decoration."
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = null
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/stonekeep_merc.dmi'
@@ -78,7 +78,7 @@
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 /obj/item/clothing/head/grenzelhofthat/loadout
-	name = "aesthetic Darkhold plume hat"
+	name = "plain Darkhold plume hat"
 	icon = 'modular_azurepeak/icons/clothing/head.dmi'
 	mob_overlay_icon = null
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/stonekeep_merc.dmi'

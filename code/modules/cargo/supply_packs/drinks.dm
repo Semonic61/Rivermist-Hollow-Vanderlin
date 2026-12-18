@@ -8,122 +8,122 @@
 	contains = /obj/item/reagent_containers/glass/bottle/water
 
 /datum/supply_pack/food/drinks/beer
-	name = "Beer-In-A-Bottle"
+	name = "Rivermist Smallbeer"
 	cost = 8
 	contains = /obj/item/reagent_containers/glass/bottle/beer
 
 /datum/supply_pack/food/drinks/spottedhen
-	name = "Waterdeep Brewed"
+	name = "Golden Sands Basic"
 	cost = 10
 	contains = /obj/item/reagent_containers/glass/bottle/beer/spottedhen
 
 /datum/supply_pack/food/drinks/blackgoat
-	name = "Jacksberry Mix"
+	name = "Golden Sands Orange"
 	cost = 20
 	contains = /obj/item/reagent_containers/glass/bottle/beer/blackgoat
 
 /datum/supply_pack/food/drinks/onin
-	name = "Ratkept Onin Cognac"
+	name = "Ratkeeper's Brew"
 	cost = 5
 	contains = /obj/item/reagent_containers/glass/bottle/beer/ratkept
 
 /datum/supply_pack/food/drinks/grenzelbeer
-	name = "Darkholdian Bitter Beer"
+	name = "Bitter Black"
 	cost = 19
 	contains = /obj/item/reagent_containers/glass/bottle/beer/hagwoodbitter
 
 /datum/supply_pack/food/drinks/elfbeer
-	name = "Elvish Beer"
+	name = "Evereskan Herbal Ale"
 	cost = 33
 	contains = /obj/item/reagent_containers/glass/bottle/beer/aurorian
 
 /datum/supply_pack/food/drinks/elfcab
-	name = "Elvish Fireleaf"
+	name = "Evermeet Fireleaf"
 	cost = 35
 	contains = /obj/item/reagent_containers/glass/bottle/beer/fireleaf
 
 /datum/supply_pack/food/drinks/butterhair
-	name = "Dwarvish Butterhairs"
+	name = "Adbar Golden Ale"
 	cost = 41
 	contains = /obj/item/reagent_containers/glass/bottle/beer/butterhairs
 
 /datum/supply_pack/food/drinks/stonebeard
-	name = "Stonebeards Reserve"
+	name = "Mithral Hall Reserve"
 	cost = 37
 	contains = /obj/item/reagent_containers/glass/bottle/beer/stonebeardreserve
 
 /datum/supply_pack/food/drinks/voddena
-	name = "Dwarven Voddena"
+	name = "Adbar Forgefire"
 	cost = 35
 	contains = /obj/item/reagent_containers/glass/bottle/beer/voddena
 
 /datum/supply_pack/food/drinks/winezaladin
-	name = "Zakharani Wine"
+	name = "Amnian Table Wine"
 	cost = 20
 	contains = /obj/item/reagent_containers/glass/bottle/wine
 
 /datum/supply_pack/food/drinks/winegrenzel
-	name = "Darkholdian Sour Wine"
+	name = "Westgate Sour"
 	cost = 25
 	contains = /obj/item/reagent_containers/glass/bottle/wine/sourwine
 
 /datum/supply_pack/food/drinks/winevalorred
-	name = "Luskanian Red Wine"
+	name = "Farlindell Red"
 	cost = 45
 	contains = /obj/item/reagent_containers/glass/bottle/redwine
 
 /datum/supply_pack/food/drinks/winevalorwhite
-	name = "Luskanian White Wine"
+	name = "Amnian Dessert Wine"
 	cost = 35
 	contains = /obj/item/reagent_containers/glass/bottle/whitewine
 
 /datum/supply_pack/food/drinks/elfred
-	name = "Elvish Red Wine"
+	name = "Elverquisst"
 	cost = 154
 	contains = /obj/item/reagent_containers/glass/bottle/elfred
 
 /datum/supply_pack/food/drinks/elfblue
-	name = "Valmora Blue Wine"
+	name = "Silverymoon Blue"
 	cost = 305
 	contains = /obj/item/reagent_containers/glass/bottle/elfblue
 
 /datum/supply_pack/food/drinks/black1
-	name = "Baijiu"
+	name = "Shou Baijiu"
 	cost = 30
 	contains = /obj/item/reagent_containers/glass/bottle/black/baijiu
 
 /datum/supply_pack/food/drinks/black2
-	name = "Huangjiu"
+	name = "Shou Huangjiu"
 	cost = 30
 	contains = /obj/item/reagent_containers/glass/bottle/black/huangjiu
 
 /datum/supply_pack/food/drinks/black3
-	name = "Komuchisake"
+	name = "Kozakuran Deathsake"
 	cost = 45
 	contains = /obj/item/reagent_containers/glass/bottle/black/komuchisake
 
 /datum/supply_pack/food/drinks/black4
-	name = "Murkwine"
+	name = "Mere of Dead Men Marshwine"
 	cost = 25
 	contains = /obj/item/reagent_containers/glass/bottle/black/murkwine
 
 /datum/supply_pack/food/drinks/black5
-	name = "Nocshine"
+	name = "Nightsinger's Draught"
 	cost = 40
 	contains = /obj/item/reagent_containers/glass/bottle/black/nocshine
 
 /datum/supply_pack/food/drinks/black6
-	name = "Shejiu"
+	name = "Shou Serpent Wine"
 	cost = 30
 	contains = /obj/item/reagent_containers/glass/bottle/black/shejiu
 
 /datum/supply_pack/food/drinks/black7
-	name = "Whipwine"
+	name = "Serpent's Blessing"
 	cost = 25
 	contains = /obj/item/reagent_containers/glass/bottle/black/whipwine
 
 /datum/supply_pack/food/drinks/black8
-	name = "Yaojiu"
+	name = "Shou Yaojiu"
 	cost = 50
 	contains = /obj/item/reagent_containers/glass/bottle/black/yaojiu
 

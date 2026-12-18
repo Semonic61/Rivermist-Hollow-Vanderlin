@@ -35,7 +35,7 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/pants/trou/leather/pontifex/loadout
-	name = "aesthetic pontifex's chaqchur"
+	name = "plain pontifex's chaqchur"
 	icon = 'modular_azurepeak/icons/clothing/pants.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/pants.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_pants.dmi'

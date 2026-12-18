@@ -24,7 +24,7 @@
 	dropshrink = 0.8
 
 	grid_width = 64
-	grid_height = 64
+	grid_height = 32
 
 	equip_delay_self = 3 SECONDS
 

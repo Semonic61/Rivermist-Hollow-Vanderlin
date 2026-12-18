@@ -1,15 +1,3 @@
-/obj/item/clothing/pants/chainlegs/iron/kilt
-	name = "iron chain kilt"
-	desc = "An ankle-length iron maille skirt, warding cuts against the thighs without slowing the feet."
-	icon = 'modular_azurepeak/icons/clothing/pants.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/pants.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_pants.dmi'
-	icon_state = "ichainkilt"
-	item_state = "ichainkilt"
-	sleevetype = "ichainkilt"
-	alternate_worn_layer = (SHIRT_LAYER)
-	ported_clothing = TRUE
-
 /obj/item/clothing/pants/chainlegs/kilt/bronze
 	name = "bronze chain kilt"
 	desc = "An ankle-length bronze maille skirt, warding cuts against the thighs without slowing the feet."

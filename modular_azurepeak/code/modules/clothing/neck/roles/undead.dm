@@ -1,6 +1,6 @@
 /obj/item/clothing/neck/gorget/ancient/vampire
 	name = "ancient ceremonial gorget"
-	desc = "A neckguard of enchanted gilbranze. Though a vampyre needn't air to lyve, they most certainly need a spine."
+	desc = "A neckguard of enchanted gilt bronze. Though a vampyre needn't air to lyve, they most certainly need a spine."
 	icon = 'modular_azurepeak/icons/clothing/neck_2.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/neck.dmi'
 	sleeved = null

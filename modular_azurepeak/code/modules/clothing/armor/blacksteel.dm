@@ -36,12 +36,3 @@
 	max_integrity = ARMOR_INT_CHEST_PLATE_BLACKSTEEL
 	smeltresult = /obj/item/ingot/blacksteel
 	ported_clothing = TRUE
-
-/obj/item/clothing/armor/plate/full/blacksteel/modern
-	name = "blacksteel plate armor"
-	desc = "A magnificent set of blacksteel plate armor; the greatest triumph of sixteenth-century metallurgy, forged from the rarest of manmade alloys. It befits only the presence of Faerun's most renowned - be they a hero, a lord, or a monster."
-	icon = 'modular_azurepeak/icons/clothing/armor.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/armor.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_armor.dmi'
-	icon_state = "bplate"
-	item_state = "bplate"

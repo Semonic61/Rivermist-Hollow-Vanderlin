@@ -1215,10 +1215,16 @@ GLOBAL_VAR_INIT(quest_preview_preload_bootstrapped, FALSE)
 			return TRUE
 	return FALSE
 
+/// The receiver or giver may turn in a scroll; some contracts also accept whoever brings it.
+/obj/structure/fake_machine/contractledger/proc/can_user_turn_in_scroll(mob/user, obj/item/paper/scroll/quest/scroll)
+	if(user in scroll.get_quest_assignees(user, TRUE))
+		return TRUE
+	return scroll.assigned_quest?.accepts_bearer_turn_in(user, scroll, input_point)
+
 /// Turn-in is offered for a ready contract, and for an unfinished goods contract so the ledger can say what is missing.
 /obj/structure/fake_machine/contractledger/proc/can_offer_turn_in(mob/user, obj/item/paper/scroll/quest/scroll)
 	var/datum/quest/quest = scroll.assigned_quest
-	if(!quest || !(user in scroll.get_quest_assignees(user, TRUE)) || !can_accept_contract_quest(quest))
+	if(!quest || !can_user_turn_in_scroll(user, scroll) || !can_accept_contract_quest(quest))
 		return FALSE
 	return is_quest_ready_to_turn_in(quest, user) || quest.uses_turn_in_goods()
 
@@ -1443,6 +1449,10 @@ GLOBAL_VAR_INIT(quest_preview_preload_bootstrapped, FALSE)
 	var/best_gap = INFINITY
 	var/prefer_clean_landmarks = contract_type == QUEST_BOSS
 	var/datum/quest/template = create_quest_for_type(contract_type)
+	if(template?.picks_own_anchor())
+		var/atom/own_anchor = template.pick_contract_anchor(contract_tier)
+		qdel(template)
+		return own_anchor
 	var/landmark_types = template ? template.get_landmark_contract_types() : contract_type
 	var/check_supported_map = template && (contract_type in list(QUEST_RETRIEVAL, QUEST_COURIER))
 
@@ -1520,8 +1530,7 @@ GLOBAL_VAR_INIT(quest_preview_preload_bootstrapped, FALSE)
 	if(!can_user_access_ledger(user, TRUE))
 		return
 	if(scroll_in_hand)
-		var/list/mob/quest_assignees = scroll_in_hand.get_quest_assignees(user, TRUE)
-		if(!(user in quest_assignees))
+		if(!can_user_turn_in_scroll(user, scroll_in_hand))
 			set_session_notice(user, "notice.not_assigned", "warning")
 			to_chat(user, span_warning("You are not the assigned quest receiver for this contract!"))
 			return
@@ -1531,15 +1540,13 @@ GLOBAL_VAR_INIT(quest_preview_preload_bootstrapped, FALSE)
 		turn_in_scroll(user, scroll_in_hand)
 	else
 		for(var/obj/item/paper/scroll/quest/held_scroll in user.GetAllContents(/obj/item/paper/scroll/quest))
-			var/list/mob/held_assignees = held_scroll.get_quest_assignees(user, TRUE)
-			if(!(user in held_assignees) || !is_quest_ready_to_turn_in(held_scroll.assigned_quest, user) || !can_accept_contract_quest(held_scroll.assigned_quest))
+			if(!can_user_turn_in_scroll(user, held_scroll) || !is_quest_ready_to_turn_in(held_scroll.assigned_quest, user) || !can_accept_contract_quest(held_scroll.assigned_quest))
 				continue
 			turn_in_scroll(user, held_scroll)
 			return
 
 		for(var/obj/item/paper/scroll/quest/floor_scroll in input_point)
-			var/list/mob/quest_assignees = floor_scroll.get_quest_assignees(user, TRUE)
-			if(!(user in quest_assignees) || !can_accept_contract_quest(floor_scroll.assigned_quest))
+			if(!can_user_turn_in_scroll(user, floor_scroll) || !can_accept_contract_quest(floor_scroll.assigned_quest))
 				continue
 			turn_in_scroll(user, floor_scroll)
 			return
@@ -1633,6 +1640,12 @@ GLOBAL_VAR_INIT(quest_preview_preload_bootstrapped, FALSE)
 	if(giver && giver != user && (giver in SStreasury.bank_accounts))
 		SStreasury.bank_accounts[giver] += deposit
 		SStreasury.log_entries += "-[deposit] from treasury (completed contract deposit to handler)"
+		return 0
+	// A bearer who never paid the deposit does not collect it; it goes back to the receiver who did.
+	var/mob/receiver = completed_quest.quest_receiver_reference?.resolve()
+	if(!completed_quest.quest_giver_reference && receiver && receiver != user && (receiver in SStreasury.bank_accounts))
+		SStreasury.bank_accounts[receiver] += deposit
+		SStreasury.log_entries += "-[deposit] from treasury (completed contract deposit to receiver)"
 		return 0
 	SStreasury.log_entries += "-[deposit] from treasury (completed contract deposit)"
 	return deposit

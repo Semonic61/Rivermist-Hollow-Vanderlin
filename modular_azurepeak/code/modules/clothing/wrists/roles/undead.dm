@@ -12,7 +12,7 @@
 
 /obj/item/clothing/wrists/bracers/ancient/vampire
 	name = "ancient ceremonial bracers"
-	desc = "Enchanted gilbranze cuffings, clasped around the wrists. They call it a 'curse', but what would they know? What would they have in five hundred years? Would the oh-so-valiant heroes truly accept death, or would they see the pointlessness in besmirching eternal lyfe?"
+	desc = "Enchanted gilt-bronze cuffings, clasped around the wrists. They call it a 'curse', but what would they know? What would they have in five hundred years? Would the oh-so-valiant heroes truly accept death, or would they see the pointlessness in besmirching eternal lyfe?"
 	icon = 'modular_azurepeak/icons/clothing/wrists.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/wrists.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/wrists.dmi'

@@ -493,7 +493,7 @@
 
 /datum/unit_test/ai_horny_hunt/angered_highwayman_lets_a_bola_fly/Run()
 	var/mob/living/carbon/human/species/human/northern/highwayman/highwayman = allocate(/mob/living/carbon/human/species/human/northern/highwayman, run_loc_floor_bottom_left)
-	sleep(15) // the highwayman dresses one second after spawning
+	TEST_ASSERT(unit_test_wait_for_npc_dressing(highwayman), "Test setup: the highwayman should dress after spawning.")
 	var/turf/four_out = locate(run_loc_floor_bottom_left.x + 4, run_loc_floor_bottom_left.y, run_loc_floor_bottom_left.z)
 	var/mob/living/carbon/human/partner = allocate(/mob/living/carbon/human, four_out)
 	prepare_hunt_pair(highwayman, partner, HORNY_MOB_TYPE_HUMANOIDS)
@@ -916,3 +916,10 @@
 	cocoon.wrap(victim)
 	TEST_ASSERT(!victim.cached_erp_preferences, "Test setup: the victim has no cached prefs.")
 	TEST_ASSERT(spider_can_brood(spider, cocoon), "A prefless NPC captive can be brooded, as before.")
+
+/// NPCs dress from a one-second timer that runs late on a loaded server; waits for the armour instead of a fixed sleep. TRUE once dressed.
+/proc/unit_test_wait_for_npc_dressing(mob/living/carbon/human/npc, timeout = 10 SECONDS)
+	var/give_up_at = world.time + timeout
+	while(!npc.wear_armor && world.time < give_up_at)
+		sleep(1)
+	return !!npc.wear_armor

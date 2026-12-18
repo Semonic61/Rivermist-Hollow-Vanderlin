@@ -1,3 +1,6 @@
+/// Drowning in water that is not full depth stops adding oxygen damage at this much.
+#define SWIMMING_OXYLOSS_CAP 50
+
 /// Applies the unique swimming status to immersed living mobs on a swimmable water turf.
 /datum/element/swimming_tile
 	element_flags = ELEMENT_DETACH | ELEMENT_BESPOKE
@@ -138,8 +141,12 @@
 
 	if(HAS_TRAIT(owner, TRAIT_WATER_BREATHING) || HAS_TRAIT(owner, TRAIT_NOBREATH))
 		return
-	if(!block_breathing && owner.mob_size >= MOB_SIZE_HUMAN && owner.body_position == STANDING_UP)
-		return
+	if(!block_breathing)
+		// Standing or awake people keep their face out of the water.
+		if(owner.mob_size >= MOB_SIZE_HUMAN && (owner.body_position == STANDING_UP || owner.stat < UNCONSCIOUS))
+			return
+		if(owner.head_held_above_water())
+			return
 	if(owner.sex_scene && !QDELETED(owner.sex_scene))
 		for(var/datum/sex_action/active_action as anything in owner.sex_scene.active_actions)
 			if(QDELETED(active_action) || active_action.action_target != owner)
@@ -148,11 +155,16 @@
 				continue
 			return
 
+	var/oxygen_damage = oxygen_per_interval
+	if(!block_breathing)
+		oxygen_damage = min(oxygen_damage, SWIMMING_OXYLOSS_CAP - owner.getOxyLoss())
+		if(oxygen_damage <= 0)
+			return
 	if(prob(50))
 		owner.emote("drown")
-	owner.apply_damage(oxygen_per_interval, OXY)
+	owner.apply_damage(oxygen_damage, OXY)
 	if(prob(20))
-		owner.losebreath += oxygen_per_interval
+		owner.losebreath += oxygen_damage
 
 /// Charges exertion for active swimming without turning standing in water into a permanent stamina drain.
 /datum/status_effect/swimming/proc/spend_swimming_stamina()
@@ -203,7 +215,7 @@
 	ADD_TRAIT(owner, TRAIT_SINKING, TRAIT_STATUS_EFFECT(id))
 	if(!was_sinking)
 		to_chat(owner, span_warning("The weight I bear pulls me down."))
-	if(move_down && (current_water.open_bottom || current_water.fake_bottomless))
+	if(move_down && !owner.head_held_above_water() && (current_water.open_bottom || current_water.fake_bottomless))
 		var/z_move_flags = (ZMOVE_SWIM_FLAGS | ZMOVE_FEEDBACK) & ~ZMOVE_INCAPACITATED_CHECKS
 		var/turf/destination = owner.can_z_move(DOWN, current_water, z_move_flags = z_move_flags)
 		if(destination && owner.zMove(DOWN, destination, z_move_flags = z_move_flags))
@@ -224,3 +236,20 @@
 /datum/status_effect/swimming/proc/stop_swimming()
 	SIGNAL_HANDLER
 	qdel(src)
+
+/// Whether a carrier, mount or plain pull keeps this mob's head out of the water; rough grabs do not.
+/mob/living/proc/head_held_above_water()
+	if(ismob(buckled))
+		return TRUE
+	if(!pulledby)
+		return FALSE
+	var/found_grab = FALSE
+	for(var/obj/item/grabbing/grab as anything in grabbedby)
+		if(grab.grabbee != pulledby)
+			continue
+		if(grab.grab_state >= GRAB_AGGRESSIVE || grab.chokehold)
+			return FALSE
+		found_grab = TRUE
+	return found_grab || pulledby.grab_state < GRAB_AGGRESSIVE
+
+#undef SWIMMING_OXYLOSS_CAP

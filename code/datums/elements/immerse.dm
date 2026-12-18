@@ -39,6 +39,9 @@
 
 	if(QDELETED(entered) || HAS_TRAIT(source, TRAIT_IMMERSE_STOPPED))
 		return
+	if(entered.throwing)
+		RegisterSignal(entered, COMSIG_MOVABLE_THROW_LANDED, PROC_REF(on_throw_landed), override = TRUE)
+		return
 	if(entered in immersed_contents)
 		return
 
@@ -47,6 +50,14 @@
 	ADD_TRAIT(entered, TRAIT_IMMERSED, ELEMENT_TRAIT(/datum/element/immerse))
 	if(allows_swimming)
 		ADD_TRAIT(entered, TRAIT_MOVE_SWIMMING, ELEMENT_TRAIT(/datum/element/immerse))
+
+/datum/element/immerse/proc/on_throw_landed(atom/movable/landed)
+	SIGNAL_HANDLER
+	UnregisterSignal(landed, COMSIG_MOVABLE_THROW_LANDED)
+	var/turf/current_turf = get_turf(landed)
+	if(istype(current_turf, /turf/open/water))
+		SEND_SIGNAL(current_turf, COMSIG_ATOM_ENTERED, landed, current_turf)
+
 
 /datum/element/immerse/proc/exit_water(atom/source, atom/movable/gone, atom/new_loc)
 	SIGNAL_HANDLER

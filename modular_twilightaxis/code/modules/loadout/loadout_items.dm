@@ -1,5 +1,5 @@
-// Loadout entries for clothing ported into modular_twilightaxis that has no other source.
-// Generated together with the port; the loadout UI sorts them into tabs by item type.
+// Loadout entries for clothing in modular_twilightaxis. Where a ported item copied a local one, the entry gives the local item.
+// Plate armour is left out on purpose. The loadout UI sorts entries into tabs by item type.
 
 // HEAD - hats, hoods and helmets
 
@@ -31,125 +31,15 @@
 	name = "Bishop Hood"
 	item_path = /obj/item/clothing/head/roguehood/bishop
 
-/datum/loadout_item/ta_head_helmet_heavy_cataphract
-	name = "Cataphracts Helm"
-	item_path = /obj/item/clothing/head/helmet/heavy/cataphract
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_janissaryhelm
-	name = "Janissary Helmet"
-	item_path = /obj/item/clothing/head/helmet/janissaryhelm
-	point_cost = 3
-
 /datum/loadout_item/ta_head_helmet_heavy_cataphract_sultan
 	name = "Sultan Helm"
 	item_path = /obj/item/clothing/head/helmet/heavy/cataphract/sultan
 	point_cost = 6
 
-/datum/loadout_item/ta_head_helmet_heavy_commandant
-	name = "Commandant's Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/commandant
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_visored_royalknight_nightmare
-	name = "Nightmare Tears Helmet"
-	item_path = /obj/item/clothing/head/helmet/visored/royalknight/nightmare
-	point_cost = 3
-
 /datum/loadout_item/ta_head_helmet_tricorn_grenzel
-	name = "Reichsmarine Tricorn"
+	name = "Corsair's Tricorn"
 	item_path = /obj/item/clothing/head/helmet/tricorn/grenzel
 	point_cost = 1
-
-/datum/loadout_item/ta_head_helmet_heavy_necrahelm_oldrw
-	name = "Hooded Jergal Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/necrahelm/oldrw
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_heavy_astratan_oldrw
-	name = "Plumed Lathander Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/astratan/oldrw
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_heavy_ravoxhelm_ap_oldrw
-	name = "Plumed Tempus Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/ravoxhelm_ap/oldrw
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_heavy_twilight_drow_volf
-	name = "Razormaw Helm"
-	item_path = /obj/item/clothing/head/helmet/heavy/twilight_drow/volf
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_heavy_twilight_drow
-	name = "Scourge Barbute"
-	item_path = /obj/item/clothing/head/helmet/heavy/twilight_drow
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_heavy_citywatch_sheriff
-	name = "Sheriff's Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/citywatch/sheriff
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_heavy_barbute_legion
-	name = "Shoonite Coolus"
-	item_path = /obj/item/clothing/head/helmet/heavy/barbute/legion
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_heavy_eoran_resprite
-	name = "Sunite Helmet (Resprite)"
-	item_path = /obj/item/clothing/head/helmet/heavy/eoran/resprite
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_heavy_citywatch
-	name = "Watchman's Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/citywatch
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_sallet_warden_wolf_wretch
-	name = "Accursed Mask"
-	item_path = /obj/item/clothing/head/helmet/sallet/warden/wolf/wretch
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_heavy_zizo_ap_bascinet_bloodraider
-	name = "Raider's Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/zizo_ap/bascinet/bloodraider
-	point_cost = 1
-
-/datum/loadout_item/ta_head_helmet_sallet_morion
-	name = "Sembian Morion"
-	item_path = /obj/item/clothing/head/helmet/sallet/morion
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_sallet_hussarhelm
-	name = "Hussar's Steel Szyszak"
-	item_path = /obj/item/clothing/head/helmet/sallet/hussarhelm
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_sallet_warden_bear_vanguard
-	name = "Bearskull Helm"
-	item_path = /obj/item/clothing/head/helmet/sallet/warden/bear/vanguard
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_sallet_warden_goat_vanguard
-	name = "Ramskull Helm"
-	item_path = /obj/item/clothing/head/helmet/sallet/warden/goat/vanguard
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_sallet_warden_rat_vanguard
-	name = "Rouskull Helm"
-	item_path = /obj/item/clothing/head/helmet/sallet/warden/rat/vanguard
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_sallet_warden_wolf_vanguard
-	name = "Volfskull Helm"
-	item_path = /obj/item/clothing/head/helmet/sallet/warden/wolf/vanguard
-	point_cost = 3
-
-/datum/loadout_item/ta_head_helmet_heavy_kabuto_zunari
-	name = "Zunari-kabuto"
-	item_path = /obj/item/clothing/head/helmet/heavy/kabuto/zunari
-	point_cost = 3
 
 /datum/loadout_item/ta_head_twilight_elven_hat
 	name = "Elven Burka"
@@ -298,26 +188,6 @@
 	name = "Owl Mask"
 	item_path = /obj/item/clothing/face/owlmask
 
-/datum/loadout_item/ta_face_facemask_xylixmask_armored
-	name = "Tymoran Mask (Armored)"
-	item_path = /obj/item/clothing/face/facemask/xylixmask/armored
-	point_cost = 3
-
-/datum/loadout_item/ta_face_facemask_steel_kazengun_yohei
-	name = "Steel Half-mask"
-	item_path = /obj/item/clothing/face/facemask/steel/kazengun/yohei
-	point_cost = 3
-
-/datum/loadout_item/ta_face_facemask_steel_kazengun_full_yohei_kitsune
-	name = "Steel Kitsune Mask"
-	item_path = /obj/item/clothing/face/facemask/steel/kazengun/full/yohei/kitsune
-	point_cost = 3
-
-/datum/loadout_item/ta_face_facemask_steel_kazengun_full_yohei
-	name = "Steel Oni Mask"
-	item_path = /obj/item/clothing/face/facemask/steel/kazengun/full/yohei
-	point_cost = 3
-
 /datum/loadout_item/ta_face_facemask_etrmask
 	name = "Conquistador Mask"
 	item_path = /obj/item/clothing/face/facemask/etrmask
@@ -348,11 +218,6 @@
 	name = "Silver Confessor Mask"
 	item_path = /obj/item/clothing/face/overseer_silver
 
-/datum/loadout_item/ta_face_facemask_steel_kazengun_full_ogre
-	name = "Soldier's Ogre Mask"
-	item_path = /obj/item/clothing/face/facemask/steel/kazengun/full/ogre
-	point_cost = 3
-
 // ACCESSORIES - neck, rings and wrists
 
 /datum/loadout_item/ta_neck_loveamulet
@@ -360,7 +225,7 @@
 	item_path = /obj/item/clothing/neck/loveamulet
 
 /datum/loadout_item/ta_neck_psycross_inhumen_gronn_spider
-	name = "Carved Talisman (Inhumen, Gronn, Spider)"
+	name = "Carved Talisman (Spider)"
 	item_path = /obj/item/clothing/neck/psycross/inhumen/gronn/spider
 
 /datum/loadout_item/ta_neck_psycross_inhumen_matthios_moneta
@@ -371,10 +236,40 @@
 	name = "Snake Ring"
 	item_path = /obj/item/clothing/ring/baotha
 
-/datum/loadout_item/ta_wrists_bracers_zizo_bloodraider
-	name = "Raider's Bracers"
-	item_path = /obj/item/clothing/wrists/bracers/zizo/bloodraider
-	point_cost = 1
+/datum/loadout_item/ta_wrists_leather_bracers
+	name = "leather bracers"
+	item_path = /obj/item/clothing/wrists/bracers/leather
+	point_cost = 3
+
+/datum/loadout_item/ta_wrists_hardened_leather_bracers
+	name = "hardened leather bracers"
+	item_path = /obj/item/clothing/wrists/bracers/leather/advanced
+	point_cost = 3
+
+/datum/loadout_item/ta_wrists_chain_sleeves
+	name = "chain sleeves"
+	item_path = /obj/item/clothing/wrists/bracers/chain
+	point_cost = 3
+
+/datum/loadout_item/ta_wrists_chain_sleeves_iron
+	name = "iron chain sleeves"
+	item_path = /obj/item/clothing/wrists/bracers/iron/chain
+	point_cost = 3
+
+/datum/loadout_item/ta_wrists_iron_bracers
+	name = "iron plate vambraces"
+	item_path = /obj/item/clothing/wrists/bracers/iron
+	point_cost = 3
+
+/datum/loadout_item/ta_wrists_steel_jackchain
+	name = "steel jack chain"
+	item_path = /obj/item/clothing/wrists/bracers/jackchain
+	point_cost = 3
+
+/datum/loadout_item/ta_wrists_iron_jackchain
+	name = "iron jack chain"
+	item_path = /obj/item/clothing/wrists/bracers/ironjackchain
+	point_cost = 3
 
 // CLOAKS
 
@@ -457,18 +352,13 @@
 
 // ARMOR
 
-/datum/loadout_item/ta_armor_brigandine_light_handmade
-	name = "\"Jack-Of-Plate\" Brigandine"
-	item_path = /obj/item/clothing/armor/brigandine/light/handmade
-	point_cost = 2
-
 /datum/loadout_item/ta_armor_chainmail_iron_besilked
 	name = "Iron Besilked Haubergeon"
 	item_path = /obj/item/clothing/armor/chainmail/iron/besilked
 	point_cost = 2
 
 /datum/loadout_item/ta_armor_leather_jacket_sea_grenzelhoft
-	name = "Reichsmarine Sailor's Jacket"
+	name = "Corsair's Jacket"
 	item_path = /obj/item/clothing/armor/leather/jacket/sea/grenzelhoft
 	point_cost = 2
 
@@ -518,7 +408,7 @@
 	point_cost = 2
 
 /datum/loadout_item/ta_armor_brigandine_light_aristocratic
-	name = "Aristocratic Coat (Brigandine, Light)"
+	name = "Aristocratic Coat (Brigandine)"
 	item_path = /obj/item/clothing/armor/brigandine/light/aristocratic
 	point_cost = 3
 
@@ -526,7 +416,7 @@
 	return ported_loadout_noble_check(C)
 
 /datum/loadout_item/ta_armor_leather_heavy_coat_aristocratic
-	name = "Aristocratic Coat (Leather, Heavy, Coat)"
+	name = "Aristocratic Coat (Leather)"
 	item_path = /obj/item/clothing/armor/leather/heavy/coat/aristocratic
 	point_cost = 3
 
@@ -550,12 +440,12 @@
 	return ported_loadout_noble_check(C)
 
 /datum/loadout_item/ta_armor_brigandine_light_commandant
-	name = "Commandant's Coat (Brigandine, Light)"
+	name = "Commandant's Coat (Brigandine)"
 	item_path = /obj/item/clothing/armor/brigandine/light/commandant
 	point_cost = 2
 
 /datum/loadout_item/ta_armor_leather_heavy_coat_commandant
-	name = "Commandant's Coat (Leather, Heavy, Coat)"
+	name = "Commandant's Coat (Leather)"
 	item_path = /obj/item/clothing/armor/leather/heavy/coat/commandant
 	point_cost = 2
 
@@ -599,11 +489,6 @@
 	item_path = /obj/item/clothing/armor/medium/scale/inqcoat_ap/overseer
 	point_cost = 2
 
-/datum/loadout_item/ta_armor_plate_fluted_zizo_bloodraider
-	name = "Raider's Cuirass"
-	item_path = /obj/item/clothing/armor/plate/fluted/zizo/bloodraider
-	point_cost = 2
-
 /datum/loadout_item/ta_armor_gambeson_heavy_hierophant_warscholar
 	name = "War Scholar's Shawl"
 	item_path = /obj/item/clothing/armor/gambeson/heavy/hierophant/warscholar
@@ -621,11 +506,6 @@
 
 // CLOTHING - shirts, trousers, gloves and shoes
 
-/datum/loadout_item/ta_gloves_plate_zizo_bloodraider
-	name = "Raider's Gauntlets"
-	item_path = /obj/item/clothing/gloves/plate/zizo/bloodraider
-	point_cost = 1
-
 /datum/loadout_item/ta_gloves_bandages_pugilist_aria
 	name = "Aria Bondaged Gloves"
 	item_path = /obj/item/clothing/gloves/bandages/pugilist/aria
@@ -633,7 +513,7 @@
 
 /datum/loadout_item/ta_gloves_knuckles_psydon_relic
 	name = "\"Penance\""
-	item_path = /obj/item/clothing/gloves/knuckles/psydon/relic
+	item_path = /obj/item/weapon/knuckles/psydon/penance
 	point_cost = 3
 
 /datum/loadout_item/ta_gloves_leather_otavan_psygloves_overseer
@@ -647,7 +527,7 @@
 	point_cost = 3
 
 /datum/loadout_item/ta_gloves_angle_aristocratic
-	name = "Aristocratic Gloves (Angle)"
+	name = "Aristocratic Gloves (Leather)"
 	item_path = /obj/item/clothing/gloves/angle/aristocratic
 	point_cost = 3
 
@@ -661,16 +541,6 @@
 
 /datum/loadout_item/ta_gloves_fingerless_leather_aristocratic/nobility_check(mob/C)
 	return ported_loadout_noble_check(C)
-
-/datum/loadout_item/ta_gloves_bloodraider
-	name = "Raiders Gauntlets"
-	item_path = /obj/item/clothing/gloves/bloodraider
-	point_cost = 3
-
-/datum/loadout_item/ta_pants_trou_leather_etrpants_donat
-	name = "Wanderer's Pants (Donat)"
-	item_path = /obj/item/clothing/pants/trou/leather/etrpants/donat
-	point_cost = 1
 
 /datum/loadout_item/ta_pants_trou_leather_aria
 	name = "Aria Pants"
@@ -729,7 +599,7 @@
 	item_path = /obj/item/clothing/pants/sirwal/brown
 
 /datum/loadout_item/ta_pants_sirwal_plainrandom
-	name = "Sirwal (Plainrandom)"
+	name = "Sirwal (Random)"
 	item_path = /obj/item/clothing/pants/sirwal/plainrandom
 
 /datum/loadout_item/ta_pants_trou_leather_pontifex_warscholar
@@ -748,7 +618,7 @@
 	point_cost = 1
 
 /datum/loadout_item/ta_shirt_undershirt_etrdoublet
-	name = "Doublet (Undershirt, Etrdoublet)"
+	name = "Doublet (Formal)"
 	item_path = /obj/item/clothing/shirt/undershirt/etrdoublet
 
 /datum/loadout_item/ta_shirt_dress_etrdress2
@@ -961,11 +831,6 @@
 	name = "Stargazer Robe"
 	item_path = /obj/item/clothing/shirt/robe/noc/stargazer
 
-/datum/loadout_item/ta_shoes_boots_armor_zizo_bloodraider
-	name = "Raider's Boots"
-	item_path = /obj/item/clothing/shoes/boots/armor/zizo/bloodraider
-	point_cost = 1
-
 /datum/loadout_item/ta_shoes_boots_leather_etrbootsm
 	name = "Wanderer's Boots"
 	item_path = /obj/item/clothing/shoes/boots/leather/etrbootsm
@@ -993,7 +858,7 @@
 	point_cost = 1
 
 /datum/loadout_item/ta_shoes_boots_leather_reinforced_aristocratic
-	name = "Aristocratic Boots (Leather, Reinforced)"
+	name = "Aristocratic Boots (Reinforced)"
 	item_path = /obj/item/clothing/shoes/boots/leather/reinforced/aristocratic
 	point_cost = 3
 
@@ -1001,7 +866,7 @@
 	return ported_loadout_noble_check(C)
 
 /datum/loadout_item/ta_shoes_boots_nobleboot_aristocratic
-	name = "Aristocratic Boots (Nobleboot)"
+	name = "Aristocratic Boots (Plain)"
 	item_path = /obj/item/clothing/shoes/boots/nobleboot/aristocratic
 	point_cost = 3
 

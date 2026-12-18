@@ -1,6 +1,7 @@
 /obj/item/clothing/shoes/boots/leather/donator_thistle
+	allowed_race = list(SPEC_ID_DWARF)
 	name = "underdwelling artificer's boots"
-	desc = "Leather boots with thin skikuldic plates layered within the soles. Such makes it far easier to tread through mud, or - in more civilized locales - stand in place for three hours straight while whittling down brass-and-bronze."
+	desc = "Leather boots with thin brass plates layered within the soles. Such makes it far easier to tread through mud, or - in more civilized locales - stand in place for three hours straight while whittling down brass-and-bronze."
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = null
@@ -11,7 +12,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/shoes/boots/leather/reinforced
-	name = "hardened leather boots"
+	name = "reinforced leather boots"
 	desc = "Sturdy boots stitched together from cured leather. Stylish, firm, and sport a satisfying 'squeek' with each step."
 	icon = 'modular_azurepeak/icons/clothing/feet.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/feet.dmi'
@@ -25,7 +26,7 @@
 
 /obj/item/clothing/shoes/boots/maille/copper
 	name = "copper lamellar boots"
-	desc = "A pair of leather boots, reinforced with smaller copper plates along the feet and ankles. Rarely seen since the dawn of civilization, copper garbs like these were the undersung heroes of humenity's earliest daes; a story of vintage proportions, still fresh in the minds of only a few blessed Aasimarites."
+	desc = "A pair of leather boots, reinforced with smaller copper plates along the feet and ankles. Rarely seen since the dawn of civilization, copper garbs like these were the undersung heroes of humanity's earliest daes; a story of vintage proportions, still fresh in the minds of only a few blessed Aasimarites."
 	icon = 'modular_azurepeak/icons/clothing/feet.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/feet.dmi'
 	sleeved = null

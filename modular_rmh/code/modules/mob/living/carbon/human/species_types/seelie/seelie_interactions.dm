@@ -37,7 +37,7 @@
 	if(!length(climbable))
 		return seelie_perch_on(target)
 
-	var/choice = input(src, "What do I do with [target]?", "Seelie") as null|anything in drop_choices
+	var/choice = input(src, "What do I do with [target]?", "Pixie") as null|anything in drop_choices
 	if(choice == drop_choices[1])
 		return seelie_perch_on(target)
 	if(choice != drop_choices[2])
@@ -47,7 +47,7 @@
 	climbable = get_climbable_containers(target)
 	if(!length(climbable))
 		return FALSE
-	var/obj/item/picked = input(src, "What do I crawl into?", "Seelie") as null|anything in climbable
+	var/obj/item/picked = input(src, "What do I crawl into?", "Pixie") as null|anything in climbable
 	if(!climb_into_carried_container(target, picked))
 		return FALSE
 
@@ -136,7 +136,7 @@
 
 /mob/living/carbon/human/proc/seelie_exit_container()
 	set name = "Leave Container"
-	set category = "Seelie"
+	set category = "Pixie"
 
 	if(!is_seelie())
 		return

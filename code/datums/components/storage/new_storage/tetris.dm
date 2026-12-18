@@ -233,9 +233,40 @@
 												force = FALSE,
 												worn_check = FALSE,
 												list/modifiers)
+	if(!force && refuse_full_belt(storing, user, !silent))
+		return FALSE
 	if((!force && !can_be_inserted(storing, TRUE, user, worn_check, modifiers = modifiers)) || (storing == parent))
 		return FALSE
 	return handle_item_insertion(storing, silent, user, modifiers = modifiers, storage_click = FALSE)
+
+/// Returns TRUE when storing is a belt that must be emptied before it goes into storage.
+/datum/component/storage/proc/refuse_full_belt(obj/item/storing, mob/user, show_message)
+	if(!istype(storing, /obj/item/storage/belt))
+		return FALSE
+	var/obj/item/storage/belt/stored_belt = storing
+	if(!stored_belt.must_be_empty_to_store || !length(stored_belt.contents))
+		return FALSE
+	if(show_message && user)
+		to_chat(user, span_warning("Empty \the [stored_belt] before putting it in \the [parent]."))
+	return TRUE
+
+/// Returns an item stored inside storing, up to three storage levels deep, that is too big for this storage.
+/datum/component/storage/proc/find_oversized_content(obj/item/storing, depth = 1)
+	var/datum/component/storage/inner_storage = storing.GetComponent(/datum/component/storage)
+	if(!inner_storage)
+		return null
+	var/atom/inner_location = inner_storage.real_location()
+	if(!inner_location || inner_location == real_location())
+		return null
+	for(var/obj/item/held in inner_location)
+		//packing kits such as the mess kit carry their big cookware anywhere they fit
+		if(!inner_storage.allow_big_nesting && held.w_class > max_w_class && !is_type_in_typecache(held, exception_hold))
+			return held
+		if(depth < 3)
+			var/obj/item/deeper = find_oversized_content(held, depth + 1)
+			if(deeper)
+				return deeper
+	return null
 
 /datum/component/storage/can_be_inserted(obj/item/storing, stop_messages, mob/user, worn_check = FALSE, list/modifiers, storage_click = FALSE)
 	if(!istype(storing) || (storing.item_flags & ABSTRACT))
@@ -254,6 +285,15 @@
 	if(worn_check && !worn_check(parent, user))
 		host.add_fingerprint(user)
 		return FALSE
+	if(refuse_full_belt(storing, user, !stop_messages))
+		return FALSE
+	if(istype(host, /obj/item/storage/belt))
+		var/obj/item/storage/belt/host_belt = host
+		//a belt kept inside other storage stays empty
+		if(host_belt.must_be_empty_to_store && isobj(host_belt.loc) && host_belt.loc.GetComponent(/datum/component/storage))
+			if(!stop_messages)
+				to_chat(user, span_warning("Take \the [host_belt] out of \the [host_belt.loc] first."))
+			return FALSE
 	if(LAZYLEN(real_location.contents) >= max_items)
 		if(!stop_messages)
 			to_chat(user, span_warning("[host] is full, make some space!"))
@@ -270,6 +310,11 @@
 	if((storing.w_class > max_w_class) && !is_type_in_typecache(storing, exception_hold))
 		if(!stop_messages)
 			to_chat(user, span_warning("[storing] is too big for [host]!"))
+		return FALSE
+	var/obj/item/oversized = find_oversized_content(storing)
+	if(oversized)
+		if(!stop_messages)
+			to_chat(user, span_warning("\The [oversized] inside \the [oversized.loc] is too big for \the [host]."))
 		return FALSE
 	var/atom/recursive_loc = real_location?.loc
 	var/depth = 0
@@ -795,6 +840,10 @@
 		if(ismob(parent.loc))
 			var/mob/carrying_mob = parent.loc
 			removed_item.dropped(carrying_mob, TRUE)
+			//dropped() can delete the item; stop before moving it
+			if(QDELETED(removed_item))
+				refresh_mob_views()
+				return FALSE
 	if(new_location)
 		//Reset the items values
 		_removal_reset(removed)

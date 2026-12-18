@@ -47,6 +47,20 @@
 	created_item = /obj/item/clothing/gloves/angle/twilight_elven
 	craftdiff = 1
 
+/datum/anvil_recipe/armor/ported/iron_jack_of_plate
+	name = "\"Jack-Of-Plate\" Brigandine, Iron (+1 Padded Gambeson, +1 Iron Haubergeon)"
+	req_bar = /obj/item/ingot/iron
+	created_item = /obj/item/clothing/armor/brigandine/light/handmade
+	additional_items = list(/obj/item/clothing/armor/gambeson/heavy, /obj/item/clothing/armor/chainmail/iron)
+	craftdiff = 3
+
+/datum/anvil_recipe/armor/ported/steel_harayoroi
+	name = "Hara-Yoroi Cuirass, Steel (+1 Steel, +1 Cloth)"
+	req_bar = /obj/item/ingot/steel
+	created_item = /obj/item/clothing/armor/brigandine/harayoroi
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/cloth)
+	craftdiff = 3
+
 /datum/anvil_recipe/armor/ported/steel_halfplate_legion_masculata
 	name = "Shoonite Lorica Masculata, Steel (+1 Steel, +1 Cured Leather)"
 	req_bar = /obj/item/ingot/steel
@@ -285,27 +299,9 @@
 
 /datum/repeatable_crafting_recipe/sewing/ported/grenzelarmet_off
 	name = "take hat off armet"
-	output = /obj/item/clothing/head/grenzelhofthat
-	output_amount = 2
+	output = list(/obj/item/clothing/head/grenzelhofthat, /obj/item/clothing/head/helmet/visored/royalknight)
 	requirements = list(/obj/item/clothing/head/helmet/visored/royalknight/grenzelhoft = 1)
 	attacked_atom = /obj/item/clothing/head/helmet/visored/royalknight/grenzelhoft
-	category = "Hat"
-	craftdiff = 0
-
-/datum/repeatable_crafting_recipe/sewing/ported/grenzelsallet_visor
-	name = "Darkholdian hat with steel visored sallet"
-	output = /obj/item/clothing/head/helmet/sallet/visored/grenzelhoft
-	requirements = list(/obj/item/clothing/head/grenzelhofthat = 1, /obj/item/clothing/head/helmet/sallet/visored = 1)
-	attacked_atom = /obj/item/clothing/head/grenzelhofthat
-	category = "Hat"
-	craftdiff = 0
-
-/datum/repeatable_crafting_recipe/sewing/ported/grenzelsallet_visor_off
-	name = "take hat off steel visored sallet"
-	output = /obj/item/clothing/head/grenzelhofthat
-	output_amount = 2
-	requirements = list(/obj/item/clothing/head/helmet/sallet/visored/grenzelhoft = 1)
-	attacked_atom = /obj/item/clothing/head/helmet/sallet/visored/grenzelhoft
 	category = "Hat"
 	craftdiff = 0
 
@@ -319,8 +315,7 @@
 
 /datum/repeatable_crafting_recipe/sewing/ported/grenzelskettle_off
 	name = "take hat off slitted kettle helm"
-	output = /obj/item/clothing/head/grenzelhofthat
-	output_amount = 2
+	output = list(/obj/item/clothing/head/grenzelhofthat, /obj/item/clothing/head/helmet/heavy/knight/skettle)
 	requirements = list(/obj/item/clothing/head/helmet/heavy/knight/skettle/grenzelhoft = 1)
 	attacked_atom = /obj/item/clothing/head/helmet/heavy/knight/skettle/grenzelhoft
 	category = "Hat"
@@ -393,9 +388,9 @@
 /datum/repeatable_crafting_recipe/survival/ported/grenzelchain_legs
 	name = "layer Darkholdian paumpers atop chain chausses"
 	output = /obj/item/clothing/pants/chainlegs/grenzelhoft
-	requirements = list(/obj/item/clothing/pants/chainlegs = 1, /obj/item/clothing/pants/heavy_leather_pants/grenzelpants = 1)
+	requirements = list(/obj/item/clothing/pants/chainlegs = 1, /obj/item/clothing/pants/grenzelpants = 1)
 	starting_atom = /obj/item/clothing/pants/chainlegs
-	attacked_atom = /obj/item/clothing/pants/heavy_leather_pants/grenzelpants
+	attacked_atom = /obj/item/clothing/pants/grenzelpants
 	subtypes_allowed = TRUE
 	category = "Pants"
 	craftdiff = 0

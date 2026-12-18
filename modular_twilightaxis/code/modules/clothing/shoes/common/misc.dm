@@ -1,4 +1,5 @@
 /obj/item/clothing/shoes/boots/leather/aria
+	allowed_sex = list(FEMALE)
 	name = "aria feet bondage"
 	desc = "A pair of golden black silks to cover feet"
 	icon = 'modular_twilightaxis/icons/clothing/aria.dmi'

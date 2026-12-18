@@ -24,8 +24,8 @@
 	strip_delay = 1 SECONDS
 	equip_delay_self = 3 SECONDS
 
-	grid_width = 64
-	grid_height = 32
+	grid_width = 32
+	grid_height = 64
 
 	smeltresult = /obj/item/fertilizer/ash
 	sellprice = 5

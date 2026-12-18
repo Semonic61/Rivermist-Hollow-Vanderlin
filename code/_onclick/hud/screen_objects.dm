@@ -228,14 +228,19 @@
 	if(usr.incapacitated(IGNORE_GRAB))
 		return TRUE
 
-	if(hud?.mymob && slot_id)
-		var/obj/item/inv_item = hud.mymob.get_item_by_slot(slot_id)
-		if(inv_item)
-			return inv_item.Click(location, control, params)
+	var/obj/item/inv_item = get_slot_item()
+	if(inv_item)
+		return inv_item.Click(location, control, params)
 
 	if(usr.attack_ui(slot_id, params))
 		usr.update_inv_hands()
 	return TRUE
+
+/// Item worn in the slot this cell shows.
+/atom/movable/screen/inventory/proc/get_slot_item()
+	if(!hud?.mymob || !slot_id)
+		return null
+	return hud.mymob.get_item_by_slot(slot_id)
 
 /atom/movable/screen/inventory/MouseEntered(location, control, params)
 	. = ..()
@@ -252,7 +257,7 @@
 		icon_empty = icon_state
 
 	if(hud?.mymob && slot_id && icon_full)
-		var/obj/item/I = hud.mymob.get_item_by_slot(slot_id)
+		var/obj/item/I = get_slot_item()
 		if(I)
 			icon_state = icon_full
 			if(I.uses_integrity)
@@ -274,7 +279,7 @@
 
 	var/obj/item/holding = user.get_active_held_item()
 
-	if(!holding || user.get_item_by_slot(slot_id))
+	if(!holding || get_slot_item())
 		return
 
 	var/image/item_overlay = image(holding)
@@ -364,6 +369,11 @@
 		return
 
 	L.playsound_local(L, 'sound/misc/click.ogg', 100)
+
+	var/list/modifiers = params2list(params)
+	if(LAZYACCESS(modifiers, RIGHT_CLICK))
+		L.place_item_at_feet(L.get_active_held_item())
+		return
 
 	L.dropItemToGround(L.get_active_held_item(), silent = FALSE)
 
@@ -566,7 +576,7 @@
 		else
 			icon_state = "take[giving]"
 
-/// The heart medallion at the foot of the HUD; invisible over the background art, lit red on hover.
+/// The heart medallion at the foot of the HUD; lit red on hover, filled pink by arousal.
 /atom/movable/screen/interact_heart
 	name = "interact"
 	desc = "Open the interaction panel."
@@ -574,6 +584,45 @@
 	icon_state = "interact"
 	screen_loc = rogueui_interact
 	mouse_opacity = MOUSE_OPACITY_OPAQUE
+	no_over_text = FALSE
+	/// Filled steps of the arousal overlay, 0 to AROUSAL_HEART_STEPS.
+	var/fill_step = 0
+	/// Arousal is above the full display scale; the full heart glows.
+	var/glowing = FALSE
+
+/atom/movable/screen/interact_heart/Initialize(mapload, datum/hud/hud_owner)
+	. = ..()
+	var/mob/owner = hud?.mymob
+	if(owner)
+		RegisterSignal(owner, COMSIG_SEX_AROUSAL_CHANGED, PROC_REF(on_arousal_changed))
+	update_arousal_fill(TRUE)
+
+/atom/movable/screen/interact_heart/Destroy()
+	if(hud?.interact_heart == src)
+		hud.interact_heart = null
+	return ..()
+
+/atom/movable/screen/interact_heart/proc/on_arousal_changed(datum/source)
+	SIGNAL_HANDLER
+	update_arousal_fill()
+
+/// Redraws the fill overlay when the arousal step or the glow changes.
+/atom/movable/screen/interact_heart/proc/update_arousal_fill(force = FALSE)
+	var/datum/component/arousal/arousal_comp = hud?.mymob?.GetComponent(/datum/component/arousal)
+	var/arousal = arousal_comp?.arousal || 0
+	var/new_step = arousal_heart_step(arousal)
+	var/new_glow = is_highly_aroused(arousal)
+	if(!force && new_step == fill_step && new_glow == glowing)
+		return
+	fill_step = new_step
+	glowing = new_glow
+	update_appearance(UPDATE_OVERLAYS)
+
+/atom/movable/screen/interact_heart/update_overlays()
+	. = ..()
+	if(glowing)
+		. += mutable_appearance('modular_rmh/icons/hud/arousal_heart.dmi', "glow")
+	. += mutable_appearance('modular_rmh/icons/hud/arousal_heart.dmi', "fill[fill_step]")
 
 /atom/movable/screen/interact_heart/Click(location, control, params)
 	var/mob/living/carbon/human/user = hud?.mymob
@@ -581,6 +630,13 @@
 		return
 	user.playsound_local(user, 'sound/misc/click.ogg', 100)
 	user.open_interact_panel()
+
+/// The owner reads their own arousal on hover; anyone else viewing this HUD sees no text.
+/atom/movable/screen/interact_heart/get_over_text_content(mob/user)
+	var/mob/living/owner = hud?.mymob
+	if(!user || user != owner || !istype(owner))
+		return null
+	return owner.get_self_arousal_line()
 
 /atom/movable/screen/interact_heart/MouseEntered(location, control, params)
 	. = ..()
@@ -592,18 +648,27 @@
 
 /atom/movable/screen/cmode
 	name = "combat mode"
-	desc = "Toggle combat mode. The marks above the button show available dodge charges."
+	desc = "Left click: combat mode. Right click: yield. Middle click: compliance, no resisting grabs, ties or strips. The marks above the button show available dodge charges."
 	icon_state = "combat0"
 	icon = 'icons/mob/roguehud.dmi'
 	screen_loc = rogueui_cmode
 	maptext_width = 32
 	maptext_height = 12
 	maptext_y = 21
+	/// Stops one middle click from flipping compliance twice.
+	COOLDOWN_DECLARE(compliance_click_cooldown)
 
 /atom/movable/screen/cmode/Click(location, control, params)
 	var/list/modifiers = params2list(params)
 	if(isliving(usr))
 		var/mob/living/L = usr
+		if(LAZYACCESS(modifiers, MIDDLE_CLICK))
+			if(!COOLDOWN_FINISHED(src, compliance_click_cooldown))
+				return
+			COOLDOWN_START(src, compliance_click_cooldown, 0.5 SECONDS)
+			L.playsound_local(L, 'sound/misc/click.ogg', 100)
+			L.toggle_compliance()
+			return
 		L.playsound_local(L, 'sound/misc/click.ogg', 100)
 		if(LAZYACCESS(modifiers, RIGHT_CLICK))
 			L.toggle_submit()
@@ -763,9 +828,16 @@
 	var/_y = text2num(LAZYACCESS(modifiers, ICON_Y))
 
 	hud.mymob.playsound_local(hud.mymob, 'sound/misc/click.ogg', 100)
+	// Shift-click closes the eyes to rest awake, or opens them again.
+	if(LAZYACCESS(modifiers, SHIFT_CLICKED) && LAZYACCESS(modifiers, LEFT_CLICK))
+		if(iscarbon(hud?.mymob))
+			var/mob/living/carbon/rester = hud.mymob
+			rester.toggle_stay_awake()
+		return
 	if(isliving(hud?.mymob))
 		var/mob/living/L = hud.mymob
 		if(L.eyesclosed)
+			L.stay_awake = FALSE
 			L.set_eyes_closed(FALSE)
 			return
 
@@ -773,6 +845,7 @@
 		if(_y>=29 || _y<=4)
 			if(isliving(hud.mymob))
 				var/mob/living/L = hud.mymob
+				L.stay_awake = FALSE
 				L.set_eyes_closed(TRUE)
 		else
 			toggle(usr)
@@ -1487,6 +1560,11 @@
 			to_chat(M, "*----*")
 			M.show_self_quirk_summary()
 			to_chat(M, "*--------*")
+			//RMH EDITED START
+			var/body_warmth = M.get_body_warmth_text()
+			if(body_warmth)
+				to_chat(M, body_warmth)
+			//RMH EDITED END
 			if(!length(M.stressors))
 				to_chat(M, span_info("I'm not feeling much of anything right now."))
 			for(var/datum/stress_event/stress_event in M.stressors)
@@ -1676,7 +1754,7 @@
 
 /atom/movable/screen/time/update_overlays()
 	. = ..()
-	if(SSParticleWeather.runningWeather.target_trait == PARTICLEWEATHER_RAIN)
+	if(SSParticleWeather.runningWeather?.target_trait == PARTICLEWEATHER_RAIN) //RMH EDITED
 		. += "rainlay"
 
 /atom/movable/screen/mana

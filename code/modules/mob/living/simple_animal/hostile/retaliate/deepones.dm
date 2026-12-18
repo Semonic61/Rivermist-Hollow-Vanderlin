@@ -86,12 +86,16 @@
 	var/allowed_projectile_types = list(/obj/projectile/magic/frostbolt, /obj/projectile/magic/energy/rogue3, /obj/projectile/magic/repel)
 
 /mob/living/simple_animal/hostile/deepone/wiz/boss
+	ai_controller = /datum/ai_controller/deepone_ranged/boss
 	wander = FALSE
 /mob/living/simple_animal/hostile/deepone/spit/boss
+	ai_controller = /datum/ai_controller/deepone_ranged/boss
 	wander = FALSE
 /mob/living/simple_animal/hostile/deepone/arm/boss
+	ai_controller = /datum/ai_controller/deepone/boss
 	wander = FALSE
 /mob/living/simple_animal/hostile/deepone/boss
+	ai_controller = /datum/ai_controller/deepone/boss
 	wander = FALSE
 /datum/intent/simple/claw/deepone_unarmed
 	attack_verb = list("claws", "strikes")
@@ -124,4 +128,5 @@
 	add_filter("elite_glow", 2, outline_filter(1, "#3366FF"))
 
 /mob/living/simple_animal/hostile/deepone/elite/boss
+	ai_controller = /datum/ai_controller/deepone/boss
 	faction = list("deepone")

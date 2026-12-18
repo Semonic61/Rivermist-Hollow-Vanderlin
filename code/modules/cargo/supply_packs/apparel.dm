@@ -595,6 +595,14 @@
 	cost = 15
 	contains = /obj/item/clothing/shoes/boots/furlinedanklets
 
+//RMH EDITED START
+/datum/supply_pack/apparel/furlined_boots
+	group = "Footwear"
+	name = "Fur Lined Boots"
+	cost = 25
+	contains = /obj/item/clothing/shoes/boots/furlinedboots
+//RMH EDITED END
+
 // GLOVES
 
 /datum/supply_pack/apparel/leather_gloves

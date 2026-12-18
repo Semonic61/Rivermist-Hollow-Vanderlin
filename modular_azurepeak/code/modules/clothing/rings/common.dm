@@ -57,6 +57,7 @@
 	ported_clothing = TRUE
 
 /obj/item/clothing/ring/diamond
+	abstract_type = /obj/item/clothing/ring/diamond
 	name = "dorpel ring"
 	desc = "A beautiful golden ring with a polished dorpel set into it."
 	icon = 'modular_azurepeak/icons/clothing/rings.dmi'
@@ -77,16 +78,6 @@
 	ported_clothing = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
-/obj/item/clothing/ring/diamonds
-	name = "silver dorpel ring"
-	desc = "A glimmering silver ring with a polished dorpel set into it."
-	icon = 'modular_azurepeak/icons/clothing/rings.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	icon_state = "s_ring_diamond"
-	smeltresult = /obj/item/gem/diamond
-	ported_clothing = TRUE
-
 /obj/item/clothing/ring/dragon_ring_ap
 	name = "dragonstone ring"
 	desc = "A gilded blacksteel ring with a drake's head, sculpted from silver. Perched within its sockets is a blortz and saffira - each, crackling with the reflection of a raging fire."
@@ -95,6 +86,7 @@
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
 	icon_state = "dragonring"
 	sellprice = 666
+	worn_stats = list((STATKEY_STR) = 2, (STATKEY_CON) = 2, (STATKEY_END) = 2)
 	var/active_item = null
 	ported_clothing = TRUE
 
@@ -105,7 +97,6 @@
 	else if((slot & ITEM_SLOT_RING))
 		active_item = TRUE
 		to_chat(user, span_suicide("Draconic fire courses through my veins! I feel powerful!"))
-		user.set_stat_modifier("ported_equip_[REF(src)]", list((STATKEY_STR) = 2, (STATKEY_CON) = 2, (STATKEY_END) = 2))
 		update_appearance()
 	return
 
@@ -113,7 +104,6 @@
 	..()
 	if(active_item)
 		to_chat(user, span_suicide("A chilling sensation courses through my body, and the ring's heat remains oh-so-alluring.. </br>..yet, one must wonder.. could such fiery strength withstand a forge's heat?"))
-		user.remove_stat_modifier("ported_equip_[REF(src)]")
 		active_item = FALSE
 		update_appearance()
 	return
@@ -131,16 +121,6 @@
 	icon_state = "ring_duel"
 	ported_clothing = TRUE
 
-/obj/item/clothing/ring/emerald
-	name = "gemerald ring"
-	desc = "A beautiful golden ring with a polished gemerald set into it."
-	icon = 'modular_azurepeak/icons/clothing/rings.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	icon_state = "g_ring_emerald"
-	smeltresult = /obj/item/gem/green
-	ported_clothing = TRUE
-
 /obj/item/clothing/ring/emeraldbs
 	name = "gemerald ring of blacksteel"
 	desc = "A mythical blacksteel ring with a polished Gemerald set into it."
@@ -151,16 +131,6 @@
 	sellprice = 295
 	ported_clothing = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/ring/emeralds
-	name = "silver gemerald ring"
-	desc = "A glimmering silver ring with a polished gemerald set into it."
-	icon = 'modular_azurepeak/icons/clothing/rings.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	icon_state = "s_ring_emerald"
-	smeltresult = /obj/item/gem/green
-	ported_clothing = TRUE
 
 /obj/item/clothing/ring/lief_ring
 	name = "Blortz Blacksteel Engagement Ring"
@@ -183,16 +153,6 @@
 	ported_clothing = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
-/obj/item/clothing/ring/quartz
-	name = "blortz ring"
-	desc = "A beautiful golden ring with a polished blortz set into it."
-	icon = 'modular_azurepeak/icons/clothing/rings.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	icon_state = "g_ring_quartz"
-	smeltresult = /obj/item/gem/blue
-	ported_clothing = TRUE
-
 /obj/item/clothing/ring/quartzbs
 	name = "blortz ring of blacksteel"
 	desc = "A mythical blacksteel ring with a polished Blortz set into it."
@@ -201,26 +161,6 @@
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
 	icon_state = "bs_ring_quartz"
 	sellprice = 345
-	ported_clothing = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/ring/quartzs
-	name = "silver blortz ring"
-	desc = "A glimmering silver ring with a polished blortz set into it."
-	icon = 'modular_azurepeak/icons/clothing/rings.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	icon_state = "s_ring_quartz"
-	smeltresult = /obj/item/gem/blue
-	ported_clothing = TRUE
-
-/obj/item/clothing/ring/ruby
-	name = "rontz ring"
-	desc = "A beautiful golden ring with a polished rontz set into it."
-	icon = 'modular_azurepeak/icons/clothing/rings.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	icon_state = "g_ring_ruby"
 	ported_clothing = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
@@ -235,26 +175,6 @@
 	ported_clothing = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
-/obj/item/clothing/ring/rubys
-	name = "silver rontz ring"
-	desc = "A glimmering silver ring with a polished rontz set into it."
-	icon = 'modular_azurepeak/icons/clothing/rings.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	icon_state = "s_ring_ruby"
-	ported_clothing = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/ring/sapphire
-	name = "saffira ring"
-	desc = "A beautiful golden ring with a polished saffira set into it."
-	icon = 'modular_azurepeak/icons/clothing/rings.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	icon_state = "g_ring_sapphire"
-	smeltresult = /obj/item/gem/violet
-	ported_clothing = TRUE
-
 /obj/item/clothing/ring/sapphirebs
 	name = "saffira ring of blacksteel"
 	desc = "A mythical blacksteel ring with a polished Saffira set into it."
@@ -265,16 +185,6 @@
 	sellprice = 300
 	ported_clothing = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/ring/sapphires
-	name = "silver saffira ring"
-	desc = "A glimmering silver ring with a polished saffira set into it."
-	icon = 'modular_azurepeak/icons/clothing/rings.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	icon_state = "s_ring_sapphire"
-	smeltresult = /obj/item/gem/violet
-	ported_clothing = TRUE
 
 /obj/item/clothing/ring/statdorpel
 	name = "ring of omnipotence"
@@ -396,16 +306,6 @@
 		active_item = FALSE
 	return
 
-/obj/item/clothing/ring/topaz
-	name = "toper ring"
-	desc = "A beautiful golden ring with a polished toper set into it."
-	icon = 'modular_azurepeak/icons/clothing/rings.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	icon_state = "g_ring_topaz"
-	smeltresult = /obj/item/gem/yellow
-	ported_clothing = TRUE
-
 /obj/item/clothing/ring/topazbs
 	name = "toper ring of blacksteel"
 	desc = "A mythical blacksteel ring with a polished Toper set into it."
@@ -416,16 +316,6 @@
 	sellprice = 380
 	ported_clothing = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE
-
-/obj/item/clothing/ring/topazs
-	name = "silver toper ring"
-	desc = "A glimmering silver ring with a polished toper set into it."
-	icon = 'modular_azurepeak/icons/clothing/rings.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
-	icon_state = "s_ring_topaz"
-	smeltresult = /obj/item/gem/yellow
-	ported_clothing = TRUE
 
 /obj/item/clothing/ring/band/aalloy
 	name = "decrepit weddingband"
@@ -457,7 +347,7 @@
 
 /obj/item/clothing/ring/band/paalloy
 	name = "ancient weddingband"
-	desc = "An enchanting weddingband of polished gilbranze, ornately decorated with the engravings of a lover's name."
+	desc = "An enchanting weddingband of polished gilt bronze, ornately decorated with the engravings of a lover's name."
 	icon = 'modular_azurepeak/icons/clothing/rings.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/rings.dmi'

@@ -26,6 +26,9 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 	verb_yell = "glubs"
 	obj_flags = CAN_BE_HIT
 	max_integrity = 50
+	/// Half integrity lost kills the fish; brute damage never destroys it.
+	integrity_failure = 0.5
+	possible_item_intents = list(/datum/intent/food, /datum/intent/use)
 	sellprice = 10
 	slices_num = 1
 	slice_bclass = BCLASS_CHOP
@@ -334,12 +337,15 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 ///A proc that returns a static reagent holder with a set reagents that you'd get when eating this fish.
 /obj/item/reagent_containers/food/snacks/fish/proc/generate_fish_reagents(multiplier = 1)
 	SHOULD_NOT_OVERRIDE(TRUE)
+	reagents.add_reagent_list(get_edible_reagents_to_add(multiplier))
+
+/obj/item/reagent_containers/food/snacks/fish/proc/get_edible_reagents_to_add(multiplier)
 	var/list/reagents_to_add = get_base_edible_reagents_to_add()
 	SEND_SIGNAL(src, COMSIG_GENERATE_REAGENTS_TO_ADD, reagents_to_add)
 	if(multiplier != 1)
 		for(var/reagent in reagents_to_add)
 			reagents_to_add[reagent] *= multiplier
-	reagents.add_reagent_list(reagents_to_add)
+	return reagents_to_add
 
 /obj/item/reagent_containers/food/snacks/fish/proc/get_fish_taste()
 	return list("raw fish" = 2.5, "scales" = 1)
@@ -507,7 +513,7 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 		if(reagents) //This fish has reagents. Adjust the maximum volume of the reagent holder and do some math to adjut the reagents too.
 			var/new_weight_ratio = new_weight / weight
 			var/volume_diff = reagents.maximum_volume * new_weight_ratio - reagents.maximum_volume
-			if(new_weight_ratio > weight)
+			if(new_weight > weight)
 				adjust_reagents_capacity(volume_diff)
 				///As always, we want to maintain proportions here, so we need to get the ratio of bites left and initial bites left.
 				var/weight_diff = new_weight - weight
@@ -652,15 +658,16 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 
 	apply_traits()
 
-/obj/item/reagent_containers/food/snacks/fish/proc/apply_traits()
-	var/list/potential_spontaneous_traits = GLOB.spontaneous_fish_traits[type]
-	for(var/trait_type in potential_spontaneous_traits)
-		if(!prob(potential_spontaneous_traits[trait_type]))
-			continue
-		var/datum/fish_trait/trait = GLOB.fish_traits[trait_type]
-		if(length(fish_traits & trait.incompatible_traits))
-			continue
-		fish_traits |= trait_type
+/obj/item/reagent_containers/food/snacks/fish/proc/apply_traits(allow_spontaneous = TRUE)
+	if(allow_spontaneous)
+		var/list/potential_spontaneous_traits = GLOB.spontaneous_fish_traits[type]
+		for(var/trait_type in potential_spontaneous_traits)
+			if(!prob(potential_spontaneous_traits[trait_type]))
+				continue
+			var/datum/fish_trait/trait = GLOB.fish_traits[trait_type]
+			if(length(fish_traits & trait.incompatible_traits))
+				continue
+			fish_traits |= trait_type
 
 	for(var/fish_trait_type in fish_traits)
 		var/datum/fish_trait/trait = GLOB.fish_traits[fish_trait_type]
@@ -879,13 +886,39 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 /obj/item/reagent_containers/food/snacks/fish/proc/damage_fish(amount)
 	if(status == FISH_DEAD || amount <= 0)
 		return
-	var/current_integrity = get_integrity()
-	take_damage(min(amount, current_integrity - max_integrity * integrity_failure), sound_effect = FALSE, armor_penetration = 100)
+	amount = min(amount, get_integrity() - max_integrity * integrity_failure)
+	if(amount <= 0)
+		return
+	take_damage(amount, sound_effect = FALSE, armor_penetration = 100)
 
 /// fish dies when its integrity reaches 50%
-/obj/item/reagent_containers/food/snacks/fish/atom_break(damage_flag)
+/obj/item/reagent_containers/food/snacks/fish/atom_break(damage_flag, silent)
 	. = ..()
 	set_status(FISH_DEAD)
+
+/// Brute damage stops at 1 integrity, so a beaten fish stays a whole dead fish.
+/obj/item/reagent_containers/food/snacks/fish/take_damage(damage_amount, damage_type = BRUTE, damage_flag = "", sound_effect = TRUE, attack_dir, armor_penetration = 0)
+	if(damage_type == BRUTE)
+		damage_amount = min(damage_amount, get_integrity() - 1)
+	return ..(damage_amount, damage_type, damage_flag, sound_effect, attack_dir, armor_penetration)
+
+/// A landed hit from a held weapon kills a live fish outright.
+/obj/item/reagent_containers/food/snacks/fish/attacked_by(obj/item/attacking_item, mob/living/user)
+	. = ..()
+	if(. && status == FISH_ALIVE)
+		set_status(FISH_DEAD)
+
+/// Off a table a knife strikes a live fish instead of failing to chop it.
+/obj/item/reagent_containers/food/snacks/fish/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(status == FISH_ALIVE && !on_cutting_surface())
+		return NONE
+	return ..()
+
+/// TRUE when the fish lies on a table or plate, where it can be chopped.
+/obj/item/reagent_containers/food/snacks/fish/proc/on_cutting_surface()
+	if(!isturf(loc))
+		return FALSE
+	return (locate(/obj/structure/table) in loc) || (locate(/obj/item/plate) in loc)
 
 /obj/item/reagent_containers/food/snacks/fish/repair_damage(amount)
 	. = ..()
@@ -910,16 +943,6 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 	var/max_health = max_integrity * (1 - integrity_failure)
 	var/death_thres = max_integrity - max_health
 	return CLAMP01((get_integrity() - death_thres) / max_health)
-
-/// Returns tracked_fish_by_type but flattened and without the items in the blacklist, also shuffled if shuffle is TRUE.
-/obj/item/reagent_containers/food/snacks/fish/proc/get_aquarium_fishes(shuffle = FALSE, blacklist)
-	. = list()
-	for(var/obj/item/reagent_containers/food/snacks/fish/fish in loc)
-		. += fish
-	. -= blacklist
-	if(shuffle)
-		. = shuffle(.)
-	return .
 
 #define PAUSE_BETWEEN_PHASES 15
 #define PAUSE_BETWEEN_FLOPS 2
@@ -1034,7 +1057,25 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 
 /obj/item/reagent_containers/food/snacks/fish/attack_self(mob/living/user)
 	. = ..()
+	if(istype(user.used_intent, INTENT_USE))
+		try_bash_fish(user)
+		return
 	try_pet_fish(user)
+
+/// Bashes a live fish held in hand until it dies.
+/obj/item/reagent_containers/food/snacks/fish/proc/try_bash_fish(mob/living/user)
+	if(status == FISH_DEAD)
+		to_chat(user, span_warning("[src] is already dead."))
+		return FALSE
+	user.visible_message(span_warning("[user] starts bashing [src] to kill it."), span_warning("I start bashing [src] to kill it."))
+	if(!do_after(user, 1.5 SECONDS, src))
+		return FALSE
+	if(QDELETED(src) || status == FISH_DEAD || !user.is_holding(src))
+		return FALSE
+	playsound(src, SFX_DEFAULT_FISH_SLAP, 50, TRUE)
+	user.visible_message(span_warning("[user] bashes [src] until it stops moving."), span_warning("I bash [src] until it stops moving."))
+	set_status(FISH_DEAD, silent = TRUE)
+	return TRUE
 
 /obj/item/reagent_containers/food/snacks/fish/proc/try_pet_fish(mob/living/user)
 	if(status == FISH_DEAD)
@@ -1192,6 +1233,7 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 	fish_traits = list(/datum/fish_trait/vegan, /datum/fish_trait/yucky)
 
 /obj/item/reagent_containers/food/snacks/fryfish
+	dish_type = DISH_SEAFOOD
 	icon = 'icons/roguetown/misc/fish.dmi'
 	trash = null
 	nutrition = RAWMEAT_NUTRITION * DRIED_MOD
@@ -1265,6 +1307,7 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 	return ITEM_INTERACT_SUCCESS
 
 /obj/item/reagent_containers/food/snacks/chocolate_carp
+	dish_type = DISH_SEAFOOD|DISH_SWEET
 	name = "le carp au chocolat"
 	desc = "Plundered Darkholdian chocolate drizzled over fish, this abomination is a delicacy to dark elves. In this case the eyeless cave fish has been substituted for a carp."
 	icon_state = "chocolatecarp"

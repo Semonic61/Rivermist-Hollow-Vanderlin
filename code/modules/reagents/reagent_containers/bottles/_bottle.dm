@@ -21,36 +21,18 @@ GLOBAL_LIST_INIT(wisdoms, world.file2list("strings/rt/wisdoms.txt"))
 	poursounds = list('sound/items/fillbottle.ogg')
 	experimental_onhip = TRUE
 	can_label_container = TRUE
-	label_prefix = "bottle of "
 	var/closed = TRUE
 	/// Do not change desc when opened or closed
 	var/fancy = FALSE
-	/// Name to slap on a label, replaces current name
-	var/auto_label_name
-	/// Auto label description, appended to current desc
-	var/auto_label_desc
 	///custom icon?
 	var/custom_icon = FALSE
+	/// Optional cork state for bottles with separate full and empty sprites.
+	var/cork_icon_state
 
 /obj/item/reagent_containers/glass/bottle/Initialize()
 	if(!custom_icon)
 		icon_state = "clear_bottle[rand(1,4)]"
 	return ..()
-
-/obj/item/reagent_containers/glass/bottle/apply_initial_label()
-	if(!auto_label_name && !auto_label_desc)
-		return
-	label_container(label_name = auto_label_name, label_desc = auto_label_desc)
-
-/obj/item/reagent_containers/glass/bottle/label_container(mob/user, label_name, label_desc)
-	. = ..()
-	if(label_desc)
-		fancy = TRUE
-
-/obj/item/reagent_containers/glass/bottle/remove_label(mob/user, force)
-	. = ..()
-	if(desc != initial(desc))
-		fancy = initial(fancy)
 
 /obj/item/reagent_containers/glass/bottle/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(!istype(tool, /obj/item/paper/scroll))
@@ -63,25 +45,35 @@ GLOBAL_LIST_INIT(wisdoms, world.file2list("strings/rt/wisdoms.txt"))
 	if(closed)
 		balloon_alert(user, "it's closed!")
 		return
-
-	playsound(src, 'sound/items/scroll_open.ogg', 100, FALSE)
+	if(!user.is_holding(tool) || !Adjacent(user) || (ismob(loc) && loc != user))
+		return ITEM_INTERACT_BLOCKING
 
 	var/obj/item/paper/scroll/scroll = tool
-	var/obj/item/bottlemessage/BM = new(get_turf(src))
-	BM.icon_state = "[icon_state]_message"
-	BM.contained = scroll
-
-	scroll.forceMove(BM)
-	user.put_in_hands(BM)
-
-	qdel(src)
+	var/obj/item/bottlemessage/message = new(get_turf(src))
+	if(!user.transferItemToLoc(scroll, message))
+		qdel(message)
+		return ITEM_INTERACT_BLOCKING
+	if(loc == user)
+		if(!user.transferItemToLoc(src, message))
+			user.put_in_hands(scroll)
+			qdel(message)
+			return ITEM_INTERACT_BLOCKING
+	else
+		forceMove(message)
+	message.contained = scroll
+	message.contained_bottle = src
+	message.appearance = appearance
+	if("[icon_state]_message" in icon_states(icon))
+		message.icon_state = "[icon_state]_message"
+	playsound(message, 'sound/items/scroll_open.ogg', 100, FALSE)
+	user.put_in_hands(message)
 
 	return ITEM_INTERACT_SUCCESS
 
 /obj/item/reagent_containers/glass/bottle/update_overlays()
 	. = ..()
 	if(closed)
-		. += "[icon_state]cork"
+		. += cork_icon_state ? cork_icon_state : "[icon_state]cork"
 
 /obj/item/reagent_containers/glass/bottle/attack_self_secondary(mob/user, list/modifiers)
 	. = ..()
@@ -100,8 +92,6 @@ GLOBAL_LIST_INIT(wisdoms, world.file2list("strings/rt/wisdoms.txt"))
 		balloon_alert(user, "i press the cork back in.")
 		spillable = FALSE
 		GLOB.weather_act_upon_list -= src
-		if(!fancy)
-			desc = "A bottle with a cork."
 	else
 		reagent_flags |= TRANSFERABLE
 		reagents.flags = reagent_flags
@@ -109,9 +99,17 @@ GLOBAL_LIST_INIT(wisdoms, world.file2list("strings/rt/wisdoms.txt"))
 		balloon_alert(user, "i thumb off the cork.")
 		spillable = TRUE
 		GLOB.weather_act_upon_list |= src
-		if(!fancy)
-			desc = "An open bottle, hopefully a cork is close by."
+	update_cork_description()
 	update_appearance(UPDATE_OVERLAYS)
+
+/obj/item/reagent_containers/glass/bottle/proc/update_cork_description(closed_description = "A bottle with a cork.", open_description = "An open bottle, hopefully a cork is close by.")
+	if(fancy)
+		return
+	var/new_description = closed ? closed_description : open_description
+	if(labelled)
+		unlabelled_desc = new_description
+	else
+		desc = new_description
 
 /obj/item/reagent_containers/glass/bottle/toxin
 	name = "toxin bottle"
@@ -172,6 +170,14 @@ GLOBAL_LIST_INIT(wisdoms, world.file2list("strings/rt/wisdoms.txt"))
 	icon_state = "clear_bottle1_message"
 	w_class = WEIGHT_CLASS_NORMAL
 	var/obj/item/paper/contained
+	/// Preserve the actual bottle, including its type, volume, appearance and label.
+	var/obj/item/reagent_containers/glass/bottle/contained_bottle
+
+/obj/item/bottlemessage/Destroy()
+	// The movable parent deletes contents; release our references first.
+	contained = null
+	contained_bottle = null
+	return ..()
 
 /obj/item/bottlemessage/ancient/Initialize()
 	. = ..()
@@ -184,13 +190,26 @@ GLOBAL_LIST_INIT(wisdoms, world.file2list("strings/rt/wisdoms.txt"))
 	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
 		return
 	playsound(user,'sound/items/uncork.ogg', 100, TRUE)
-	if(!contained)
+	if(QDELETED(contained))
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
-	var/obj/item/reagent_containers/glass/bottle/btle = new
-	btle.icon_state = replacetext("[icon_state]","_message","")
-	btle.closed = FALSE
-	user.dropItemToGround(src, silent=TRUE)
-	user.put_in_active_hand(btle)
+	if(!user.dropItemToGround(src, silent=TRUE))
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	var/obj/item/reagent_containers/glass/bottle/bottle = contained_bottle
+	contained_bottle = null
+	if(QDELETED(bottle))
+		// Ancient messages have no original bottle to restore.
+		bottle = new(drop_location())
+		bottle.icon_state = replacetext(icon_state, "_message", "")
+		bottle.closed = FALSE
+		bottle.spillable = TRUE
+		bottle.reagent_flags |= TRANSFERABLE
+		bottle.reagents.flags = bottle.reagent_flags
+		GLOB.weather_act_upon_list |= bottle
+		bottle.update_appearance(UPDATE_OVERLAYS)
+	else
+		bottle.forceMove(drop_location())
+	user.put_in_active_hand(bottle)
+	contained.forceMove(drop_location())
 	user.put_in_hands(contained)
 	contained = null
 	qdel(src)
@@ -218,7 +237,6 @@ GLOBAL_LIST_INIT(wisdoms, world.file2list("strings/rt/wisdoms.txt"))
 	drinksounds = list('sound/items/drink_bottle (1).ogg','sound/items/drink_bottle (2).ogg')
 	fillsounds = list('sound/items/fillcup.ogg')
 	poursounds = list('sound/items/fillbottle.ogg')
-	label_prefix = "vial of "
 
 /obj/item/reagent_containers/glass/bottle/vial/Initialize()
 	. = ..()
@@ -231,7 +249,6 @@ GLOBAL_LIST_INIT(wisdoms, world.file2list("strings/rt/wisdoms.txt"))
 	if(closed)
 		reagent_flags &= ~TRANSFERABLE
 		reagents.flags = reagent_flags
-		desc = "A vial with a cork."
 		balloon_alert(user, "i press the cork back in.")
 		spillable = FALSE
 	else
@@ -239,8 +256,8 @@ GLOBAL_LIST_INIT(wisdoms, world.file2list("strings/rt/wisdoms.txt"))
 		reagents.flags = reagent_flags
 		balloon_alert(user, "i thumb off the cork.")
 		playsound(user,'sound/items/uncork.ogg', 100, TRUE)
-		desc = "An open vial, easy to drink quickly."
 		spillable = TRUE
+	update_cork_description("A vial with a cork.", "An open vial, easy to drink quickly.")
 	update_appearance(UPDATE_OVERLAYS)
 
 /obj/item/reagent_containers/glass/bottle/decanter
@@ -320,7 +337,6 @@ GLOBAL_LIST_INIT(wisdoms, world.file2list("strings/rt/wisdoms.txt"))
 	desc = "A wine pot made of glazed clay."
 	icon_state = "blackbottle"
 	fill_icon_thresholds = null
-	label_prefix = "pot of "
 	custom_icon = TRUE
 
 /obj/item/reagent_containers/glass/bottle/black/Initialize()

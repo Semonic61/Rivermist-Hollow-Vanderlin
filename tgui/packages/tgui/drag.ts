@@ -171,6 +171,12 @@ export async function storeWindowGeometry(): Promise<void> {
 type RecallOptions = Partial<{
   pos: Point;
   size: Point;
+  /** Reopen at the size the user last gave the window instead of the default size. */
+  rememberSize: boolean;
+  /** RMH: open at the centre of the screen, not where the window was left. */
+  centered: boolean;
+  /** RMH: stay where the window is now; only the size changes. */
+  keepPosition: boolean;
   locked: BooleanLike;
   scale: BooleanLike;
 }>;
@@ -184,10 +190,14 @@ export async function recallWindowGeometry(
     logger.log('recalled geometry:', geometry);
   }
   // options.pos is assumed to already be in display-pixels
-  let pos = geometry?.pos || options.pos;
-  let size = options.size;
-  // Convert size from css-pixels to display-pixels
-  if (options.scale && size) {
+  let pos = options.keepPosition
+    ? getWindowPosition()
+    : (!options.centered && geometry?.pos) || options.pos;
+  const storedSize: Point | undefined =
+    (options.rememberSize && geometry?.size) || undefined;
+  let size = storedSize || options.size;
+  // Stored sizes are already in display-pixels; only the default size is converted
+  if (options.scale && size && !storedSize) {
     size = [size[0] * pixelRatio, size[1] * pixelRatio];
   }
 
@@ -271,6 +281,9 @@ function constraintPosition(pos: Point, size: Point): [boolean, Point] {
 
 // Start dragging the window
 export function dragStartHandler(event): void {
+  if (event.button !== 0) {
+    return;
+  }
   logger.log('drag start');
   dragging = true;
   dragPointOffset = vecSubtract(
@@ -313,6 +326,9 @@ function dragMoveHandler(event: MouseEvent): void {
 export const resizeStartHandler =
   (x: number, y: number) =>
   (event: MouseEvent): void => {
+    if (event.button !== 0) {
+      return;
+    }
     resizeMatrix = [x, y];
     logger.log('resize start', resizeMatrix);
     resizing = true;

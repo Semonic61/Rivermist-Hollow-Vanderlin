@@ -28,7 +28,7 @@
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/cloak/twilight_scarf
-	name = "scarf"
+	name = "cloth scarf"
 	desc = "A long piece of cloth, meant to be worn around one's neck, Keeps you warm even under colder winds."
 	icon = 'modular_twilightaxis/icons/clothing/cloaks.dmi'
 	mob_overlay_icon = 'modular_twilightaxis/icons/clothing/onmob/cloaks.dmi'

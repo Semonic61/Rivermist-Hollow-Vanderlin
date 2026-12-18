@@ -1,4 +1,5 @@
 /datum/ai_controller/hellhound
+	horny_profile_type = /datum/horny_family_profile/beasts/hellhound
 	movement_delay = 0.4 SECONDS
 
 	ai_movement = /datum/ai_movement/hybrid_pathing
@@ -11,6 +12,7 @@
 
 	planning_subtrees = list(
 		/datum/ai_planning_subtree/flee_target,
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
 		/datum/ai_planning_subtree/simple_find_horny,
 		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/aggro_find_target,

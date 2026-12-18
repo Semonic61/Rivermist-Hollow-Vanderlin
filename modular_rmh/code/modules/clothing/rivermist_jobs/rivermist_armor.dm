@@ -26,10 +26,10 @@
 
 /obj/item/clothing/armor/gambeson/colored
 	icon_state = "gambesonl"
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/gambeson/colored/town_watch
 	uses_lord_coloring = LORD_SECONDARY
+	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/gambeson/heavy/colored/town_watch
 	uses_lord_coloring = LORD_SECONDARY
@@ -37,6 +37,20 @@
 /obj/item/clothing/armor/corset/colored/black
 	color = CLOTHING_BLACK
 
+/// The same coat as the sophisticated coat; other colors come from the dye station.
+/obj/item/clothing/armor/gambeson/sophisticated_coat/colored
+	misc_flags = CRAFTING_TEST_EXCLUDE
+
 /obj/item/clothing/armor/gambeson/sophisticated_coat/colored/random/Initialize()
 	color = pick_assoc(GLOB.noble_dyes)
 	return ..()
+
+// Recipes
+
+/datum/repeatable_crafting_recipe/sewing/colorable_gambeson
+	name = "colorable gambeson"
+	output = /obj/item/clothing/armor/gambeson/colored
+	requirements = list(/obj/item/natural/cloth = 4,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 2
+	category = "Armor"

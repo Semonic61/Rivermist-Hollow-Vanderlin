@@ -41,9 +41,28 @@
 			rinsed = TRUE
 		if(QDELETED(coated))
 			coated = null
+	// Wading soaks through to the bra and underwear; rain stops at the outer layer.
+	if(!rain)
+		var/list/smallclothes = list()
+		if(locations & CHEST)
+			smallclothes += bra
+		if(locations & GROIN)
+			smallclothes += underwear
+		for(var/obj/item/clothing/inner in smallclothes)
+			if(inner in rinsed_garments)
+				continue
+			var/datum/component/fluid_soaked/soak = inner.GetComponent(/datum/component/fluid_soaked)
+			if(soak?.rinse(units))
+				rinsed = TRUE
 	if(rinsed && COOLDOWN_FINISHED(src, fluid_rinse_message))
 		COOLDOWN_START(src, fluid_rinse_message, FLUID_RINSE_MESSAGE_COOLDOWN)
 		to_chat(src, span_notice(rain ? "The rain rinses me clean." : "The water rinses me clean."))
+
+/// Washing yourself also reaches the bra and underwear under other clothes; TRUE when either came clean.
+/mob/living/carbon/human/proc/wash_worn_smallclothes(clean_types)
+	for(var/obj/item/clothing/inner in list(bra, underwear))
+		if(inner.wash(clean_types))
+			. = TRUE
 
 /// Washes some wet fluid off a zone, or with luck the dried crust; TRUE when anything came off.
 /datum/component/fluid_coated/proc/rinse_zone(zone, units)

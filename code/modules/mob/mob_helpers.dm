@@ -257,32 +257,32 @@
 /**
  * Convert random parts of a passed in message to stars
  *
- * * n - the string to convert
- * * pr - probability any character gets changed
+ * * n - the string to convert, plain or HTML-encoded
+ * * pr - chance in percent that each letter stays visible
  *
- * This proc is dangerously laggy, avoid it or die
+ * Returns HTML-encoded text with the same number of letters, cut to MAX_BROADCAST_LEN letters.
  */
 /proc/stars(n, pr)
-	n = html_encode(n)
 	if (pr == null)
 		pr = 25
 	if (pr <= 0)
 		return null
-	else
-		if (pr >= 100)
-			return n
-	var/te = n
-	var/t = ""
-	n = length(n)
-
-	for(var/p = 1 to min(n,MAX_BROADCAST_LEN))
-		if ((copytext_char(te, p, p + 1) == " " || prob(pr)))
-			t = text("[][]", t, copytext_char(te, p, p + 1))
-		else
-			t = text("[]*", t)
-	if(n > MAX_BROADCAST_LEN)
-		t += "..." //signals missing text
-	return sanitize(t)
+	// Decode first so entities such as &#39; count as one letter and are encoded once at the end.
+	var/plain = html_decode("[n]")
+	if (pr >= 100)
+		return sanitize(plain)
+	var/list/letters = list()
+	var/text_length = length(plain)
+	var/letter_count = 0
+	var/letter
+	// Byte index steps by each letter's byte length, so multi-byte letters stay whole.
+	for(var/i = 1, i <= text_length, i += length(letter))
+		letter = plain[i]
+		if(++letter_count > MAX_BROADCAST_LEN)
+			letters += "..."
+			break
+		letters += (letter == " " || prob(pr)) ? letter : "*"
+	return sanitize(jointext(letters, ""))
 /**
  * Makes you speak like you're drunk
  */
@@ -950,6 +950,7 @@
  * Automatic logging and uses pollCandidatesForMob, how convenient
  */
 /proc/offer_control(mob/M)
+	var/client/admin = usr?.client
 	to_chat(M, "Control of your mob has been offered to dead players.")
 	if(usr)
 		log_admin("[key_name(usr)] has offered control of ([key_name(M)]) to ghosts.")
@@ -964,14 +965,20 @@
 		if(A)
 			poll_message = "[poll_message] Status:[A.name]."
 	var/list/mob/candidates = pollCandidatesForMob(poll_message, ROLE_ASPIRANT, null, FALSE, 100, M)
+	if(QDELETED(M) || (admin && !admin.holder))
+		return FALSE
 
 	if(LAZYLEN(candidates))
 		var/mob/C = pick(candidates)
+		var/client/occupant = C.client
+		if(!occupant)
+			return FALSE
 		C.leave_lobby_for_role()
 		to_chat(M, "Your mob has been taken over by a ghost!")
 		message_admins("[key_name_admin(C)] has taken control of ([ADMIN_LOOKUPFLW(M)])")
 		M.ghostize(0,drawskip=TRUE)
 		M.key = C.key
+		admin?.prompt_controlled_body_rune(M, occupant)
 		return TRUE
 	else
 		to_chat(M, "There were no ghosts willing to take control.")
@@ -1013,12 +1020,26 @@
 
 	var/list/timestamped_message = list("\[[time_stamp(format = "YYYY-MM-DD hh:mm:ss")]\] [key_name(src)] [loc_name(src)] (Event #[LAZYLEN(logging[smessage_type])])" = colored_message)
 
-	logging[smessage_type] += timestamped_message
+	append_individual_log(logging[smessage_type], timestamped_message)
 
 	if(client)
-		client.player_details.logging[smessage_type] += timestamped_message
+		append_individual_log(client.player_details.logging[smessage_type], timestamped_message)
 
 	..()
+
+/// Lines kept per log type in a mob's or player's in-memory log. The log files keep every line.
+#define INDIVIDUAL_LOG_MAX_LINES 1000
+/// How many of the oldest lines are dropped at once when a log type is full.
+#define INDIVIDUAL_LOG_TRIM_LINES 200
+
+/// Adds one line to an individual log; player logs live all round, so unbounded they grew with every line.
+/proc/append_individual_log(list/type_log, list/timestamped_message)
+	type_log += timestamped_message
+	if(length(type_log) > INDIVIDUAL_LOG_MAX_LINES)
+		type_log.Cut(1, INDIVIDUAL_LOG_TRIM_LINES + 1)
+
+#undef INDIVIDUAL_LOG_MAX_LINES
+#undef INDIVIDUAL_LOG_TRIM_LINES
 
 ///Can the mob hear
 /mob/proc/can_hear()

@@ -1,6 +1,6 @@
 /obj/item/clothing/pants/heavy_leather_pants/otavan
-	name = "Amnian leather trousers"
-	desc = "padded leather armor made by Amnian tailors, its quality is remarkable."
+	name = "Darkholdian leather trousers"
+	desc = "padded leather armor made by Darkholdian tailors, its quality is remarkable."
 	icon = 'modular_azurepeak/icons/clothing/pants.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/pants.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_pants.dmi'
@@ -20,7 +20,7 @@
 	dyeable = TRUE
 
 /obj/item/clothing/pants/heavy_leather_pants/otavan/generic/loadout
-	name = "aesthetic fencing breeches"
+	name = "plain fencing breeches"
 	icon = 'modular_azurepeak/icons/clothing/pants.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/pants.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/helpers/sleeves_pants.dmi'

@@ -1,5 +1,5 @@
 /datum/brewing_recipe/onion
-	name = "Onion Cognac"
+	name = "Ratkeeper's Brew"
 	reagent_to_brew = /datum/reagent/consumable/ethanol/onion
 	needed_reagents = list(/datum/reagent/water = 100)
 	needed_crops = list(/obj/item/reagent_containers/food/snacks/produce/vegetable/onion = 4)

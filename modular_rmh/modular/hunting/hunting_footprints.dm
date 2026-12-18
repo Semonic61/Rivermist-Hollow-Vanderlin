@@ -3,11 +3,10 @@
 // Built on the core /obj/effect/skill_tracker + SStrackables framework, whose base class already
 // carries the track fields (track_type, facing, depth, overwrites and friends).
 //
-// The movement hook hangs off /mob/living/carbon/human/Moved(), NOT /mob/living/Moved(). Core
-// already defines the latter (code/modules/mob/living/living_movement.dm), and a second definition
-// of the same proc on the same type from this layer would silently win over it - see
-// ai_navigation/modular_guide.md - dropping stop_looking(), update_turf_movespeed() and
-// consider_ambush(). Subtyping one level down is ordinary DM inheritance and chains through ..().
+// The movement hooks hang off /mob/living/carbon/Moved() and /mob/living/simple_animal/Moved(), NOT
+// /mob/living/Moved(). Core already defines the latter (code/modules/mob/living/living_movement.dm),
+// and a second definition of the same proc on the same type from this layer would silently win
+// over it. Subtyping one level down is ordinary DM inheritance and chains through ..().
 //
 // Visibility model: the object itself is invisible to everyone. A mob that
 // finds a track gets their own /image of it, so two people standing on the same tile can disagree
@@ -66,7 +65,6 @@
 	// further down stay as a fallback for the case where the click lands on the turf instead.
 	mouse_opacity = MOUSE_OPACITY_ICON
 	reveal_skill = /datum/attribute/skill/misc/tracking
-	always_revealed_trait = TRAIT_PERFECT_TRACKER
 	adds_xp_on_reveal = TRUE
 	// track_type, ambiguous_track_type, facing, depth, special_movement and overwrites are all
 	// already declared on /obj/effect/skill_tracker in _base.dm - only defaults are set here.
@@ -85,59 +83,34 @@
 	. = ..()
 	creation_time = world.time
 	deletion_timer = addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(qdel), src), TRACK_LIFETIME, TIMER_STOPPABLE)
-	RegisterSignal(SSdcs, COMSIG_MOB_ACTIVE_PERCEPTION, PROC_REF(on_active_perception))
 	var/turf/open/parent_turf = parent
 	if(istype(parent_turf))
 		parent_turf.footprint_marking = src
 
 /obj/effect/skill_tracker/footprint/Destroy(force)
-	UnregisterSignal(SSdcs, COMSIG_MOB_ACTIVE_PERCEPTION)
 	var/turf/open/parent_turf = loc
 	if(istype(parent_turf) && parent_turf.footprint_marking == src)
 		parent_turf.footprint_marking = null
 	// knower_images is deliberately left intact: ..() walks known_by and calls remove_knower(),
 	// which needs it to pull each personal image back off its client.
-	return ..()
+	. = ..()
+	// An image still held by a client keeps this track alive through its loc.
+	for(var/mob/living/tracker as anything in knower_images)
+		hide_personal_image(tracker)
 
-/// Deliberately does nothing. The base version reveals a trait holder to a trackable the moment it
-/// is created, with no distance check at all - fine for a handful of thieves' cant markings, wrong
-/// for footprints, where it would show a Master Tracker every print anyone leaves anywhere in the
-/// world, including their own, every step. The trait still guarantees a find, but only when the
-/// character actually looks around: check_reveal() short-circuits on HAS_TRAIT for that.
-/obj/effect/skill_tracker/footprint/check_for_users()
-	return
+/// Master Trackers always find and fully read footprints, but only when they look around.
+/obj/effect/skill_tracker/footprint/has_reveal_trait(mob/living/user)
+	return HAS_TRAIT(user, TRAIT_PERFECT_TRACKER)
 
-/// The other door into the same shortcut. SStrackables.grant_trait() walks every existing
-/// trackable on login and calls this, so blocking check_for_users() alone still handed a Master
-/// Tracker every footprint on the map the moment they reconnected - no distance, no line of
-/// sight, no looking around. The trait's guarantee belongs in check_reveal(), which only runs
-/// when the character actually searches.
-/obj/effect/skill_tracker/footprint/reveal_to_trait_holder(mob/living/user)
-	return
-
-/// Tracks are found by actively looking around (right-click the eye on the HUD), which is what
-/// look_around() fires this global signal for - the same hook /obj/structure/trap uses.
-/obj/effect/skill_tracker/footprint/proc/on_active_perception(datum/source, mob/living/percepter)
-	SIGNAL_HANDLER
-	if(QDELETED(percepter))
+/// A knower who lost their image on reconnect gets it back; everyone else rolls once.
+/obj/effect/skill_tracker/footprint/on_look_around(mob/living/user)
+	if(!(user in known_by))
+		return ..()
+	if(!can_see(user, src, TRACK_SEARCH_RANGE + 3))
 		return
-	if(get_dist(percepter, src) > TRACK_SEARCH_RANGE)
-		return
-	if(!can_see(percepter, src, TRACK_SEARCH_RANGE + 3))
-		return
-	// Login wipes client.images but leaves known_by intact, so someone who reconnects is still a
-	// knower with nothing to look at. Searching again has to hand the image back rather than
-	// skip them for already knowing. The cached reference survives that wipe, so what actually
-	// decides is whether the current client is still carrying the image.
-	if(percepter in known_by)
-		var/image/personal = knower_images?[percepter]
-		if(!personal || !percepter.client || !(personal in percepter.client.images))
-			restore_image_for(percepter)
-		return
-	if(!check_reveal(percepter))
-		return
-	found_ping(get_turf(src), percepter.client, "hidden")
-	handle_revealing(percepter)
+	var/image/personal = knower_images?[user]
+	if(!personal || !user.client || !(personal in user.client.images))
+		restore_image_for(user)
 
 /// Which sprite this mob should see. A track belonging to someone they have Marked stands out.
 /obj/effect/skill_tracker/footprint/proc/get_state_for(mob/living/tracker)
@@ -153,8 +126,7 @@
 	if(tracker.client)
 		var/image/personal = image(icon, src, get_state_for(tracker), BULLET_HOLE_LAYER, original_dir || dir)
 		personal.mouse_opacity = MOUSE_OPACITY_ICON
-		knower_images[tracker] = personal
-		tracker.client.images += personal
+		show_personal_image(tracker, personal)
 	RegisterSignal(tracker, COMSIG_PARENT_QDELETING, PROC_REF(remove_knower), override = TRUE)
 	var/old_timer = knower_timers[tracker]
 	if(old_timer)
@@ -172,14 +144,22 @@
 	if(reveal_timer)
 		deltimer(reveal_timer)
 		knower_timers -= tracker
-	var/image/personal = knower_images?[tracker]
-	if(personal)
-		if(tracker.client)
-			tracker.client.images -= personal
-		knower_images -= tracker
+	hide_personal_image(tracker)
 	known_by -= tracker
 	if(creator == tracker)
 		creator = null
+
+/// Shows a knower their own image of this track.
+/obj/effect/skill_tracker/footprint/proc/show_personal_image(mob/living/tracker, image/personal)
+	knower_images[tracker] = personal
+	tracker.client.images += personal
+
+/// Takes a knower's image back from their client.
+/obj/effect/skill_tracker/footprint/proc/hide_personal_image(mob/living/tracker)
+	var/image/personal = knower_images?[tracker]
+	if(personal)
+		tracker.client?.images -= personal
+	knower_images?.Remove(tracker)
 
 /obj/effect/skill_tracker/footprint/proc/reveal_expired(mob/living/tracker)
 	knower_timers -= tracker
@@ -219,13 +199,10 @@
 		return
 	// Drop whatever was cached first, or a client that still holds the old image
 	// (a rebuild that was not caused by a reconnect) ends up with two.
-	var/image/stale = knower_images?[tracker]
-	if(stale)
-		tracker.client.images -= stale
+	hide_personal_image(tracker)
 	var/image/personal = image(icon, src, get_state_for(tracker), BULLET_HOLE_LAYER, original_dir || dir)
 	personal.mouse_opacity = MOUSE_OPACITY_ICON
-	knower_images[tracker] = personal
-	tracker.client.images += personal
+	show_personal_image(tracker, personal)
 
 /// Swaps this mob's image over to the Marked sprite, once they realize whose track this is.
 /obj/effect/skill_tracker/footprint/proc/refresh_image_for(mob/living/tracker)
@@ -235,12 +212,10 @@
 	var/wanted_state = get_state_for(tracker)
 	if(old_image?.icon_state == wanted_state)
 		return
-	if(old_image)
-		tracker.client.images -= old_image
+	hide_personal_image(tracker)
 	var/image/personal = image(icon, src, wanted_state, BULLET_HOLE_LAYER, original_dir || dir)
 	personal.mouse_opacity = MOUSE_OPACITY_ICON
-	knower_images[tracker] = personal
-	tracker.client.images += personal
+	show_personal_image(tracker, personal)
 
 /obj/effect/skill_tracker/footprint/examine(mob/user)
 	. = ..()
@@ -389,7 +364,11 @@
 	else if(m_intent == MOVE_INTENT_SNEAK)
 		new_track.special_movement = "Whoever left these was placing their feet with care."
 
-/mob/living/carbon/human/Moved()
+/mob/living/carbon/Moved()
+	. = ..()
+	check_track_creation(loc)
+
+/mob/living/simple_animal/Moved()
 	. = ..()
 	check_track_creation(loc)
 
@@ -407,6 +386,8 @@
 		return
 
 	var/obj/effect/skill_tracker/footprint/old_track = locate() in new_turf
+	if(istype(old_track, /obj/effect/skill_tracker/footprint/clue))
+		return
 	var/obj/effect/skill_tracker/footprint/new_track = new(new_turf, new_turf)
 	if(old_track)
 		new_track.overwrites = old_track.overwrites + 1
@@ -435,7 +416,7 @@
 
 /// This mob's chance (0-100) of leaving a track on the given turf.
 /mob/living/proc/track_creation_prob(turf/new_turf)
-	. = new_turf.track_prob
+	. = new_turf.get_track_prob()
 	if(!.)
 		return 0
 	if(m_intent == MOVE_INTENT_SNEAK)
@@ -453,6 +434,57 @@
 			. *= 1.5
 		if(AC_MEDIUM)
 			. *= 1.25
+
+/// Marks left where someone forced or picked a door. Found and read like a footprint.
+/obj/effect/skill_tracker/footprint/clue
+	name = "\improper clue"
+	icon_state = "tracks_structure"
+	real_icon_state = "tracks_structure"
+	markable = FALSE
+	/// What happened here, told to anyone who finds the clue.
+	var/clue_text
+	/// What kind of tool left the marks, told to a decent reader.
+	var/tool_kind
+	/// The exact tool, told only to a perfect reader.
+	var/tool_name
+
+/obj/effect/skill_tracker/footprint/clue/knowledge_readout(mob/user)
+	var/knowledge = known_by?[user]
+	if(!knowledge)
+		return list()
+	. = list()
+	. += span_notice("You look the marks over...")
+	. += span_info(clue_text)
+	if(knowledge >= ANALYSIS_DECENT && tool_kind)
+		. += span_info("I can make out [tool_kind].")
+	if(knowledge > ANALYSIS_DECENT)
+		var/minutes_old = round((world.time - creation_time) / (1 MINUTES))
+		. += span_info("This happened about [minutes_old] minute[minutes_old == 1 ? "" : "s"] ago.")
+	if(knowledge >= ANALYSIS_PERFECT && tool_name)
+		. += span_info("It was done with \a [tool_name].")
+	if(knowledge > ANALYSIS_TERRIBLE && creator == user)
+		. += span_nicegreen("I left these marks myself.")
+
+/obj/effect/skill_tracker/footprint/clue/get_mechanics_examine(mob/user)
+	. = list()
+	. += span_info("Forcing or picking a door leaves marks. Others find them by looking around, like tracks.")
+	. += span_info("Clicking the marks lets you scuff them out.")
+
+/// Leaves a clue on the given turf, replacing any track already there.
+/proc/leave_structure_clue(mob/living/user, turf/open/where, clue_text, tool_kind, tool_name)
+	if(!isliving(user) || !istype(where))
+		return
+	var/obj/effect/skill_tracker/footprint/old_track = locate() in where
+	var/obj/effect/skill_tracker/footprint/clue/clue = new(where, where)
+	if(old_track)
+		clue.overwrites = old_track.overwrites + 1
+		qdel(old_track)
+	clue.creator = user
+	clue.RegisterSignal(user, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/obj/effect/skill_tracker, clear_creator_reference))
+	clue.clue_text = clue_text
+	clue.tool_kind = tool_kind
+	clue.tool_name = tool_name
+	return clue
 
 #undef ANALYSIS_TERRIBLE
 #undef ANALYSIS_BAD

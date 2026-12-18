@@ -34,12 +34,12 @@
 		/datum/sex_action/npc/npc_anal_ride_sex,
 	)
 
-/// Every family profile singleton, the base one included.
+/// Every profile singleton: the base one, every family root and every variant.
 /datum/unit_test/npc_act_text/proc/get_family_profiles()
 	horny_profile_for_flag(NONE)
 	var/list/profiles = list()
-	for(var/key in GLOB.horny_family_profiles)
-		profiles += GLOB.horny_family_profiles[key]
+	for(var/profile_type in GLOB.horny_profiles_by_type)
+		profiles += GLOB.horny_profiles_by_type[profile_type]
 	return profiles
 
 /datum/unit_test/npc_act_text/family_act_words_are_complete
@@ -75,15 +75,18 @@
 	var/mob/living/carbon/human/victim = make_victim()
 	TEST_ASSERT_NOTNULL(hunter.ai_controller, "Test setup: the goblin hunter has a controller.")
 	var/old_flag = hunter.ai_controller.horny_pref_family_flag
+	var/old_profile_type = hunter.ai_controller.horny_profile_type
 	var/list/knotting = get_knotting_act_types()
 	for(var/datum/horny_family_profile/profile as anything in get_family_profiles())
 		hunter.ai_controller.horny_pref_family_flag = profile.family_flag
+		hunter.ai_controller.horny_profile_type = profile.type
 		TEST_ASSERT_EQUAL(hunter.get_horny_family_profile(), profile, "Test setup: the hunter takes the [profile.type] words.")
 		for(var/act_type in get_act_types())
 			var/datum/sex_action/npc/act = make_act(act_type)
 			for(var/problem in check_act(act, hunter, victim, (act_type in knotting)))
 				TEST_FAIL("[profile.type]: [problem]")
 	hunter.ai_controller.horny_pref_family_flag = old_flag
+	hunter.ai_controller.horny_profile_type = old_profile_type
 
 /datum/unit_test/npc_act_text/handless_families_offer_no_hand_acts
 

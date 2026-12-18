@@ -1,5 +1,5 @@
-// Loadout entries for clothing ported into modular_azurepeak that has no other source.
-// Generated together with the port; the loadout UI sorts them into tabs by item type.
+// Loadout entries for clothing in modular_azurepeak. Where a ported item copied a local one, the entry gives the local item.
+// Plate armour is left out on purpose. The loadout UI sorts entries into tabs by item type.
 
 // HEAD - hats, hoods and helmets
 
@@ -102,474 +102,29 @@
 	item_path = /obj/item/clothing/head/helmet/blacksteel_ap/psychains
 	point_cost = 6
 
-/datum/loadout_item/ap_head_helmet_sallet_visored_aasimar
-	name = "Aasimari Sayovard"
-	item_path = /obj/item/clothing/head/helmet/sallet/visored/aasimar
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_visored_royalknight_dasfox
-	name = "Archaic Ceremonial Valkyrhelm"
-	item_path = /obj/item/clothing/head/helmet/visored/royalknight/dasfox
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_bascinet_pigface_hounskull_dakken
-	name = "Armoured Avantyne Barbute (Bascinet, Pigface, Hounskull)"
-	item_path = /obj/item/clothing/head/helmet/bascinet/pigface/hounskull/dakken
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_barbute_visor_dakken
-	name = "Armoured Avantyne Barbute (Heavy, Barbute, Visor)"
-	item_path = /obj/item/clothing/head/helmet/heavy/barbute/visor/dakken
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_visored_royalknight_dakken
-	name = "Armoured Avantyne Barbute (Visored, Royalknight)"
-	item_path = /obj/item/clothing/head/helmet/visored/royalknight/dakken
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_barbute_avantyne
-	name = "Avantyne-threaded Barbute"
-	item_path = /obj/item/clothing/head/helmet/heavy/barbute/avantyne
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_ravoxhelm_ap_cleric_koruu
-	name = "Gebura"
-	item_path = /obj/item/clothing/head/helmet/heavy/ravoxhelm_ap/cleric/koruu
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_knight_gilded
-	name = "Gilded Knight's Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/knight/gilded
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_sallet_visored_gilded
-	name = "Gilded Visored Sallet"
-	item_path = /obj/item/clothing/head/helmet/sallet/visored/gilded
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_bascinet_pigface_burgeonet
-	name = "Gothic Burgonet (Bascinet, Pigface)"
-	item_path = /obj/item/clothing/head/helmet/bascinet/pigface/burgeonet
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_sallet_burgeonet
-	name = "Gothic Burgonet (Sallet)"
-	item_path = /obj/item/clothing/head/helmet/sallet/burgeonet
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_sallet_visored_gothic
-	name = "Gothic Sallet"
-	item_path = /obj/item/clothing/head/helmet/sallet/visored/gothic
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_bascinet_pigface_spartanbobby
-	name = "Holy Lathanderite Bascinet"
-	item_path = /obj/item/clothing/head/helmet/bascinet/pigface/spartanbobby
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_bascinet_pigface_hounskull_spaz
-	name = "Hound-nosed Bascinet (Bascinet, Pigface, Hounskull)"
-	item_path = /obj/item/clothing/head/helmet/bascinet/pigface/hounskull/spaz
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_barbute_visor_spaz
-	name = "Hound-nosed Bascinet (Heavy, Barbute, Visor)"
-	item_path = /obj/item/clothing/head/helmet/heavy/barbute/visor/spaz
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_visored_royalknight_spaz
-	name = "Hound-nosed Bascinet (Visored, Royalknight)"
-	item_path = /obj/item/clothing/head/helmet/visored/royalknight/spaz
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_grandmaster_habit
-	name = "Knight-Abbot's Habited Burgonet"
-	item_path = /obj/item/clothing/head/helmet/grandmaster_habit
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_bascinet_apostle_grandmaster
-	name = "Knight-Abbot's Heavy Burgonet"
-	item_path = /obj/item/clothing/head/helmet/bascinet/apostle/grandmaster
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_bascinet_apostle
-	name = "Knight-Apostle's Heavy Burgonet"
-	item_path = /obj/item/clothing/head/helmet/bascinet/apostle
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_bascinet_apostle_winged
-	name = "Knight-Apostle's Winged Burgonet"
-	item_path = /obj/item/clothing/head/helmet/bascinet/apostle_winged
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_sallet_winged
-	name = "Knight-Apostle's Winged Sallet"
-	item_path = /obj/item/clothing/head/helmet/sallet_winged
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_knight_rockhill
-	name = "Knight-errant's Armet"
-	item_path = /obj/item/clothing/head/helmet/heavy/knight/rockhill
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_knight_rockhill_iron
-	name = "Knight-errant's Armet (Iron)"
-	item_path = /obj/item/clothing/head/helmet/heavy/knight/rockhill/iron
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_astratahelm_cleric_koruu
-	name = "Lux in Tenebris"
-	item_path = /obj/item/clothing/head/helmet/heavy/astratahelm/cleric/koruu
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_psydonhelm_ryan
-	name = "Maimed Aonic Helm"
-	item_path = /obj/item/clothing/head/helmet/heavy/psydonhelm/ryan
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_shadowplate
-	name = "Scourge Mantle"
-	item_path = /obj/item/clothing/head/helmet/shadowplate
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_abyssorgreathelm_limetease
-	name = "Serpentine Bascinet (Heavy, Abyssorgreathelm)"
-	item_path = /obj/item/clothing/head/helmet/heavy/abyssorgreathelm/limetease
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_sallet_visored_limetease
-	name = "Serpentine Bascinet (Sallet, Visored)"
-	item_path = /obj/item/clothing/head/helmet/sallet/visored/limetease
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_bascinet_pigface_donator_stalkerino
-	name = "Skikudic Savoyard"
-	item_path = /obj/item/clothing/head/helmet/bascinet/pigface/donator_stalkerino
-	point_cost = 3
-
 /datum/loadout_item/ap_head_helmet_heavy_abyssor_painter
 	name = "Sylveric Helmet"
 	item_path = /obj/item/clothing/head/helmet/heavy/abyssor_painter
 	point_cost = 1
 
-/datum/loadout_item/ap_head_helmet_bascinet_dreamwalker
-	name = "Otherworldly Squid Helm"
-	item_path = /obj/item/clothing/head/helmet/bascinet/dreamwalker
-	point_cost = 3
-
 /datum/loadout_item/ap_head_helmet_leather_shaman_hood
-	name = "Moose Hood"
+	name = "Shaman's Moose Hood"
 	item_path = /obj/item/clothing/head/helmet/leather/shaman_hood
 	point_cost = 1
-
-/datum/loadout_item/ap_head_helmet_heavy_bucket_gronn
-	name = "Uthgardt Norsii Horned Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/bucket/gronn
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_bascinet_atgervi_gronn
-	name = "Uthgardt Ravager Helm"
-	item_path = /obj/item/clothing/head/helmet/bascinet/atgervi/gronn
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_astratan
-	name = "Lathanderite Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/astratan
-	point_cost = 3
 
 /datum/loadout_item/ap_head_helmet_tricorn_lucky
 	name = "Lucky Tricorn"
 	item_path = /obj/item/clothing/head/helmet/tricorn/lucky
 	point_cost = 1
 
-/datum/loadout_item/ap_head_helmet_heavy_eoran
-	name = "Sunite Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/eoran
-	point_cost = 3
-
 /datum/loadout_item/ap_head_helmet_tricorn_skull
 	name = "Tricorn"
 	item_path = /obj/item/clothing/head/helmet/tricorn/skull
-
-/datum/loadout_item/ap_head_helmet_heavy_knight_paalloy
-	name = "Ancient Bascinet"
-	item_path = /obj/item/clothing/head/helmet/heavy/knight/paalloy
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_knight_psy
-	name = "Aonic Armet"
-	item_path = /obj/item/clothing/head/helmet/heavy/knight/psy
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_zizo_ap
-	name = "Avantyne Barbute"
-	item_path = /obj/item/clothing/head/helmet/heavy/zizo_ap
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_zizo_ap_bascinet
-	name = "Avantyne Bascinet"
-	item_path = /obj/item/clothing/head/helmet/heavy/zizo_ap/bascinet
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_zizo_ap_frogge
-	name = "Avantyne Froggemund"
-	item_path = /obj/item/clothing/head/helmet/heavy/zizo_ap/frogge
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_zizo_ap_volfhelm
-	name = "Avantyne Volf-face Bascinet"
-	item_path = /obj/item/clothing/head/helmet/heavy/zizo_ap/volfhelm
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_visored_captain_bascinet
-	name = "Banneret's Snouted Bascinet"
-	item_path = /obj/item/clothing/head/helmet/visored/captain/bascinet
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_visored_captain_sallet
-	name = "Banneret's Snouted Sallet"
-	item_path = /obj/item/clothing/head/helmet/visored/captain/sallet
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_bucket_gold_cleric
-	name = "Decorated Bucket Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/bucket/gold/cleric
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_bucket_crusader_gold_cleric
-	name = "Decorated Sugarloaf Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/bucket/crusader/gold/cleric
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_knight_aalloy
-	name = "Decrepit Bascinet"
-	item_path = /obj/item/clothing/head/helmet/heavy/knight/aalloy
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_knight_fluted
-	name = "Fluted Armet"
-	item_path = /obj/item/clothing/head/helmet/heavy/knight/fluted
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_knight_greatplume_fluted
-	name = "Fluted Armet with Greatplume"
-	item_path = /obj/item/clothing/head/helmet/heavy/knight/greatplume/fluted
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_dwarven
-	name = "Grudgebearer Dwarven Helm"
-	item_path = /obj/item/clothing/head/helmet/heavy/dwarven
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_dwarven_smith
-	name = "Grudgebearer Smith Helm"
-	item_path = /obj/item/clothing/head/helmet/heavy/dwarven/smith
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_holyseebarbute
-	name = "Holy See Barbute"
-	item_path = /obj/item/clothing/head/helmet/heavy/holyseebarbute
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_volfplate_iron
-	name = "Iron Volfskulle Bascinet"
-	item_path = /obj/item/clothing/head/helmet/heavy/volfplate/iron
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_kabuto
-	name = "Kabuto"
-	item_path = /obj/item/clothing/head/helmet/heavy/kabuto
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_knight
-	name = "Knight's Armet"
-	item_path = /obj/item/clothing/head/helmet/heavy/knight
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_knight_black
-	name = "Knight's Armet (Black)"
-	item_path = /obj/item/clothing/head/helmet/heavy/knight/black
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_astratahelm_cleric
-	name = "Lathander Plumed Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/astratahelm/cleric
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_nochelm_snouted
-	name = "Mystra Burgonet"
-	item_path = /obj/item/clothing/head/helmet/heavy/nochelm/snouted
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_visored_royalknight_owl
-	name = "Strigidae Armet"
-	item_path = /obj/item/clothing/head/helmet/visored/royalknight/owl
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_volfplate_berserker
-	name = "Stripped Volfskulle Bascinet"
-	item_path = /obj/item/clothing/head/helmet/heavy/volfplate/berserker
-	point_cost = 1
-
-/datum/loadout_item/ap_head_helmet_heavy_ravoxhelm_ap_cleric
-	name = "Tempus Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/ravoxhelm_ap/cleric
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_graggar_skull
-	name = "Vicious Skullhelm"
-	item_path = /obj/item/clothing/head/helmet/heavy/graggar/skull
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_volfplate_light
-	name = "Volfskulle Bascinet"
-	item_path = /obj/item/clothing/head/helmet/heavy/volfplate/light
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_hobgoblin
-	name = "Hoblin Helmet"
-	item_path = /obj/item/clothing/head/helmet/hobgoblin
-	point_cost = 3
 
 /datum/loadout_item/ap_head_helmet_leather_chapeau
 	name = "Chultan Chapeau"
 	item_path = /obj/item/clothing/head/helmet/leather/chapeau
 	point_cost = 1
-
-/datum/loadout_item/ap_head_helmet_otavan
-	name = "Amnian Helmet"
-	item_path = /obj/item/clothing/head/helmet/otavan
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_kettle_paalloy
-	name = "Ancient Kettle Helmet"
-	item_path = /obj/item/clothing/head/helmet/kettle/paalloy
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_sallet_beastskull
-	name = "Beast Skull"
-	item_path = /obj/item/clothing/head/helmet/sallet/beastskull
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_sallet_visored_grinning
-	name = "Besilked Sallet"
-	item_path = /obj/item/clothing/head/helmet/sallet/visored/grinning
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_kettle_aalloy
-	name = "Decrepit Kettle Helmet"
-	item_path = /obj/item/clothing/head/helmet/kettle/aalloy
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_elvenbarbute
-	name = "Elven Barbute"
-	item_path = /obj/item/clothing/head/helmet/elvenbarbute
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_elvenbarbute_blackoak
-	name = "Elven Barbute (Blackoak)"
-	item_path = /obj/item/clothing/head/helmet/elvenbarbute/blackoak
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_kettle_jingasa
-	name = "Jingasa"
-	item_path = /obj/item/clothing/head/helmet/kettle/jingasa
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_baotha
-	name = "Saccharine Sallet"
-	item_path = /obj/item/clothing/head/helmet/baotha
-	point_cost = 1
-
-/datum/loadout_item/ap_head_helmet_sallet_warden
-	name = "Sallet"
-	item_path = /obj/item/clothing/head/helmet/sallet/warden
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_sallet_warden_bear
-	name = "Warden's Bearskull Helm"
-	item_path = /obj/item/clothing/head/helmet/sallet/warden/bear
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_bascinet_antler
-	name = "Warden's Helmet"
-	item_path = /obj/item/clothing/head/helmet/bascinet/antler
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_sallet_warden_goat
-	name = "Warden's Ramskull Helm"
-	item_path = /obj/item/clothing/head/helmet/sallet/warden/goat
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_sallet_warden_rat
-	name = "Warden's Rouskull Helm"
-	item_path = /obj/item/clothing/head/helmet/sallet/warden/rat
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_sallet_warden_wolf
-	name = "Warden's Volfskull Helm"
-	item_path = /obj/item/clothing/head/helmet/sallet/warden/wolf
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_elvenbarbute_winged
-	name = "Winged Elven Barbute"
-	item_path = /obj/item/clothing/head/helmet/elvenbarbute/winged
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_elvenbarbute_winged_blackoak
-	name = "Winged Elven Barbute (Blackoak)"
-	item_path = /obj/item/clothing/head/helmet/elvenbarbute/winged/blackoak
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_skullcap_old
-	name = "Aged Skull Cap"
-	item_path = /obj/item/clothing/head/helmet/skullcap/old
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_bucket_crusader_triumph
-	name = "Luskanian Beak Helmet (Bucket, Crusader)"
-	item_path = /obj/item/clothing/head/helmet/heavy/bucket/crusader/triumph
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_ravoxhelm_ap_triumph
-	name = "Luskanian Beak Helmet (Ravoxhelm)"
-	item_path = /obj/item/clothing/head/helmet/heavy/ravoxhelm_ap/triumph
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_sheriff_black
-	name = "Barred Helmet"
-	item_path = /obj/item/clothing/head/helmet/heavy/sheriff/black
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_bascinet_pigface_hounskull_black
-	name = "Hounskull Bascinet"
-	item_path = /obj/item/clothing/head/helmet/bascinet/pigface/hounskull/black
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_bascinet_etruscan_black
-	name = "Klappvisier Bascinet"
-	item_path = /obj/item/clothing/head/helmet/bascinet/etruscan/black
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_bascinet_pigface_black
-	name = "Pigface Bascinet"
-	item_path = /obj/item/clothing/head/helmet/bascinet/pigface/black
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_knight_skettle_black
-	name = "Slitted Kettle Helm"
-	item_path = /obj/item/clothing/head/helmet/heavy/knight/skettle/black
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_heavy_guard_black
-	name = "Steel Savoyard"
-	item_path = /obj/item/clothing/head/helmet/heavy/guard/black
-	point_cost = 3
-
-/datum/loadout_item/ap_head_helmet_sallet_visored_black
-	name = "Visored Sallet"
-	item_path = /obj/item/clothing/head/helmet/sallet/visored/black
-	point_cost = 3
 
 /datum/loadout_item/ap_head_helmet_heavy_vampire_ap
 	name = "Ancient Ceremonial Sayovard"
@@ -594,18 +149,13 @@
 	item_path = /obj/item/clothing/head/roguehood/shawlhood/woodland
 
 /datum/loadout_item/ap_head_grenzelhofthat_loadout
-	name = "Aesthetic Darkhold Plume Hat"
+	name = "Plain Darkhold Plume Hat"
 	item_path = /obj/item/clothing/head/grenzelhofthat/loadout
 	point_cost = 1
 
 /datum/loadout_item/ap_head_grenzelhofthat_triumph
 	name = "Darkhold Tellerbarret"
 	item_path = /obj/item/clothing/head/grenzelhofthat/triumph
-
-/datum/loadout_item/ap_head_rare_elfplate_welfplate_light
-	name = "Woad Elven Barbute"
-	item_path = /obj/item/clothing/head/rare/elfplate/welfplate/light
-	point_cost = 1
 
 /datum/loadout_item/ap_head_roguehood_shalal_hijab_pyro
 	name = "Darksooted Headscarf"
@@ -653,11 +203,6 @@
 	item_path = /obj/item/clothing/head/roguehood/hierophant
 	point_cost = 1
 
-/datum/loadout_item/ap_head_padded_pestra_keeper
-	name = "Keeper's Stone Mask"
-	item_path = /obj/item/clothing/head/padded/pestra/keeper
-	point_cost = 1
-
 /datum/loadout_item/ap_head_roguehood_pontifex
 	name = "Pontifex's Pashmina"
 	item_path = /obj/item/clothing/head/roguehood/pontifex
@@ -683,10 +228,6 @@
 /datum/loadout_item/ap_head_wizhat_bighat
 	name = "Eryn’s Archwyzardly Hat"
 	item_path = /obj/item/clothing/head/wizhat/bighat
-
-/datum/loadout_item/ap_head_witchhat_mageblue
-	name = "Witch Hat (Mageblue)"
-	item_path = /obj/item/clothing/head/witchhat/mageblue
 
 /datum/loadout_item/ap_head_duelhat_donator_brimmedhat
 	name = "Brimmed Hat"
@@ -896,10 +437,6 @@
 	item_path = /obj/item/clothing/head/roguehood/studded/vamp
 	point_cost = 1
 
-/datum/loadout_item/ap_head_witchhat_vamp
-	name = "Witch Hat (Vamp)"
-	item_path = /obj/item/clothing/head/witchhat/vamp
-
 // FACE - masks and eyewear
 
 /datum/loadout_item/ap_face_spectacles_fancy_dark
@@ -940,17 +477,17 @@
 	point_cost = 4
 
 /datum/loadout_item/ap_face_facemask_steel_ancient_jademask_donator
-	name = "Jade Halfmask (Steel, Ancient, Jademask)"
+	name = "Jade Halfmask (Ancient)"
 	item_path = /obj/item/clothing/face/facemask/steel/ancient/jademask/donator
 	point_cost = 4
 
 /datum/loadout_item/ap_face_facemask_goldmask_triumph
-	name = "Ornate Golden Mask (Goldmask)"
+	name = "Ornate Golden Mask"
 	item_path = /obj/item/clothing/face/facemask/goldmask/triumph
 	point_cost = 3
 
 /datum/loadout_item/ap_face_facemask_goldmaskc_triumph
-	name = "Ornate Golden Mask (Goldmaskc)"
+	name = "Ornate Rounded Gold Mask"
 	item_path = /obj/item/clothing/face/facemask/goldmaskc/triumph
 	point_cost = 3
 
@@ -980,23 +517,13 @@
 	item_path = /obj/item/clothing/face/facemask/steel/visor/flimsy
 	point_cost = 1
 
-/datum/loadout_item/ap_face_facemask_steel_kazengun_full
-	name = "Ogre Mask"
-	item_path = /obj/item/clothing/face/facemask/steel/kazengun/full
-	point_cost = 3
-
 /datum/loadout_item/ap_face_spectacles_iron_drow
-	name = "Skikuldic-framed Goggles"
+	name = "Brass-framed Goggles"
 	item_path = /obj/item/clothing/face/spectacles/iron/drow
 
 /datum/loadout_item/ap_face_facemask_steel_maille_birdmask
 	name = "Beaked Mask"
 	item_path = /obj/item/clothing/face/facemask/steel/maille/birdmask
-	point_cost = 3
-
-/datum/loadout_item/ap_face_facemask_steel_visor_cleric
-	name = "Clerical Helmetless Visor"
-	item_path = /obj/item/clothing/face/facemask/steel/visor/cleric
 	point_cost = 3
 
 /datum/loadout_item/ap_face_facemask_goldmask_radiant
@@ -1040,19 +567,9 @@
 	name = "Summoned Golden Spectacles"
 	item_path = /obj/item/clothing/face/spectacles/golden_lesser_summoned
 
-/datum/loadout_item/ap_face_facemask_steel_kazengun
-	name = "Soldier's Half-mask"
-	item_path = /obj/item/clothing/face/facemask/steel/kazengun
-	point_cost = 3
-
 /datum/loadout_item/ap_face_xylixmask
 	name = "Jester Mask"
 	item_path = /obj/item/clothing/face/xylixmask
-
-/datum/loadout_item/ap_face_physician_plaguebearer
-	name = "Physician's Mask"
-	item_path = /obj/item/clothing/face/physician/plaguebearer
-	point_cost = 3
 
 /datum/loadout_item/ap_face_courtphysician_brassbeak
 	name = "Society of the Brass Beak Mask"
@@ -1084,51 +601,39 @@
 	name = "Chultan Holy Bracelet"
 	item_path = /obj/item/clothing/neck/psycross/naledi
 
-/datum/loadout_item/ap_neck_mercmedal_blackoak_ap
-	name = "Guardian's Seedpouch"
-	item_path = /obj/item/clothing/neck/mercmedal/blackoak_ap
-
 /datum/loadout_item/ap_neck_psycross_abyssor_gronn
-	name = "Carved Talisman (Abyssor, Gronn)"
+	name = "Carved Talisman (Umberlee)"
 	item_path = /obj/item/clothing/neck/psycross/abyssor/gronn
 
 /datum/loadout_item/ap_neck_psycross_inhumen_baothagronn
-	name = "Carved Talisman (Inhumen, Baothagronn)"
+	name = "Carved Talisman (Relishing Leopard)"
 	item_path = /obj/item/clothing/neck/psycross/inhumen/baothagronn
 
 /datum/loadout_item/ap_neck_psycross_inhumen_gronn
-	name = "Carved Talisman (Inhumen, Gronn)"
+	name = "Carved Talisman (Plotting Wolf)"
 	item_path = /obj/item/clothing/neck/psycross/inhumen/gronn
 
 /datum/loadout_item/ap_neck_psycross_inhumen_gronn_special
-	name = "Carved Talisman (Inhumen, Gronn, Special)"
+	name = "Carved Talisman (Homeland)"
 	item_path = /obj/item/clothing/neck/psycross/inhumen/gronn/special
 
 /datum/loadout_item/ap_neck_psycross_inhumen_matthios_gronn
-	name = "Carved Talisman (Inhumen, Matthios, Gronn)"
+	name = "Carved Talisman (Starving Bear)"
 	item_path = /obj/item/clothing/neck/psycross/inhumen/matthios/gronn
 
 /datum/loadout_item/ap_neck_psycross_silver_dendor_gronn
-	name = "Carved Talisman (Silver, Dendor, Gronn)"
+	name = "Carved Talisman (Wolfskinned Man)"
 	item_path = /obj/item/clothing/neck/psycross/dendor/gronn
 	point_cost = 1
 
 /datum/loadout_item/ap_neck_psycross_silver_ravox_gronn
-	name = "Carved Talisman (Silver, Ravox, Gronn)"
+	name = "Carved Talisman (Grinning Moose)"
 	item_path = /obj/item/clothing/neck/psycross/inhumen/graggar/gronn
 	point_cost = 1
-
-/datum/loadout_item/ap_neck_mercmedal_atgervi
-	name = "Northmanne's Idol"
-	item_path = /obj/item/clothing/neck/mercmedal/atgervi
 
 /datum/loadout_item/ap_neck_psycross_inhumen_matthios_gronn_generic
 	name = "Tooth Necklace"
 	item_path = /obj/item/clothing/neck/psycross/inhumen/matthios/gronn/generic
-
-/datum/loadout_item/ap_neck_mercmedal_desertrider
-	name = "Desert Rider's Sash"
-	item_path = /obj/item/clothing/neck/mercmedal/desertrider
 
 /datum/loadout_item/ap_neck_psycross_silver_noc_paalloy
 	name = "Ancient Amulet of Mystra"
@@ -1285,17 +790,9 @@
 	name = "Grudgebearer's Keepsake"
 	item_path = /obj/item/clothing/neck/mercmedal/grudgebearer
 
-/datum/loadout_item/ap_neck_mercmedal_forlorn
-	name = "Laughing Volf Medal"
-	item_path = /obj/item/clothing/neck/mercmedal/forlorn
-
 /datum/loadout_item/ap_neck_mercmedal_steppesman_ap
 	name = "Steppesman's Ungent"
 	item_path = /obj/item/clothing/neck/mercmedal/steppesman_ap
-
-/datum/loadout_item/ap_neck_mercmedal_underdweller_ap
-	name = "Underdweller's Broken Compass"
-	item_path = /obj/item/clothing/neck/mercmedal/underdweller_ap
 
 /datum/loadout_item/ap_neck_mercmedal_vaquero
 	name = "Vaquero's Ring"
@@ -1339,11 +836,11 @@
 
 /datum/loadout_item/ap_ring_ruby
 	name = "Rontz Ring"
-	item_path = /obj/item/clothing/ring/ruby
+	item_path = /obj/item/clothing/ring/gold/rontz
 
 /datum/loadout_item/ap_ring_rubys
 	name = "Silver Rontz Ring"
-	item_path = /obj/item/clothing/ring/rubys
+	item_path = /obj/item/clothing/ring/silver/rontz
 
 /datum/loadout_item/ap_ring_griefflower
 	name = "Rosa Ring"
@@ -1359,7 +856,7 @@
 
 /datum/loadout_item/ap_wrists_allwrappings_scarlet
 	name = "Wrappings"
-	item_path = /obj/item/clothing/wrists/allwrappings/scarlet
+	item_path = /obj/item/clothing/wrists/wrappings/common
 
 // CLOAKS
 
@@ -1431,21 +928,9 @@
 	name = "Fitted Coat"
 	item_path = /obj/item/clothing/cloak/cotehardie/mageblue
 
-/datum/loadout_item/ap_cloak_stabard_surcoat_bailiff
-	name = "Jupon (Bailiff)"
-	item_path = /obj/item/clothing/cloak/stabard/surcoat/bailiff
-
-/datum/loadout_item/ap_cloak_stabard_surcoat_councillor
-	name = "Jupon (Councillor)"
-	item_path = /obj/item/clothing/cloak/stabard/surcoat/councillor
-
 /datum/loadout_item/ap_cloak_darkcloak_minotaur_red
 	name = "Minotaur Cloak (Red)"
 	item_path = /obj/item/clothing/cloak/darkcloak/minotaur/red
-
-/datum/loadout_item/ap_cloak_tabard_devotee
-	name = "Tabard (Devotee)"
-	item_path = /obj/item/clothing/cloak/tabard/devotee
 
 /datum/loadout_item/ap_cloak_stabard_donator_shoulderguard
 	name = "Ecranche"
@@ -1528,8 +1013,8 @@
 	item_path = /obj/item/clothing/cloak/templar/xylixian/faux
 
 /datum/loadout_item/ap_cloak_templar_undivided_alt
-	name = "Undivided Templar Tabard"
-	item_path = /obj/item/clothing/cloak/templar/undivided_alt
+	name = "Pantheon Tabard"
+	item_path = /obj/item/clothing/cloak/templar/undivided
 
 /datum/loadout_item/ap_cloak_apron_blacksmith_donator_thistle
 	name = "Underdwelling Artificer's Apron"
@@ -1551,17 +1036,9 @@
 	name = "Silken Magos Mantle"
 	item_path = /obj/item/clothing/cloak/stabard/hoodvamp
 
-/datum/loadout_item/ap_cloak_tabard_retinue_banneret
-	name = "Knight Banneret's Tabard"
-	item_path = /obj/item/clothing/cloak/tabard/retinue/banneret
-
 /datum/loadout_item/ap_cloak_stabard_hood
 	name = "Levy Militia Hood"
 	item_path = /obj/item/clothing/cloak/stabard/hood
-
-/datum/loadout_item/ap_cloak_tabard_retinue
-	name = "Tabard (Retinue)"
-	item_path = /obj/item/clothing/cloak/tabard/retinue
 
 /datum/loadout_item/ap_cloak_donator_goldmaillekini
 	name = "Golden Maillekini"
@@ -1600,36 +1077,20 @@
 	item_path = /obj/item/clothing/cloak/thief_cloak
 
 /datum/loadout_item/ap_cloak_thief_cloak_mageblue
-	name = "Rapscallion's Shawl (Mageblue)"
+	name = "Rapscallion's Shawl (Blue)"
 	item_path = /obj/item/clothing/cloak/thief_cloak/mageblue
 
 /datum/loadout_item/ap_cloak_thief_cloak_yoruku
-	name = "Rapscallion's Shawl (Yoruku)"
+	name = "Rapscallion's Shawl (Black)"
 	item_path = /obj/item/clothing/cloak/thief_cloak/yoruku
 
 /datum/loadout_item/ap_cloak_stabard_hoodlich
 	name = "Decrepit Greathood"
 	item_path = /obj/item/clothing/cloak/stabard/hoodlich
 
-/datum/loadout_item/ap_cloak_stabard_surcoat_lich
-	name = "Decrepit Jupon (Lich)"
-	item_path = /obj/item/clothing/cloak/stabard/surcoat/lich
-
-/datum/loadout_item/ap_cloak_stabard_surcoat_necro
-	name = "Decrepit Jupon (Necro)"
-	item_path = /obj/item/clothing/cloak/stabard/surcoat/necro
-
-/datum/loadout_item/ap_cloak_tabard_lich
-	name = "Decrepit Tabard"
-	item_path = /obj/item/clothing/cloak/tabard/lich
-
 /datum/loadout_item/ap_cloak_stabard_vamp
 	name = "Surcoat"
 	item_path = /obj/item/clothing/cloak/stabard/vamp
-
-/datum/loadout_item/ap_cloak_tabard_vamp
-	name = "Tabard (Vamp)"
-	item_path = /obj/item/clothing/cloak/tabard/vamp
 
 // ARMOR
 
@@ -1657,13 +1118,8 @@
 	item_path = /obj/item/clothing/armor/longcoat/eiren
 
 /datum/loadout_item/ap_armor_brigandine_light_tyesca
-	name = "Fencing Brigandine (Brigandine, Light)"
+	name = "Fencing Brigandine"
 	item_path = /obj/item/clothing/armor/brigandine/light/tyesca
-	point_cost = 2
-
-/datum/loadout_item/ap_armor_cuirass_fencer_tyesca
-	name = "Fencing Brigandine (Cuirass, Fencer)"
-	item_path = /obj/item/clothing/armor/cuirass/fencer/tyesca
 	point_cost = 2
 
 /datum/loadout_item/ap_armor_gambeson_heavy_strudels
@@ -1671,13 +1127,8 @@
 	item_path = /obj/item/clothing/armor/gambeson/heavy/strudels
 	point_cost = 2
 
-/datum/loadout_item/ap_armor_leather_heavy_coat_donator_squidqueen_alt
-	name = "Frayed Longcoat (Leather, Heavy, Coat)"
-	item_path = /obj/item/clothing/armor/leather/heavy/coat/donator_squidqueen_alt
-	point_cost = 2
-
 /datum/loadout_item/ap_armor_longcoat_donator_squidqueen_alt
-	name = "Frayed Longcoat (Longcoat)"
+	name = "Frayed Longcoat"
 	item_path = /obj/item/clothing/armor/longcoat/donator_squidqueen_alt
 
 /datum/loadout_item/ap_armor_gambeson_heavy_donator_arming
@@ -1716,7 +1167,7 @@
 	point_cost = 2
 
 /datum/loadout_item/ap_armor_leather_studded_psyaltrist_donator_cuirass
-	name = "Heroic Leather Cuirass (Studded, Psyaltrist)"
+	name = "Heroic Leather Cuirass (Cuir-bouilli)"
 	item_path = /obj/item/clothing/armor/leather/studded/psyaltrist/donator_cuirass
 	point_cost = 2
 
@@ -1770,13 +1221,8 @@
 	item_path = /obj/item/clothing/armor/gambeson/shadowrobe/donator_sanshoom_ap
 	point_cost = 2
 
-/datum/loadout_item/ap_armor_leather_heavy_coat_donator_squidqueen
-	name = "Ragged Longcoat (Leather, Heavy, Coat)"
-	item_path = /obj/item/clothing/armor/leather/heavy/coat/donator_squidqueen
-	point_cost = 2
-
 /datum/loadout_item/ap_armor_longcoat_donator_squidqueen
-	name = "Ragged Longcoat (Longcoat)"
+	name = "Ragged Longcoat"
 	item_path = /obj/item/clothing/armor/longcoat/donator_squidqueen
 
 /datum/loadout_item/ap_armor_leather_studded_heartplate
@@ -1789,28 +1235,23 @@
 	item_path = /obj/item/clothing/armor/leather/studded/donator_girdle
 	point_cost = 2
 
-/datum/loadout_item/ap_armor_gambeson_shadowrobe_donator_sanshoom
-	name = "Thin Prowler Robe"
-	item_path = /obj/item/clothing/armor/gambeson/shadowrobe/donator_sanshoom
-	point_cost = 2
-
 /datum/loadout_item/ap_armor_brigandine_light_woodland
-	name = "Woodland Brigandine (Brigandine, Light)"
+	name = "Woodland Brigandine"
 	item_path = /obj/item/clothing/armor/brigandine/light/woodland
 	point_cost = 2
 
 /datum/loadout_item/ap_armor_brigandine_light_woodland_plackart
-	name = "Woodland Brigandine (Brigandine, Light, Plackart)"
+	name = "Woodland Brigandine (Plackart)"
 	item_path = /obj/item/clothing/armor/brigandine/light/woodland/plackart
 	point_cost = 2
 
 /datum/loadout_item/ap_armor_leather_studded_woodland
-	name = "Woodland Brigandine (Leather, Studded)"
+	name = "Woodland Brigandine (Studded Leather)"
 	item_path = /obj/item/clothing/armor/leather/studded/woodland
 	point_cost = 2
 
 /datum/loadout_item/ap_armor_leather_studded_woodland_plackart
-	name = "Woodland Brigandine (Leather, Studded, Plackart)"
+	name = "Woodland Brigandine (Studded Leather, Plackart)"
 	item_path = /obj/item/clothing/armor/leather/studded/woodland/plackart
 	point_cost = 2
 
@@ -1820,17 +1261,17 @@
 	point_cost = 2
 
 /datum/loadout_item/ap_armor_gambeson_heavy_grenzelhoft_loadout
-	name = "Aesthetic Darkholdian Hip-shirt"
+	name = "Plain Darkholdian Hip-shirt"
 	item_path = /obj/item/clothing/armor/gambeson/heavy/grenzelhoft/loadout
 	point_cost = 2
 
 /datum/loadout_item/ap_armor_gambeson_heavy_hierophant_loadout
-	name = "Aesthetic Hierophant's Shawl"
+	name = "Plain Hierophant's Shawl"
 	item_path = /obj/item/clothing/armor/gambeson/heavy/hierophant/loadout
 	point_cost = 2
 
 /datum/loadout_item/ap_armor_gambeson_heavy_pontifex_loadout
-	name = "Aesthetic Pontifex's Kaftan"
+	name = "Plain Pontifex's Kaftan"
 	item_path = /obj/item/clothing/armor/gambeson/heavy/pontifex/loadout
 
 /datum/loadout_item/ap_armor_gambeson_heavy_hatanga
@@ -1879,12 +1320,12 @@
 	point_cost = 2
 
 /datum/loadout_item/ap_armor_leather_heavy_freifechter_loadout
-	name = "Aesthetic Fencing Jacket"
+	name = "Plain Fencing Jacket"
 	item_path = /obj/item/clothing/armor/leather/heavy/freifechter/loadout
 	point_cost = 2
 
 /datum/loadout_item/ap_armor_leather_heavy_coat_steppe_loadout
-	name = "Aesthetic Fur-woven Hatanga Coat"
+	name = "Plain Fur-woven Hatanga Coat"
 	item_path = /obj/item/clothing/armor/leather/heavy/coat/steppe/loadout
 	point_cost = 2
 
@@ -1939,36 +1380,6 @@
 /datum/loadout_item/ap_armor_longcoat_brown
 	name = "Longcoat"
 	item_path = /obj/item/clothing/armor/longcoat/brown
-
-/datum/loadout_item/ap_armor_plate_ancient_artificer
-	name = "Artificed Half-plate"
-	item_path = /obj/item/clothing/armor/plate/ancient/artificer
-	point_cost = 2
-
-/datum/loadout_item/ap_armor_cuirass_fencer_decorated
-	name = "Decorated Chestplate"
-	item_path = /obj/item/clothing/armor/cuirass/fencer/decorated
-	point_cost = 4
-
-/datum/loadout_item/ap_armor_cuirass_fencer_donator_gothic
-	name = "Gothic Fencing Cuirass"
-	item_path = /obj/item/clothing/armor/cuirass/fencer/donator_gothic
-	point_cost = 2
-
-/datum/loadout_item/ap_armor_cuirass_fencer_legacy
-	name = "Luskanian Fencer's Cuirass"
-	item_path = /obj/item/clothing/armor/cuirass/fencer/legacy
-	point_cost = 2
-
-/datum/loadout_item/ap_armor_cuirass_fencer_donator
-	name = "Steel Heartplate (Fencer)"
-	item_path = /obj/item/clothing/armor/cuirass/fencer/donator
-	point_cost = 2
-
-/datum/loadout_item/ap_armor_cuirass_fencer_donator_girdle
-	name = "Steel Plackart (Fencer)"
-	item_path = /obj/item/clothing/armor/cuirass/fencer/donator_girdle
-	point_cost = 2
 
 /datum/loadout_item/ap_armor_vampiric_gnoll
 	name = "Gnoll Skin"
@@ -2025,26 +1436,21 @@
 	item_path = /obj/item/clothing/armor/leather/studded/triumph_padded
 	point_cost = 2
 
-/datum/loadout_item/ap_armor_rare_elfplate_welfplate_light
-	name = "Woad Elven Maille"
-	item_path = /obj/item/clothing/armor/rare/elfplate/welfplate/light
-	point_cost = 2
-
 // CLOTHING - shirts, trousers, gloves and shoes
 
 /datum/loadout_item/ap_gloves_angle_freifechter_loadout
-	name = "Aesthetic Fencing Gloves"
+	name = "Plain Fencing Gloves"
 	item_path = /obj/item/clothing/gloves/angle/freifechter/loadout
 	point_cost = 1
 
 /datum/loadout_item/ap_gloves_knuckles_ancient
 	name = "Ancient Knuckles"
-	item_path = /obj/item/clothing/gloves/knuckles/ancient
+	item_path = /obj/item/weapon/knuckles/ancient
 	point_cost = 2
 
 /datum/loadout_item/ap_gloves_knuckles_eora
 	name = "Close Caress"
-	item_path = /obj/item/clothing/gloves/knuckles/eora
+	item_path = /obj/item/weapon/knuckles/eora
 	point_cost = 2
 
 /datum/loadout_item/ap_gloves_rosa_eight
@@ -2053,12 +1459,12 @@
 
 /datum/loadout_item/ap_gloves_knuckles_decrepit
 	name = "Decrepit Knuckles"
-	item_path = /obj/item/clothing/gloves/knuckles/decrepit
+	item_path = /obj/item/weapon/knuckles/decrepit
 	point_cost = 2
 
 /datum/loadout_item/ap_gloves_knuckles_donator_elegant
 	name = "Elegant Knuckles"
-	item_path = /obj/item/clothing/gloves/knuckles/donator_elegant
+	item_path = /obj/item/weapon/knuckles/elegant
 	point_cost = 2
 
 /datum/loadout_item/ap_gloves_angle_freifechter
@@ -2088,7 +1494,7 @@
 
 /datum/loadout_item/ap_gloves_knuckles_silver
 	name = "Silver Knuckles"
-	item_path = /obj/item/clothing/gloves/knuckles/silver
+	item_path = /obj/item/weapon/knuckles/silver
 	point_cost = 3
 
 /datum/loadout_item/ap_gloves_rosa_three
@@ -2126,12 +1532,12 @@
 
 /datum/loadout_item/ap_gloves_knuckles_psydon_old
 	name = "Enduring Knuckles"
-	item_path = /obj/item/clothing/gloves/knuckles/psydon/old
+	item_path = /obj/item/weapon/knuckles/enduring
 	point_cost = 2
 
 /datum/loadout_item/ap_gloves_knuckles_bronze_zizoconstruct
 	name = "Construct Knuckles"
-	item_path = /obj/item/clothing/gloves/knuckles/bronze/zizoconstruct
+	item_path = /obj/item/weapon/knuckles/bronze/construct
 	point_cost = 2
 
 /datum/loadout_item/ap_gloves_fingerless_leather_muffle_matthios
@@ -2157,7 +1563,7 @@
 
 /datum/loadout_item/ap_pants_tights_explorerpants
 	name = "Explorer's Pants"
-	item_path = /obj/item/clothing/pants/tights/explorerpants
+	item_path = /obj/item/clothing/pants/trou/leather/explorer
 
 /datum/loadout_item/ap_pants_trou_shadowpants_spymaster
 	name = "Hand's Tights"
@@ -2169,13 +1575,13 @@
 	point_cost = 1
 
 /datum/loadout_item/ap_pants_heavy_leather_pants_otavan_generic_loadout
-	name = "Aesthetic Fencing Breeches"
+	name = "Plain Fencing Breeches"
 	item_path = /obj/item/clothing/pants/heavy_leather_pants/otavan/generic/loadout
 	point_cost = 1
 
 /datum/loadout_item/ap_pants_heavy_leather_pants_grenzelpants_loadout
-	name = "Aesthetic Darkholdian Paumpers"
-	item_path = /obj/item/clothing/pants/heavy_leather_pants/grenzelpants/loadout
+	name = "Darkholdian Paumpers"
+	item_path = /obj/item/clothing/pants/grenzelpants
 	point_cost = 1
 
 /datum/loadout_item/ap_pants_heavy_leather_pants_kazengun
@@ -2203,7 +1609,7 @@
 	point_cost = 1
 
 /datum/loadout_item/ap_pants_trou_leather_pontifex_loadout
-	name = "Aesthetic Pontifex's Chaqchur"
+	name = "Plain Pontifex's Chaqchur"
 	item_path = /obj/item/clothing/pants/trou/leather/pontifex/loadout
 	point_cost = 1
 
@@ -2306,7 +1712,7 @@
 	item_path = /obj/item/clothing/shirt/toga/alt
 
 /datum/loadout_item/ap_shirt_toga_dress_alt
-	name = "Bared Toga (Dress)"
+	name = "Bared Toga"
 	item_path = /obj/item/clothing/shirt/toga/dress/alt
 
 /datum/loadout_item/ap_shirt_robe_limetease
@@ -2314,7 +1720,7 @@
 	item_path = /obj/item/clothing/shirt/robe/limetease
 
 /datum/loadout_item/ap_shirt_robe_limetease_color
-	name = "Noviciate Robe (Color)"
+	name = "Noviciate Robe (Dyeable)"
 	item_path = /obj/item/clothing/shirt/robe/limetease/color
 
 /datum/loadout_item/ap_shirt_robe_magus_enchanted
@@ -2327,7 +1733,7 @@
 	item_path = /obj/item/clothing/shirt/robe/leopard/alt
 
 /datum/loadout_item/ap_shirt_freifechter_loadout
-	name = "Aesthetic Fencing Shirt"
+	name = "Plain Fencing Shirt"
 	item_path = /obj/item/clothing/shirt/freifechter/loadout
 	point_cost = 1
 
@@ -2336,7 +1742,7 @@
 	item_path = /obj/item/clothing/shirt/undershirt/artificer/donator_thistle
 
 /datum/loadout_item/ap_shirt_doublet
-	name = "Doublet (Doublet)"
+	name = "Doublet (Duskmarian)"
 	item_path = /obj/item/clothing/shirt/doublet
 
 /datum/loadout_item/ap_shirt_desertbra
@@ -2344,12 +1750,12 @@
 	item_path = /obj/item/clothing/shirt/desertbra
 
 /datum/loadout_item/ap_shirt_robe_hierophant_loadout
-	name = "Aesthetic Hierophant's Kandys"
+	name = "Plain Hierophant's Kandys"
 	item_path = /obj/item/clothing/shirt/robe/hierophant/loadout
 	point_cost = 1
 
 /datum/loadout_item/ap_shirt_robe_pointfex_loadout
-	name = "Aesthetic Pontifex's Qaba"
+	name = "Plain Pontifex's Qaba"
 	item_path = /obj/item/clothing/shirt/robe/pointfex/loadout
 	point_cost = 1
 
@@ -2408,7 +1814,7 @@
 
 /datum/loadout_item/ap_shoes_sandals_toga
 	name = "Classical Sandals"
-	item_path = /obj/item/clothing/shoes/sandals/toga
+	item_path = /obj/item/clothing/shoes/toga_sandals
 
 /datum/loadout_item/ap_shoes_rosa_eight
 	name = "Courtly Shoes"
@@ -2455,7 +1861,7 @@
 	item_path = /obj/item/clothing/shoes/simpleshoes/heels/donator_silver
 
 /datum/loadout_item/ap_shoes_rare_grenzelhoft_freifechter_loadout
-	name = "Aesthetic Fencing Boots"
+	name = "Plain Fencing Boots"
 	item_path = /obj/item/clothing/shoes/rare/grenzelhoft/freifechter/loadout
 	point_cost = 1
 
@@ -2463,11 +1869,6 @@
 	name = "Fencing Boots"
 	item_path = /obj/item/clothing/shoes/rare/grenzelhoft/freifechter
 	point_cost = 1
-
-/datum/loadout_item/ap_shoes_boots_rare_elfplate_welfplate_autumn
-	name = "Autumnwoad Elven Boots"
-	item_path = /obj/item/clothing/shoes/boots/rare/elfplate/welfplate/autumn
-	point_cost = 4
 
 /datum/loadout_item/ap_shoes_boots_leather_reinforced_kazengun
 	name = "Armored Sandals"
@@ -2482,11 +1883,6 @@
 /datum/loadout_item/ap_shoes_otavan_inqboots_heels
 	name = "Inquisitorial Heels"
 	item_path = /obj/item/clothing/shoes/otavan/inqboots/heels
-	point_cost = 3
-
-/datum/loadout_item/ap_shoes_boots_tabi_otavan_inqboots
-	name = "Inquisitorial Tabis"
-	item_path = /obj/item/clothing/shoes/boots/tabi/otavan/inqboots
 	point_cost = 3
 
 /datum/loadout_item/ap_shoes_rosa_seven

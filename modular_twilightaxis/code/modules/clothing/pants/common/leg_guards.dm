@@ -1,4 +1,5 @@
 /obj/item/clothing/pants/chainlegs/nightmare
+	allowed_sex = list(FEMALE)
 	name = "nightmare tears chausses"
 	desc = ""
 	icon = 'modular_twilightaxis/icons/clothing/nightmare_set.dmi'

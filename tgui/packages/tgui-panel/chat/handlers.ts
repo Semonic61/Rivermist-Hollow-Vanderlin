@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import { chatRenderer } from './renderer';
+import { sanitizeChatMessage } from './sanitize';
 
 const sequences: number[] = [];
 const sequences_requested: number[] = [];
@@ -13,7 +14,7 @@ type ChatMessage = z.infer<typeof messageSchema>;
 
 function pushMessage(message: ChatMessage): void {
   sequences.push(message.sequence);
-  chatRenderer.processBatch([message.content]);
+  chatRenderer.processBatch([sanitizeChatMessage(message.content)]);
 }
 
 export function chatMessage(payload: string): void {

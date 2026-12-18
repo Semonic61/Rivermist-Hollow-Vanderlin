@@ -288,6 +288,7 @@
 			"message_climax_passive" = draft.message_climax_passive,
 			"active_climax_location" = draft.active_climax_location,
 			"passive_climax_location" = draft.passive_climax_location,
+			"sound_kind" = draft.sound_kind,
 			"created_text" = draft.created ? time2text(draft.created, "MM/DD/YY hh:mm") : null,
 			"modified_text" = draft.last_modified ? time2text(draft.last_modified, "MM/DD/YY hh:mm") : null,
 		)
@@ -298,6 +299,7 @@
 		"scope_options" = build_custom_option_pairs(get_custom_scope_options()),
 		"part_options" = build_custom_option_pairs(get_custom_part_options()),
 		"climax_options" = build_custom_option_pairs(get_custom_climax_options()),
+		"sound_options" = get_custom_sound_option_pairs(),
 		"editor" = editor,
 	)
 
@@ -305,6 +307,12 @@
 	var/list/out = list()
 	for(var/label in options)
 		out += list(list("name" = label, "value" = options[label]))
+	return out
+
+/datum/sex_scene_controller/proc/get_custom_sound_option_pairs()
+	var/list/out = list()
+	for(var/kind in GLOB.sex_custom_sound_kinds)
+		out += list(list("name" = GLOB.sex_custom_sound_kinds[kind], "value" = kind))
 	return out
 
 /// Applies one client-supplied editor field. Field ids are whitelisted;
@@ -361,6 +369,10 @@
 		custom_action_editor_draft.vars[field_id] = !custom_action_editor_draft.vars[field_id]
 	else if(field_id in climax_fields)
 		custom_action_editor_draft.vars[field_id] = sanitize_custom_climax_location(value)
+	else if(field_id == "sound_kind")
+		if(!istext(value) || !(value in GLOB.sex_custom_sound_kinds))
+			return FALSE
+		custom_action_editor_draft.sound_kind = value
 	else
 		return FALSE
 

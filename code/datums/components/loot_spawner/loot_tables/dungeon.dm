@@ -17,6 +17,13 @@
 	var/list/donor_types = list()
 	/// Typepaths dropped from every donor before its budget is spread
 	var/list/donor_exclude = list()
+	/// Percent chance per roll to add a bag filled from this table
+	var/filled_bag_chance = 4
+	/// Weighted bag types for that roll; each fills itself from this table
+	var/list/filled_bag_types = list(
+		/obj/item/storage/belt/pouch/dungeon_spoils = 3,
+		/obj/item/storage/backpack/satchel/dungeon_spoils = 2,
+	)
 
 /datum/loot_table/dungeon/New()
 	for(var/donor_type in donor_types)
@@ -79,6 +86,20 @@
 		weighted_list[path] = max(1, round(weight * 100, 1))
 	return weighted_list
 
+/// Rarely adds a bag that holds a few more items rolled from this table.
+/datum/loot_table/dungeon/spawn_loot(mob/living/looter = null, delve_level = 1, item_rarity = 1.0)
+	. = ..()
+	if(!length(filled_bag_types) || !prob(filled_bag_chance))
+		return
+	var/turf/spawn_location = looter ? get_turf(looter) : null
+	var/bag_type = pickweight(filled_bag_types)
+	var/obj/item/storage/bag = new bag_type(spawn_location, src, looter, delve_level, item_rarity)
+	if(QDELETED(bag))
+		return
+	if(spawn_location && istype(looter))
+		looter.put_in_active_hand(bag)
+	. += bag
+
 /// Cache table for a run floor: shallow, mid, deep. Shrines and traders roll
 /// through this; room templates pin their own tier by hand.
 /proc/get_dungeon_loot_table_type_for_floor(floor)
@@ -123,6 +144,11 @@
 /// like a profession.
 /datum/loot_table/dungeon/tier2
 	name = "dungeon spoils (mid)"
+	filled_bag_types = list(
+		/obj/item/storage/belt/pouch/dungeon_spoils = 3,
+		/obj/item/storage/backpack/satchel/dungeon_spoils = 2,
+		/obj/item/storage/backpack/backpack/dungeon_spoils = 1,
+	)
 	donor_types = list(
 		/datum/loot_table/medium = 35,
 		/datum/loot_table/coin/med = 30,
@@ -156,6 +182,11 @@
 /// magic. The ceiling of what the dark pays out.
 /datum/loot_table/dungeon/tier3
 	name = "dungeon spoils (deep)"
+	filled_bag_types = list(
+		/obj/item/storage/belt/pouch/dungeon_spoils = 3,
+		/obj/item/storage/backpack/satchel/dungeon_spoils = 2,
+		/obj/item/storage/backpack/backpack/dungeon_spoils = 1,
+	)
 	donor_types = list(
 		/datum/loot_table/rare = 40,
 		/datum/loot_table/coin/high = 30,
@@ -274,6 +305,11 @@
 /// armor. Healing and stat draught budgets are roughly half the generic pool.
 /datum/loot_table/dungeon/drow/tier2
 	name = "drow dungeon spoils (mid)"
+	filled_bag_types = list(
+		/obj/item/storage/belt/pouch/dungeon_spoils = 3,
+		/obj/item/storage/backpack/satchel/dungeon_spoils = 2,
+		/obj/item/storage/backpack/backpack/dungeon_spoils = 1,
+	)
 	donor_types = list(
 		/datum/loot_table/medium = 35,
 		/datum/loot_table/coin/med = 30,
@@ -315,6 +351,11 @@
 /// dominate the pool. Strong restoratives and magic accessories are scarcer.
 /datum/loot_table/dungeon/drow/tier3
 	name = "drow dungeon spoils (deep)"
+	filled_bag_types = list(
+		/obj/item/storage/belt/pouch/dungeon_spoils = 3,
+		/obj/item/storage/backpack/satchel/dungeon_spoils = 2,
+		/obj/item/storage/backpack/backpack/dungeon_spoils = 1,
+	)
 	donor_types = list(
 		/datum/loot_table/rare = 40,
 		/datum/loot_table/coin/high = 30,

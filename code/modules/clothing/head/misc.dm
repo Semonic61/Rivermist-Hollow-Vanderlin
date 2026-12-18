@@ -379,6 +379,7 @@
 	desc = "A hood worn by Ao's disciples, oft-worn in conjunction with its matching tabard. Made with spell-laced fabric to provide some protection."
 	icon_state = "psydonhood"
 	item_state = "psydonhood"
+	art_raised_first = TRUE
 	color = null
 	blocksound = SOFTHIT
 	break_sound = 'sound/foley/cloth_rip.ogg'
@@ -392,32 +393,6 @@
 	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	max_integrity = 200
-
-/obj/item/clothing/head/roguehood/psydon/AdjustClothes(mob/living/carbon/user)
-	if(loc == user)
-		if(adjustable == CAN_CADJUST)
-			adjustable = CADJUSTED
-			if(toggle_icon_state)
-				icon_state = "[initial(icon_state)]"
-			flags_inv = HIDEEARS|HIDEFACE|HIDEHAIR|HIDEFACIALHAIR
-			body_parts_covered = NECK|HAIR|EARS|HEAD
-			if(ishuman(user))
-				var/mob/living/carbon/H = user
-				H.update_inv_head()
-			block2add = FOV_BEHIND
-		else if(adjustable == CADJUSTED)
-			ResetAdjust(user)
-		user.update_fov_angles()
-		user.regenerate_clothes()
-
-/obj/item/clothing/head/roguehood/psydon/ResetAdjust(mob/user)
-	. = ..()
-	if(toggle_icon_state)
-		icon_state = "[initial(icon_state)]_t"
-	flags_inv = default_hidden
-	if(iscarbon(user))
-		var/mob/living/carbon/H = user
-		H.update_inv_head()
 
 /obj/item/clothing/head/roguehood/psydon/confessor
 	item_weight = 145 GRAMS

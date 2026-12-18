@@ -4,22 +4,25 @@
 	icon_state = "leather"
 	item_state = "leather"
 	equip_sound = 'sound/blank.ogg'
-	var/empty_when_dropped = TRUE
 
-/obj/item/storage/belt/leather/dropped(mob/living/carbon/human/user)
-	..()
+/// Turns a tied belt back into its material after a short delay; refuses while it holds anything.
+/obj/item/storage/belt/leather/proc/try_untie(mob/user)
+	if(length(contents))
+		to_chat(user, span_warning("Empty \the [src] before untying it."))
+		return FALSE
+	to_chat(user, span_notice("You begin untying [src]."))
+	if(!do_after(user, 1.5 SECONDS, src))
+		return FALSE
 	if(QDELETED(src))
-		return
-	if(!empty_when_dropped)
-		return
-	var/datum/component/storage/STR = GetComponent(/datum/component/storage)
-	if(STR)
-		var/list/things = STR.contents()
-		for(var/obj/item/I in things)
-			STR.remove_from_storage(I, get_turf(src))
+		return FALSE
+	if(length(contents))
+		to_chat(user, span_warning("Empty \the [src] before untying it."))
+		return FALSE
+	qdel(src)
+	user.put_in_active_hand(new salvage_result(get_turf(user)))
+	return TRUE
 
 /obj/item/storage/belt/leather/assassin // Assassin's super edgy and cool belt can carry normal items (for poison vial, lockpick).
-	empty_when_dropped = FALSE
 	component_type = /datum/component/storage/concrete/grid/belt/assassin
 
 	populate_contents = list(
@@ -119,10 +122,7 @@
 
 /obj/item/storage/belt/leather/rope/attack_self(mob/user, list/modifiers)
 	. = ..()
-	to_chat(user, span_notice("You begin untying [src]."))
-	if(do_after(user, 1.5 SECONDS, src))
-		qdel(src)
-		user.put_in_active_hand(new salvage_result(get_turf(user)))
+	try_untie(user)
 
 /obj/item/storage/belt/leather/rope/dark
 	color = "#505050"
@@ -148,10 +148,7 @@
 
 /obj/item/storage/belt/leather/cloth/attack_self(mob/user, list/modifiers)
 	. = ..()
-	to_chat(user, span_notice("You begin untying [src]."))
-	if(do_after(user, 1.5 SECONDS, src))
-		qdel(src)
-		user.put_in_active_hand(new salvage_result(get_turf(user)))
+	try_untie(user)
 
 /obj/item/storage/belt/leather/cloth/lady
 	color = "#575160"
@@ -166,7 +163,6 @@
 	item_state = "potion_belt"
 	strip_delay = 20
 	var/max_storage = 8
-	var/empty_when_dropped = FALSE
 	sewrepair = /datum/attribute/skill/craft/tanning/patching
 	component_type = /datum/component/storage/concrete/grid/potion_belt
 
@@ -192,6 +188,7 @@
 	component_type = /datum/component/storage/concrete/grid/coin_pouch
 	grid_height = 64
 	grid_width = 32
+	must_be_empty_to_store = FALSE
 
 /obj/item/storage/belt/pouch/update_icon_state()
 	. = ..()
@@ -457,7 +454,6 @@
 	var/max_storage = 8
 	sewrepair = /datum/attribute/skill/craft/tanning/patching
 	component_type = /datum/component/storage/concrete/grid/belt/knife_belt
-	empty_when_dropped = FALSE
 
 /obj/item/storage/belt/leather/knifebelt/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
 	if(!isturf(interacting_with))

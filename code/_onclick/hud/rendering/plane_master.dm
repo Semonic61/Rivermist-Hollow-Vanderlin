@@ -275,12 +275,12 @@
 
 /atom/movable/screen/plane_master/weather_effect/Initialize()
 	. = ..()
-	//add_filter("weather_effect", 1, alpha_mask_filter(render_source = WEATHER_RENDER_TARGET))
-	SSoutdoor_effects.weather_planes_need_vis |= src
+	add_filter("weather_effect", 1, alpha_mask_filter(render_source = WEATHER_RENDER_TARGET)) //RMH EDITED
+	setup_weather_visuals() //RMH EDITED
 
 /atom/movable/screen/plane_master/weather_effect/Destroy()
 	. = ..()
-	SSoutdoor_effects.weather_planes_need_vis -= src
+	release_weather_visuals() //RMH EDITED
 
 //Contains all sunlight overlays
 /atom/movable/screen/plane_master/sunlight

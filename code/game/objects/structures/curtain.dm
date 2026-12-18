@@ -160,7 +160,7 @@
 	color = null
 	alpha = 255
 	name = "Fancy Navy Curtain"
-	desc = "Decorative navy curtains, popular amongst Noccites."
+	desc = "Decorative navy curtains, popular amongst Mystrans." //RMH EDITED
 
 /obj/structure/curtain/noccurtain/dir
 	icon_state = MAP_SWITCH("curtain_noc-open", "curtain_nocdir")

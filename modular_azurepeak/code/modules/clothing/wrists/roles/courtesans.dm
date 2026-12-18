@@ -1,6 +1,6 @@
 /obj/item/clothing/wrists/bracers/ancient/chain_ap
 	name = "ancient chain sleeves"
-	desc = "Coverings of polished gilbranze-maille, fashioned from hundreds of interlinked rings. An aura of undying harlotry eminates from these sleeves. </br>I can adjust these sleeves to hang further down, rather than simply hugging my wrists."
+	desc = "Coverings of polished gilt-bronze maille, fashioned from hundreds of interlinked rings. An aura of undying harlotry eminates from these sleeves. </br>I can adjust these sleeves to hang further down, rather than simply hugging my wrists."
 	icon = 'modular_azurepeak/icons/clothing/wrists.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/wrists.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing/onmob/wrists.dmi'

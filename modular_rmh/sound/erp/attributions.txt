@@ -60,6 +60,10 @@ bed_creak_slow1-4.ogg, bed_creak_fast1-4.ogg, ride_wet_soft1-3.ogg, ride_wet_har
 floorboard2.ogg are by SquishSuccubus (@SquishSuccubus), from "Wooden Bed Creak", "Riding Wet" and
 "Wood Impact Floorboards" in the SquishSuccubus All-In-One pack.
 
+thigh_slow1.ogg, thigh_slow2.ogg, thigh_slow3.ogg, thigh_slow4.ogg, thigh_fast1.ogg, thigh_fast2.ogg, thigh_fast3.ogg,
+thigh_fast4.ogg are by SquishSuccubus (@SquishSuccubus), from "Wet Slides" (Wet Slide Slow 001, 003, 007, 011 and
+Wet Slide Fast 002, 009, 022, 023). Encoded with FFmpeg's own Vorbis encoder, so they are two identical channels.
+
 strap_buckle1.ogg, strap_buckle2.ogg, strap_buckle3.ogg are by Joao_Janz (Freesound), from "Clothes & Fabrics Pack #1"
 (Leather Belt set, CC0). leather_creak1.ogg, leather_creak2.ogg, leather_creak3.ogg are from the pack's
 "Pleather Creak Soft 1" set, marked No Attribution by the pack.

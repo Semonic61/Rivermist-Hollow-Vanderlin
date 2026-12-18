@@ -41,17 +41,17 @@
 	if(leashed_by_other(user))
 		to_chat(user, span_warning("I cannot take the trail while someone holds my leash."))
 		return FALSE
-	if(user.pulling)
-		to_chat(user, span_warning("I need to take the concealed trail alone."))
-		return FALSE
 	to_chat(user, span_notice("I follow the concealed trail toward the outskirts..."))
 	if(!do_after(user, 5 SECONDS, src, IGNORE_HELD_ITEM))
 		return FALSE
-	if(QDELETED(src) || QDELETED(user) || !Adjacent(user) || user.pulling || !length(GLOB.bandit_player_insertions))
+	if(QDELETED(src) || QDELETED(user) || !Adjacent(user) || !length(GLOB.bandit_player_insertions))
 		return FALSE
 	var/obj/structure/bandit_camp_entrance/destination = pick(GLOB.bandit_player_insertions)
 	if(QDELETED(destination))
 		return FALSE
+	// The trail move takes along whoever the bandit pulls, holds or carries.
+	for(var/atom/movable/companion as anything in user.get_passage_company())
+		companion.recent_travel = world.time
 	user.recent_travel = world.time
 	movable_travel_z_level(user, get_turf(destination))
 	return TRUE
