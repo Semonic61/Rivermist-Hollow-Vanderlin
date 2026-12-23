@@ -1,19 +1,3 @@
-/// Generated from the DME before compilation. Only this server-owned file supplies paths.
-/proc/class_codex_source()
-	var/static/list/source
-	if(!source)
-#ifdef CLASS_CODEX_GENERATED
-		source = json_decode(file2text('tmp/class_codex.json'))
-#else
-		// Direct DreamMaker builds outside Juke can use the locally generated file.
-		if(fexists("tmp/class_codex.json"))
-			source = json_decode(file2text("tmp/class_codex.json"))
-		else
-			stack_trace("Missing class codex data. Run python tools/class_codex.py before compiling.")
-			source = list("jobs" = list(), "outfits" = list(), "recipes" = list(), "bags" = list())
-#endif
-	return source
-
 /// Use the same unmodified costs and effects as examining a spell without a caster.
 /// Keep only text in the catalog. Never grant the preview action to a player.
 /datum/class_catalog/proc/add_spell_card(list/groups, list/assets, section, datum/action/cooldown/spell/path)
@@ -33,7 +17,7 @@
 		spell_descriptions[path] = codex_text(description)
 	codex_fact(groups, section, initial(path.name), null, spell_descriptions[path], codex_sprite(assets, initial(path.button_icon), initial(path.button_icon_state)), "spell")
 
-/// Resolve parsed grants against the compiled type tree. Never pass raw type paths to TGUI.
+/// Turn recorded rows into articles. Never pass raw type paths to TGUI.
 /datum/class_catalog/proc/add_source_rows(list/groups, list/assets, list/rows)
 	for(var/list/row as anything in rows)
 		var/section = row[2]
@@ -41,17 +25,14 @@
 		var/value = row[4]
 		switch(row[1])
 			if("item")
-				add_item(groups, assets, section, value, text2path(key), row[5])
+				add_item(groups, assets, section, value, key, row[5])
 			if("spell")
-				var/datum/action/cooldown/spell/spell = text2path(key)
-				if(ispath(spell, /datum/action/cooldown/spell))
-					add_spell_card(groups, assets, section, spell)
+				add_spell_card(groups, assets, section, key)
 			if("sheet")
-				var/sheet_type = text2path(key)
-				if(ispath(sheet_type, /datum/attribute_holder/sheet/job))
-					add_attributes(groups, assets, sheet_type, section)
+				if(ispath(key, /datum/attribute_holder/sheet/job))
+					add_attributes(groups, assets, key, section)
 			if("skill")
-				var/datum/attribute/skill/skill = SSskills.all_skills[canonical_skill_type(text2path(key))]
+				var/datum/attribute/skill/skill = SSskills.all_skills[canonical_skill_type(key)]
 				if(skill)
 					codex_fact(groups, section, skill.name, value, skill.desc, codex_sprite(assets, skill.icon, skill.icon_state), "skill")
 			if("stat")
@@ -62,11 +43,11 @@
 			if("trait")
 				codex_fact(groups, section, key, null, GLOB.roguetraits[key], kind = "trait")
 			if("language")
-				var/datum/language/lang = text2path(key)
+				var/datum/language/lang = key
 				if(ispath(lang, /datum/language))
 					codex_fact(groups, section, initial(lang.name))
 			if("quirk")
-				var/datum/quirk/quirk = text2path(key)
+				var/datum/quirk/quirk = key
 				if(ispath(quirk, /datum/quirk))
 					codex_fact(groups, section, initial(quirk.name), null, initial(quirk.desc))
 			if("option")
@@ -161,13 +142,14 @@
 		codex_fact(groups, "Magic", "Spell points", "[job.spell_points]")
 	for(var/datum/action/cooldown/spell/spell as anything in job.spells)
 		add_spell_card(groups, assets, "Magic", spell)
-	var/list/source = class_codex_source()
-	add_source_rows(groups, assets, source["jobs"]["[job.type]"])
+	var/list/grants = SSclass_codex.get_grants(job)
+	add_source_rows(groups, assets, grants["spawn"])
+	var/list/outfits = grants["outfits"]
 	var/list/kits = list()
 	if(ispath(job.outfit, /datum/outfit))
-		kits += list(describe_outfit(job.outfit, assets, job.outfit_female ? "Standard" : "Equipment"))
+		kits += list(describe_outfit(outfits[job.outfit], assets, job.outfit_female ? "Standard" : "Equipment"))
 	if(ispath(job.outfit_female, /datum/outfit) && job.outfit_female != job.outfit)
-		kits += list(describe_outfit(job.outfit_female, assets, "Female"))
+		kits += list(describe_outfit(outfits[job.outfit_female], assets, "Female"))
 	return list("title" = job.title, "tutorial" = codex_text(job.tutorial), "groups" = groups, "kits" = kits, "assets" = assets)
 
 /datum/class_catalog/proc/add_attributes(list/groups, list/assets, datum/attribute_holder/sheet/sheet, condition)

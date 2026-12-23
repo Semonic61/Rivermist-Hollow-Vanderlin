@@ -88,17 +88,8 @@ export const DmMapsIncludeTarget = new Juke.Target({
   },
 });
 
-// Read the current include list even when the only change was removing a source.
-export const ClassCodexTarget = new Juke.Target({
-  executes: async () => {
-    const python = process.platform === 'win32' ? 'python' : 'python3';
-    await Juke.exec(python, ['tools/class_codex.py']);
-  },
-});
-
 // Bundles packed into the rsc; dm.exe never refreshes them inside an existing rsc.
 const RSC_PACKED_BUNDLES = [
-  'tmp/class_codex.json',
   'modular_rmh/code/modules/jobs/class_codex/rmh-class-codex.html',
   'tgui/public/tgui.bundle.js',
   'tgui/public/tgui.bundle.css',
@@ -126,7 +117,6 @@ export const DmTarget = new Juke.Target({
     CiParameter,
   ],
   dependsOn: ({ get }) => [
-    ClassCodexTarget,
     get(DefineParameter).includes('ALL_TEMPLATES') && DmMapsIncludeTarget,
     // CI compiles DM alone; local builds wait so a new bundle reaches the rsc.
     !get(CiParameter) && TguiTarget,
@@ -157,18 +147,18 @@ export const DmTarget = new Juke.Target({
   },
   executes: async ({ get }) => {
     if (isRscStale()) {
-      Juke.logger.info('Packed resource changed, repacking the rsc');
+      Juke.logger.info('tgui bundle changed, repacking the rsc');
       try {
         fs.rmSync(`${DME_NAME}.rsc`);
       } catch {
         Juke.logger.error(
-          `Cannot delete ${DME_NAME}.rsc to repack resources. Close DreamDaemon and DreamSeeker, then build again.`,
+          `Cannot delete ${DME_NAME}.rsc to repack the tgui bundle. Close DreamDaemon and DreamSeeker, then build again.`,
         );
         throw new Juke.ExitCode(1);
       }
     }
     await DreamMaker(`${DME_NAME}.dme`, {
-      defines: ['CBT', 'CLASS_CODEX_GENERATED', ...get(DefineParameter)],
+      defines: ['CBT', ...get(DefineParameter)],
       warningsAsErrors: get(WarningParameter).includes('error'),
       ignoreWarningCodes: get(NoWarningParameter),
       namedDmVersion: get(DmVersionParameter),
@@ -184,13 +174,12 @@ export const DmTestTarget = new Juke.Target({
     NoWarningParameter,
   ],
   dependsOn: ({ get }) => [
-    ClassCodexTarget,
     get(DefineParameter).includes('ALL_MAPS') && DmMapsIncludeTarget
   ],
   executes: async ({ get }) => {
     fs.copyFileSync(`${DME_NAME}.dme`, `${DME_NAME}.test.dme`);
     await DreamMaker(`${DME_NAME}.test.dme`, {
-      defines: ['CBT', 'CLASS_CODEX_GENERATED', 'CIBUILDING', ...get(DefineParameter)],
+      defines: ['CBT', 'CIBUILDING', ...get(DefineParameter)],
       warningsAsErrors: get(WarningParameter).includes('error'),
       ignoreWarningCodes: get(NoWarningParameter),
       namedDmVersion: get(DmVersionParameter),
@@ -413,10 +402,10 @@ export const CleanAllTarget = new Juke.Target({
 });
 
 export const TgsTarget = new Juke.Target({
-  dependsOn: [TguiTarget, ClassCodexTarget],
+  dependsOn: [TguiTarget],
   executes: async () => {
     Juke.logger.info('Prepending TGS define');
-    await prependDefines('TGS', 'CLASS_CODEX_GENERATED');
+    prependDefines('TGS');
   },
 });
 

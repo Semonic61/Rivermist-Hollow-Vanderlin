@@ -8,10 +8,9 @@
 	assets |= key
 	return SSassets.transport.get_asset_url(key)
 
-/datum/class_catalog/proc/describe_outfit(path, list/assets, label)
+/datum/class_catalog/proc/describe_outfit(list/rows, list/assets, label)
 	var/list/groups = list()
-	var/list/source = class_codex_source()
-	add_source_rows(groups, assets, source["outfits"]["[path]"])
+	add_source_rows(groups, assets, rows)
 	return list("label" = label, "groups" = groups)
 
 /datum/class_catalog/proc/add_item(list/groups, list/assets, section, slot, obj/item/path, quantity = 1, list/ancestors)
@@ -52,18 +51,18 @@
 	assets |= card["assets"]
 	codex_fact(groups, section, initial(path.name), replacetext(slot, "_", " "), card["desc"], card["sprite"], "item", quantity)
 
-	var/list/source = class_codex_source()
-	var/list/nested = source["bags"]["[path]"]
-	if(!length(nested) || (path in ancestors))
+	if(!ispath(path, /obj/item/storage) || (path in ancestors))
 		return
+	var/list/nested = SSclass_codex.open_container(path)["contents"]
 	var/list/branch = ancestors?.Copy() || list()
 	branch += path
 	for(var/child in nested)
-		add_item(groups, assets, "Inside [initial(path.name)]", slot, text2path(child), nested[child], branch)
+		add_item(groups, assets, "Inside [initial(path.name)]", slot, child, nested[child], branch)
 
 /proc/codex_liquid(obj/item/reagent_containers/glass/path)
 	var/capacity = initial(path.volume)
-	var/list/recipe = public_bottle_recipe(path)
+	// Null when every copy comes with something different.
+	var/list/recipe = SSclass_codex.open_container(path)["reagents"]
 	if(islist(recipe) && !length(recipe))
 		return "Empty · Capacity [capacity]u"
 	if(ispath(path, /obj/item/reagent_containers/glass/bottle))
@@ -80,16 +79,3 @@
 		total += recipe[reagent]
 		components += "[initial(reagent.name)] [recipe[reagent]]u — [initial(reagent.description)]"
 	return "[total] / [capacity]u · [jointext(components, " · ")]"
-
-/proc/public_bottle_recipe(bottle_type)
-	var/list/source = class_codex_source()
-	var/list/fill = source["recipes"]["[bottle_type]"]
-	if(!islist(fill))
-		return null
-	var/list/result = list()
-	for(var/key in fill)
-		var/reagent = text2path(key)
-		if(!ispath(reagent, /datum/reagent))
-			return null
-		result[reagent] = fill[key]
-	return result

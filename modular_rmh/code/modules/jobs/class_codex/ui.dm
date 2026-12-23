@@ -8,7 +8,7 @@
 	var/datum/class_codex/class_codex
 
 /datum/preferences/proc/open_class_codex(mob/user, datum/job/job)
-	if(user?.client?.prefs != src || !SSrole_class_handler?.initialized)
+	if(user?.client?.prefs != src || !SSclass_codex?.initialized)
 		return
 	var/datum/class_catalog/catalog = SSjob.get_class_catalog()
 	if(!length(catalog.index))
